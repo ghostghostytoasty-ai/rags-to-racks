@@ -13,3 +13,4 @@ android/app/src/main/assets/public/
 android/capacitor-cordova-android-plugins/
 *.keystore
 *.jks
+tester/

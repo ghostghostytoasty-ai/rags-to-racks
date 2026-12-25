@@ -421,7 +421,7 @@ let paused=false,draft=null, editId=null, selMake=null, makeQty=5, feed=[], AI=n
 const has=id=>S.owned.includes(id);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>{const a=Math.abs(n),s=n<0?'-$':'$';return a>=1e6?s+(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e4?s+(a/1e3).toFixed(1)+'k':s+Math.round(a).toLocaleString('en-US')};
+const money=n=>{const a=Math.abs(n),s=n<0?'-$':'$';return a>=1e9?s+(a/1e9).toFixed(a>=1e10?1:2)+'B':a>=1e6?s+(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e4?s+(a/1e3).toFixed(1)+'k':s+Math.round(a).toLocaleString('en-US')};
 const num=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':Math.round(n).toLocaleString('en-US');
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -893,7 +893,7 @@ function messSVG(){const M={
 let PK=1;
 function scene(){
  const el=$('scene'),cw=el.clientWidth||400,ch=el.clientHeight||650,wide=cw/ch>.95;
- el.setAttribute('viewBox',`0 0 ${SW} ${SH}`);el.setAttribute('preserveAspectRatio',wide?'xMidYMid meet':'xMidYMid slice');
+ el.setAttribute('viewBox',`0 0 ${SW} ${SH}`);{const T=LT[S.loc],fl=T.floor==='wood'?T.wood[1]:T.conc[1];el.parentNode.style.background=wide?`radial-gradient(ellipse at 50% 55%,transparent 30%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,${T.wall[1]} 0,${T.wall[0]} 50%,${shade(T.wall[0],-.15)} 65.2%,${T.base} 65.3%,${fl} 66.5%,${shade(fl,-.45)} 100%)`:''}el.setAttribute('preserveAspectRatio',wide?'xMidYMid meet':'xMidYMid slice');
  const sc=wide?Math.min(cw/SW,ch/SH):Math.max(cw/SW,ch/SH);PK=clamp(28/(30*sc),1,2);
  const L=S.loc,d=S.designs[S.designs.length-1]||draft;
  let s=sceneDefs(L)+roomShell(L)+wallFeature(L)+brandSign(L)+corkboard();
