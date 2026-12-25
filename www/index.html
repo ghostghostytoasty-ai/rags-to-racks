@@ -78,6 +78,7 @@ body.sheet-open #scene .fx *{animation-play-state:paused}
   <div id="scene" role="img" aria-label="Your workspace"></div>
   <div id="trend"></div>
   <div id="ticker"></div>
+  <div id="ready" aria-live="polite"></div>
   <div id="corner"><button id="gemBtn" aria-label="Get cash"><svg class="gi" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#2f9e4f"/><circle cx="50" cy="50" r="34" fill="#46c46a"/><text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Anton,Impact,sans-serif" font-size="52" fill="#fff">$</text></svg><span>Cash</span><span class="plus"><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10"/></svg></span></button><button id="fsBtn" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="gearBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </section>
 
@@ -315,6 +316,96 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0
 #dlC{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
 #sheet.gemsheet{background:linear-gradient(180deg,#1f8f4e,#0d4f2b)}#sheet.gemsheet #sheetTitle{color:#fff}#sheet.gemsheet #sheetX{background:rgba(255,255,255,.16)}#sheet.gemsheet #sheetX svg{stroke:#fff}#sheet.gemsheet .grab{background:rgba(255,255,255,.4)}
 </style>
+<style>
+/* ---------- game look: colour, chunky buttons, cards ---------- */
+:root{--bg:light-dark(#efeaff,#1a1633);--ink:light-dark(#1b1733,#f7f4ff);--card:light-dark(#ffffff,#28224c);--line:light-dark(#d9d1f2,#3e366e);--mut:light-dark(#655d86,#b3aad6);--soft:light-dark(#f2eefe,#352d61);--hud:#1a1633;
+--k0:#3d6bff;--k1:#ff8a2e;--k2:#22b07d;--k3:#e64a8b;--k4:#8a5cff;--k5:#14a3b8}
+#hud{background:linear-gradient(180deg,#2c2458,#1a1633)}#hud .goal{border-top-color:#3e366e}.dbar{background:#3e366e}#hud .brand svg{background:#120f26}
+#hud small{color:#b3aad6}
+#tabs{background:#1a1633;border-top:1px solid #3e366e}#tabs button{color:#a59cc9}#tabs button[aria-selected=true]{color:#fff}#tabs button[aria-selected=true] svg{background:var(--acc)}
+#sheet{box-shadow:0 -20px 50px rgba(8,4,30,.6)}#sheetTitle{color:var(--ink);font-size:24px;text-transform:none}
+.card{border:0;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 3px 0 rgba(0,0,0,.16)}
+.h{font:400 24px/1.1 Anton,sans-serif;display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px}.h span{font:600 13px/1.2 Archivo,sans-serif;color:var(--mut);text-align:right}
+.h2{font:400 26px/1.1 Anton,sans-serif;margin:22px 2px 4px}.lead{color:var(--mut);margin:0 2px 12px;font-size:15px}
+.btn{border-radius:14px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}.btn:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.btn.acc,.btn.acc:active:not(:disabled){box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.btn.ghost{border:2px solid var(--line);box-shadow:none}
+.btn.go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;background:#23a65a;color:#fff;padding:10px 14px 13px;margin-top:auto}
+.btn.go b{background:rgba(0,0,0,.24);border-radius:9px;padding:4px 10px;font:400 18px/1.1 Anton,sans-serif}
+.btn.go.poor{background:#5d5490;color:#dcd5f5}
+.btn.big{min-height:56px;font-size:18px;width:100%;margin-top:12px}.btn.go.big:not(:has(b)){justify-content:center}
+.btn.mini{padding:8px 13px 10px;min-height:44px;font-size:15px}
+.sellb{background:#23a65a;color:#fff}.storeb{background:#3d6bff;color:#fff}.boxb{background:#d9731a;color:#fff}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.two2 .btn{display:grid;justify-items:center;gap:2px;padding:12px 8px 14px;font-size:18px}.two2 i svg{width:26px;height:26px;display:block}.two2 small{font-weight:600;font-size:12px;opacity:.92}
+.q{border-bottom-color:var(--line)}.q:last-child{border-bottom:0}.q .row{flex-wrap:nowrap}
+.subnav{display:flex;gap:6px;position:sticky;top:-5px;z-index:8;background:var(--bg);padding:4px 0 12px;margin:0 0 2px}
+.subnav button{flex:1;position:relative;border:0;border-radius:14px;background:var(--card);color:var(--mut);font:800 12.500px/1.1 Archivo,sans-serif;padding:8px 2px;min-height:54px;display:grid;justify-items:center;align-content:center;gap:3px}
+.subnav svg{width:22px;height:22px;display:block}.subnav button[aria-pressed=true]{background:var(--acc);color:#fff}.subnav .dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#3ce07a}
+/* room window */
+.hero{position:relative;border-radius:22px;overflow:hidden;margin-bottom:14px;background:#0d0a1e;height:min(300px,38vh)}.hero.work{height:min(350px,44vh)}.hero.room{height:min(400px,45vh)}
+.rv{position:absolute;inset:0}.rv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.rv svg svg{position:static}.rv [data-act] .pill,.rv .pill{display:none}
+.hcap{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;display:flex;justify-content:space-between;align-items:end;gap:10px;color:#fff;background:linear-gradient(transparent,rgba(10,6,30,.88))}.hcap b{font:400 24px/1.1 Anton,sans-serif}.hcap span{font-weight:700;font-size:13px;white-space:nowrap}
+.hero.warn{box-shadow:0 0 0 4px #ff4a4a}.hero.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:flash .9s forwards;pointer-events:none}@keyframes flash{to{opacity:0}}
+/* the broken-up progress line */
+.segbar{display:flex;gap:5px;margin:4px 0 8px}.segbar i{flex:1;height:12px;border-radius:4px;background:var(--soft);transform:skewX(-14deg)}
+.segbar i.on:nth-child(1){background:#ff5a36}.segbar i.on:nth-child(2){background:#ffa62e}.segbar i.on:nth-child(3){background:#ffd93d}.segbar i.on:nth-child(4){background:#3ce07a}
+.segbar.xl i{height:22px;border-radius:6px}.segbar i.nx{box-shadow:inset 0 0 0 2px var(--mut);animation:blink 1.800s infinite}
+.sbrow{display:flex;align-items:center;gap:10px;margin-bottom:10px}.sbrow .segbar{flex:1;margin:0}.end{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--mut)}.end svg{width:24px;height:24px}.end.open{background:#3ce07a;color:#0c3b1d}
+.unext small,.movec small,.bests small,.cgoal small{color:var(--mut);font-weight:700;font-size:13px}.unext .btn{margin-top:12px}.mi .btn,.ub .btn.go{margin-top:6px}.unext h3,.movec h3{font-size:28px;margin:2px 0}.unext p{margin:2px 0 8px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{font:800 12.500px/1 Archivo,sans-serif;padding:6px 9px;border-radius:8px;background:var(--soft)}.chips .g{background:#1f7a45;color:#fff}.chips .b{background:#2f55d8;color:#fff}.chips .o{background:#b85a0e;color:#fff}.chips .r{background:#b3264a;color:#fff}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:7px;font-weight:600;font-size:15px}.steps li{display:flex;align-items:center;gap:10px;color:var(--mut)}.steps i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font:800 13px/1 Archivo,sans-serif}.steps svg{width:16px;height:16px}.steps .on{color:var(--ink)}.steps .on i{background:#23a65a;color:#fff}.steps .nx{color:var(--ink)}.steps .nx i{background:var(--acc);color:#fff}
+.tease{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--mut);font-weight:600;font-size:14px}.tease svg{width:18px;height:18px;flex:none}
+.movec{border-radius:22px;overflow:hidden;background:var(--c);color:#fff;margin-bottom:14px}.movec .mv svg{display:block;width:100%;height:150px}.mb{padding:14px 16px 16px;display:grid;gap:9px}.movec small{color:#fff}.movec .chips span{background:rgba(0,0,0,.32)}
+/* upgrade cards */
+.ulist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-bottom:18px}
+.ucard{display:grid;grid-template-columns:112px minmax(0,1fr);background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 3px 0 rgba(0,0,0,.16);min-height:138px}
+.uart{position:relative;display:grid;place-items:center;background:var(--uc)}.uart svg{width:92px;height:76px;overflow:visible}.ub{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px}.ub h4{margin:0;font-size:17px;line-height:1.2}.ub p{margin:0;font-size:14px;line-height:1.35;color:var(--mut)}.ub .segbar{margin:2px 0 0}
+.c0{--uc:var(--k0)}.c1{--uc:var(--k1)}.c2{--uc:var(--k2)}.c3{--uc:var(--k3)}.c4{--uc:var(--k4)}.c5{--uc:var(--k5)}
+.lk .uart{filter:grayscale(.75) brightness(.7)}.lv{position:absolute;left:8px;top:8px;background:#1b1733;color:#fff;font:800 12px/1 Archivo,sans-serif;padding:5px 8px;border-radius:8px}
+.ok,.lkd{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;margin-top:auto;min-height:30px}.ok{color:light-dark(#12743b,#5fe795)}.lkd{color:var(--mut)}.ok svg,.lkd svg{width:18px;height:18px;flex:none}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.cg{background:var(--card);border-radius:20px;overflow:hidden;padding:0 10px 12px;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 rgba(0,0,0,.16)}.cg>svg{height:128px;width:calc(100% + 20px);margin:0 -10px 6px;background:light-dark(#e2daf8,#cfc6ee);padding:8px 0}.cg h4{margin:0;font-size:16px}.cg small{color:var(--mut)}.cg .btn.go{padding:8px 10px 11px;font-size:14px}.cg .btn.go b{font-size:15px;padding:4px 7px}.cg .ok{min-height:44px}
+/* you */
+.mehero{display:grid;grid-template-columns:42% minmax(0,1fr);gap:6px;align-items:end;border-radius:22px;background:#ff8a2e;color:#1b1733;overflow:hidden;margin-bottom:14px;padding:10px 14px 0 0}.mehero .avsvg{width:100%;display:block;max-height:350px}.mi{align-self:center;padding-bottom:14px;display:grid;gap:6px}.mi small{font-weight:800}.mi h3{font-size:28px;overflow-wrap:anywhere}.mi h4{margin:4px 0 0;font-size:16px}.mi p{margin:0;font-size:14px;line-height:1.35}.mi .segbar i{background:rgba(27,23,51,.22)}.mi .segbar i.on{background:#1b1733}.mi .ok{color:#1b1733}
+.scrollx{display:flex!important;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -16px;padding:4px 16px}.scrollx::-webkit-scrollbar{display:none}.scrollx>button{flex:none}
+.pick.scrollx button{width:118px;border-radius:16px}.pick span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2}
+.mini-p button{position:relative;width:74px;height:78px;border:3px solid var(--line);border-radius:14px;background:light-dark(#efe9ff,#dcd4f5);color:#1b1733;font-weight:700;font-size:13px;padding:3px}.mini-p button svg{width:100%;height:100%;display:block}.mini-p button[aria-pressed=true]{border-color:var(--acc)}.mini-p em{position:absolute;right:-2px;top:-3px;background:#d92f2f;color:#fff;font:800 11px/1 Archivo,sans-serif;padding:4px 5px;border-radius:6px}
+.six{display:grid;grid-template-columns:repeat(6,1fr)}.six button{padding:8px 0;border-radius:12px;min-height:44px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center;font-size:12.500px;color:var(--mut)}.facts b{display:block;font:400 21px/1.2 Anton,sans-serif;color:var(--ink)}
+.heads{display:flex;flex-wrap:wrap;gap:6px}.heads i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--mut);opacity:.6}.heads i.on{background:#ff8a2e;color:#1b1733;opacity:1}.heads svg{width:20px;height:20px}
+/* selling */
+.spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin:12px 0 4px}.spot{position:relative;min-height:158px;border-radius:16px;border:3px dashed var(--line);background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px}.spot i svg{width:30px;height:30px}.spot small{font-weight:700;font-size:12px;text-align:center}.spot.on{border:0;background:var(--soft);color:var(--ink)}.spot>svg{height:66px;width:100%}.spot b{font:400 20px/1 Anton,sans-serif}.spot em{font-style:normal;font-size:11px;color:var(--mut);text-align:center;line-height:1.15}.spot .bar{width:100%;background:rgba(0,0,0,.25);margin:0}.spot .bar i{background:#3ce07a}.spot .back{position:absolute;right:0;top:0;width:36px;height:36px;border:0;background:none;color:var(--mut);display:grid;place-items:center;z-index:1}.spot .back svg{width:16px;height:16px}
+.prc{display:grid;grid-template-columns:60px minmax(0,1fr) 104px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.prc:last-child{border:0}.prc>svg{width:60px;height:66px}.meter{position:relative;height:9px;border-radius:5px;margin:9px 0;background:linear-gradient(90deg,#3ce07a 0 30%,#ffd93d 45%,#ff5a36 75%)}.meter i{position:absolute;top:-4px;width:7px;height:17px;margin-left:-3px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #1b1733}
+.step{display:grid;grid-template-columns:1fr 1fr;gap:5px}.step input{grid-column:1/3;order:-1;text-align:center;font-weight:800;padding:6px;min-height:40px}.step button{border:0;border-radius:10px;min-height:40px;background:var(--soft);font-weight:800;font-size:18px}.step .fairb{grid-column:1/3;font-size:12.500px;min-height:34px}.toggle.sm{font-size:13px}.tag.ok{background:#1f7a45;color:#fff;min-height:0;display:inline-block;margin:0}
+.feed b{color:light-dark(#12743b,#5fe795)}
+/* storage */
+.flow{display:grid;grid-template-columns:1fr 40px 1fr;gap:8px;align-items:center;background:#3d6bff;color:#fff;border-radius:20px;padding:14px;margin-bottom:14px}.fl{text-align:center;font-weight:700;font-size:14px}.fl b{display:block;font:400 34px/1.1 Anton,sans-serif}.arrow svg{width:38px;height:38px}.flow .btn{grid-column:1/4;margin-top:4px;background:#fff;color:#1b1733}
+.bar.fat{height:18px;border-radius:9px;margin:4px 0 10px}.bar.fat i{background:#3d6bff}.bar.fat.full i{background:#ff4a4a}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.bin{text-align:center;border:0;background:none;color:var(--ink);font-size:14px;line-height:1.25;padding:0}.bin small{color:var(--mut);display:block}.bin.full small{color:#ff7b7b;font-weight:800}.bv{height:78px;border-radius:12px;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;gap:3px;padding:9px 8px;margin-bottom:5px;background:#c98f52;border:3px solid #8a5a26;border-top:0;border-radius:0 0 10px 10px}.bv i{width:calc(20% - 3px);height:25px;border-radius:4px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 0 0 1px rgba(0,0,0,.3)}.bv.base{background:#7a5bb5;border-color:#4d3680}.bv.shelf{background:#58627a;border-color:#8d99b3}.bv.rail{background:#3f3870;border-color:#aeb7c8}.bv.pallet{background:#8a4a1c;border-color:#2f6bff}.bin.add{border:3px dashed var(--line);border-radius:12px;height:78px;color:var(--mut)}.bin.add{display:grid;place-content:center;justify-items:center;font-size:13px}.bin.add svg{width:24px;height:24px}
+/* social app */
+.soc{background:#fff;color:#16131f;border-radius:22px;overflow:hidden;max-width:520px;margin:0 auto}.stop{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}.wm{font:32px/1 Pacifico,cursive;color:#d8246e}.stop span{font-weight:700;font-size:14px;color:#5b5668}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:8px 16px 12px;border-bottom:1px solid #ece9f1;scrollbar-width:none}.stories div{flex:none;text-align:center;width:62px}.stories small{font-size:12px;color:#5b5668;display:block;margin-top:3px}
+.dp{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#15121f;overflow:hidden;flex:none}.dp svg{width:78%;height:78%}.dp.f{background:hsl(var(--h) 70% 42%);color:#fff}.stories .dp{width:60px;height:60px;border:3px solid #fff;outline:3px solid #ff4f8b}.stories .dp b{font-size:24px}.dp.xl{width:82px;height:82px}
+.prof{display:grid;grid-template-columns:82px minmax(0,1fr);gap:4px 16px;align-items:center;padding:14px 16px}.pst{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;color:#5b5668}.pst b{display:block;font-size:20px;line-height:1.2;color:#16131f}.prof p{grid-column:1/3;margin:6px 0 0;font-size:14px;line-height:1.35}
+.compose{background:#f6f1ff;padding:14px 16px;display:grid;gap:9px}.compose .mini-p button{background:#fff;border-color:#ded5f2}.compose .mini-p button[aria-pressed=true]{border-color:#d8246e}.compose small{color:#5b5668;font-size:13px}.postb{background:#d8246e;color:#fff;display:flex;gap:9px;align-items:center;justify-content:center;font-size:17px}.postb svg{width:20px;height:20px;display:block}.postb:disabled{opacity:1;background:#a79bb8}
+.post{border-top:1px solid #ece9f1}.post header{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14px;line-height:1.25}.post header small{display:block;color:#5b5668;font-size:13px}.post .ago{margin-left:auto}.photo{display:block;width:100%}.pact{display:flex;gap:16px;align-items:center;padding:11px 14px 4px}.pact svg{width:26px;height:26px;display:block}.pact .h{margin:0;color:#d8246e;display:block}.pact .h path{fill:#d8246e}.pact span{margin-left:auto;font-weight:800;font-size:13px;color:#12743b}.pt{padding:2px 14px 15px;font-size:14px;line-height:1.4}.pt p{margin:2px 0}.trendp{background:#1b1733;color:#fff;padding:36px 22px;display:grid;gap:8px;text-align:center}.trendp span{color:#ffd93d;font-weight:800;font-size:13px}.trendp b{font:400 30px/1.12 Anton,sans-serif}.trendp small{font-size:14px;color:#cfc7ec}
+/* brand */
+.bhero{display:grid;grid-template-columns:46% minmax(0,1fr);align-items:end;background:var(--c);border-radius:22px;overflow:hidden;margin-bottom:12px;padding:16px 16px 0 6px;min-height:230px}.bav svg{display:block;width:100%}.htag{align-self:center;background:#15121f;color:#fff;border-radius:16px;padding:26px 14px 16px;text-align:center;transform:rotate(4deg);position:relative;margin-bottom:16px;box-shadow:0 10px 22px rgba(0,0,0,.3)}.htag .hole{position:absolute;left:50%;top:9px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:var(--c)}.htag svg{display:block;margin:0 auto;width:min(100%,132px)}.htag b{display:block;font:400 23px/1.1 Anton,sans-serif;overflow-wrap:anywhere}.htag small{font-size:12px;color:#bdb5d8}
+.bstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}.bstats div{background:var(--uc);color:#fff;border-radius:16px;padding:11px 4px;text-align:center;font-weight:700;font-size:12.500px}.bstats .c1{color:#1b1733}.bstats b{display:block;font:400 21px/1.2 Anton,sans-serif}
+.bests{display:flex;gap:14px;align-items:center}.bests>svg{width:84px;height:92px;flex:none}.bests p,.bests .h{margin:2px 0}
+.road{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:12px -6px;text-align:center}.road div{position:relative;color:var(--mut)}.road div+div::before{content:"";position:absolute;right:calc(50% + 24px);left:calc(-50% + 24px);top:21px;height:6px;border-radius:3px;background:var(--soft)}.road div.on+div::before{background:#3ce07a}.road i{width:46px;height:46px;border-radius:15px;margin:0 auto 5px;display:grid;place-items:center;background:var(--soft)}.road svg{width:23px;height:23px}.road .on i,.road .cur i{background:var(--c);color:#fff}.road .cur{color:var(--ink)}.road .cur i{outline:3px solid var(--ink);outline-offset:2px}.road small{font-size:12px;font-weight:700}
+.cgoal{background:var(--soft);border-radius:14px;padding:11px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}.cgoal small{grid-column:1/3}.cgoal span{font-weight:800;color:light-dark(#12743b,#5fe795)}details summary{cursor:pointer;font-weight:700;padding:13px 2px 4px}
+/* pop-ups and the finished bar */
+.popx{position:relative;padding:22px 18px!important}.popx .fin{padding:0;margin:0;box-shadow:none;background:none}.px{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);display:grid;place-items:center}.px svg{width:20px;height:20px}.popx .avsvg{display:block;height:190px;margin:-6px auto 4px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:14px}.picks button{border:0;border-radius:16px;background:var(--soft);padding:10px;display:grid;justify-items:center;gap:2px;font-size:14px}.picks svg{height:88px;width:100%}.picks b{font:400 20px/1.1 Anton,sans-serif}.picks small{color:var(--mut)}
+#ready{position:absolute;left:8px;right:8px;bottom:8px;z-index:7;display:none;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center;background:#fff;color:#1b1733;border-radius:18px;padding:7px 9px 7px 5px;line-height:1.2;box-shadow:0 10px 26px rgba(0,0,0,.45);max-width:560px;margin:0 auto}#ready.on{display:grid;animation:toastIn .3s var(--ease)}#ready .rt{border:0;background:none;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center;text-align:left;padding:0;color:inherit}#ready .rt svg{width:44px;height:48px}#ready small{display:block;color:#5d5580;font-size:12.500px}
+#toasts{bottom:calc(150px + var(--sab))}body.sheet-open #toasts{bottom:calc(66px + var(--sab))}#toasts div{padding:9px 14px;font-size:14px}#toasts div:not(:last-child){display:none}#toasts div{border-left:0;border-radius:14px;background:#1b1733;box-shadow:0 0 0 2px #4d4389,0 8px 24px rgba(0,0,0,.4)}
+/* him at work */
+.avhead{animation:nod 1.600s ease-in-out infinite;transform-origin:200px 170px}@keyframes nod{50%{transform:translateY(4px) rotate(1.500deg)}}
+.eye{animation:bl 4.200s infinite;transform-box:fill-box;transform-origin:center}@keyframes bl{0%,95%,100%{transform:none}97.500%{transform:scaleY(.1)}}
+.ndl{animation:ndl .16s linear infinite}@keyframes ndl{50%{transform:translateY(7px)}}.cloth{animation:cl 1.200s ease-in-out infinite}@keyframes cl{50%{transform:translateX(5px)}}.hl{animation:cl 1.200s ease-in-out infinite}.hr{animation:cl 1.200s ease-in-out infinite reverse}
+.stitch{animation:st 1.300s ease-in-out infinite}@keyframes st{50%{transform:translate(9px,-15px)}}.avp-b{transition:width .25s linear}
+@media(max-width:600px){.gg button{font-size:13px}.kpis{gap:8px}}
+</style>
 <div id="toasts"></div>
 <div id="modal"></div>
 
@@ -408,7 +499,7 @@ const MESS=['pizza','clothes','cans','laundry','papers','trash'];
 const GOALS=[
  {t:'Clean up your room (tap the mess)',ok:()=>S.mess.length===0,r:20},
  {t:'Design and save your first piece',ok:()=>S.designs.length>0,r:10},
- {t:'Make 3 pieces in the workshop',ok:()=>S.stats.made>=3,r:15},
+ {t:'Sew 3 pieces',ok:()=>S.stats.made>=3,r:15},
  {t:'Sell your first piece',ok:()=>S.stats.sold>=1,r:10},
  {t:'Buy a cardboard box for more storage',ok:()=>(S.storage.box||0)>0,r:5},
  {t:'Buy a used sewing machine',ok:()=>has('sew1'),r:0},
@@ -427,9 +518,38 @@ const GOALS=[
 const CITIES=['Bucharest','Cluj','Iasi','Timisoara','London','Paris','Berlin','Milan','Madrid','Lisbon','Amsterdam','Warsaw','Vienna','Istanbul','New York','Los Angeles','Toronto','Tokyo','Seoul','Sydney','Dubai','Copenhagen'];
 const FRIENDS=['A classmate','Your cousin','Someone from the gym','A friend of a friend','Your neighbour','A guy from your team','Your old teacher'];
 
+/* ================= LEVELS: ROOMS, MACHINES, YOU ================= */
+// Every space has 4 upgrades. Finish all 4 and the next space goes on sale.
+const ROOM=[
+ [{n:'Fresh paint',p:25,d:'Cracks filled, stains gone, new blue walls.'},{n:'Real bed and a rug',p:60,d:'Goodbye old mattress. A proper bed and a rug.'},{n:'String lights and neon',p:140,d:'Your brand name glowing on the wall.'},{n:'Sneaker shelf and plants',p:300,d:'Now it looks like somebody is going places.'}],
+ [{n:'Clean and seal the floor',p:400,d:'Oil stains gone, painted walls.'},{n:'Work mat',p:900,d:'A big mat for the team to work on.'},{n:'Shop lights and neon',p:1800,d:'Bright lights and your name in neon.'},{n:'Plants and trophy shelf',p:3200,d:'It is starting to feel like a real studio.'}],
+ [{n:'Restore the walls',p:2500,d:'Clean brick and a painted feature wall.'},{n:'Designer rug',p:5000,d:'Clients notice these things.'},{n:'Neon brand sign',p:9000,d:'Mood lighting for photos and visitors.'},{n:'Green corner and awards',p:15000,d:'Plants everywhere and awards on show.'}],
+ [{n:'Repaint the hall',p:12000,d:'Fresh walls from end to end.'},{n:'Safety flooring',p:22000,d:'A marked work zone for the team.'},{n:'Hall lighting and neon',p:38000,d:'Light it up. Big brand sign.'},{n:'Staff corner',p:60000,d:'Plants, awards and a happier team.'}],
+ [{n:'Clean room finish',p:60000,d:'Spotless walls and floors.'},{n:'Coated floor zone',p:120000,d:'A premium production floor.'},{n:'Giant neon sign',p:200000,d:'Everybody knows whose factory this is.'},{n:'Hall of fame',p:300000,d:'Awards and greenery. You made it.'}]
+];
+const RMAX=4,RST=[2,5,10,30,100],RTB=[.5,1,2,5,10];
+const EQMAX=4,EQK=[0,.6,1.1,1.8];
+// Machines that can be improved after you buy them. Everything else is a one-time unlock.
+const LEVELS=e=>!!(e.spd||e.q);
+const eqLv=id=>has(id)?(S.eqv[id]||1):0;
+const eqCost=e=>{const l=eqLv(e.id);return l?Math.max(20,Math.round(e.p*EQK[l]/10)*10):e.p};
+const eqSpd=e=>e.spd*(1+.2*(eqLv(e.id)-1));
+const eqQ=e=>e.q*(1+.2*(eqLv(e.id)-1));
+const eqFx=e=>{const l=Math.max(1,eqLv(e.id)),f=k=>1+.2*(k-1),a=[];if(e.spd)a.push(['Speed',`+${Math.round(e.spd*f(l)*100)}%`,`+${Math.round(e.spd*f(l+1)*100)}%`]);if(e.q)a.push(['Quality',`+${(e.q*f(l)).toFixed(1)}`,`+${(e.q*f(l+1)).toFixed(1)}`]);return a};
+const ME=[
+ {n:'Shower and a haircut',p:40,d:'Clean shirt, clean face. People take you seriously now.'},
+ {n:'Proper meals',p:250,d:'No more instant noodles. You fill out a bit.'},
+ {n:'Gym and new sneakers',p:1500,d:'You look like someone who runs a brand.'},
+ {n:'Boss look',p:12000,d:'Gold chain, sharp fit, zero stress.'}
+];
+const SKIN=['#f2cfb0','#e0b08a','#c68e63','#9c6840','#6e4529','#4a2d1b'];
+const HAIRC=['#1c1512','#4a2d1a','#8a5a2c','#d8ae62','#b5432a','#8d8d92','#3558c9','#d95f9b'];
+const HAIR=[['messy','Messy'],['fade','Fade'],['curls','Curls'],['long','Long'],['bun','Bun'],['buzz','Buzz']];
+const FLY_NAME='Fitly';
+
 /* ================= STATE ================= */
 const KEY='rags-to-racks-v1';
-const fresh=()=>({v:1,started:false,brand:'',cash:60,fol:0,day:1,dayT:0,loc:0,mess:[...MESS],owned:[],unl:['tee','beanie'],ch:['friends'],mk:[],helpers:0,designs:[],inv:{},price:{},listed:{},queue:[],stats:{made:0,sold:0,rev:0,best:{}},goal:0,trend:null,postCD:0,auto:true,brandLogo:null,tab:'design',savedAt:0,done:[],selling:[],storage:{},autoList:true,gems:30});
+const fresh=()=>({v:1,started:false,brand:'',cash:60,fol:0,day:1,dayT:0,loc:0,mess:[...MESS],owned:[],unl:['tee','beanie'],ch:['friends'],mk:[],helpers:0,designs:[],inv:{},price:{},listed:{},queue:[],stats:{made:0,sold:0,rev:0,best:{}},goal:0,trend:null,postCD:0,auto:true,brandLogo:null,tab:'design',savedAt:0,done:[],selling:[],storage:{},autoList:true,gems:30,rm:0,eqv:{},me:0,av:{skin:'#e0b08a',hair:'messy',hc:'#4a2d1a',top:null,pants:null,hat:null},posts:[],postN:0,seenFin:false});
 let S=fresh();
 let paused=false,draft=null, editId=null, selMake=null, makeQty=5, feed=[], AI=null, aiBusy=false, sceneDirty=true, panelDirty=false, cloud=null, cloudBusy=false, cloudDirty=false, confirmReset=false, UID=0;
 const has=id=>S.owned.includes(id);
@@ -700,12 +820,13 @@ ${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0
 }
 
 /* ================= ECONOMY ================= */
-function quality(d){let q=2+d.fab*1.6;for(const e of EQ)if(e.q&&has(e.id)&&!(e.id==='print'||e.id==='embroid'||e.id==='puff'))q+=e.q;
+function quality(d){let q=2+d.fab*1.6;for(const e of EQ)if(e.q&&has(e.id)&&!(e.id==='print'||e.id==='embroid'||e.id==='puff'))q+=eqQ(e);
+ for(const k of ['print','embroid','puff'])if(eqLv(k)>1)q+=.12*(eqLv(k)-1);
  if(d.logoOn){const st=d.logo.style;q+=st==='print'?(has('print')?.6:-.3):st==='embroid'?1.2:1.1}
  if(S.mess.length===0)q+=.3;if(has('embroid'))q+=.2;return clamp(q,1,10)}
 const unitCost=d=>Math.round((G[d.garment].cost*FABM[d.fab]+(d.logoOn?({print:1,embroid:3,puff:4}[d.logo.style]):0)+(d.stk?.length||0)*.3+(ripsOK(d)?(d.rips?.length||0)*.5:0))*100)/100;
 const unitTime=d=>G[d.garment].t*(1+d.fab*.25)*(d.logoOn&&d.logo.style!=='print'?1.25:1);
-function speed(){let s=1;for(const e of EQ)if(e.spd&&has(e.id))s*=1+e.spd;s*=1+(MESS.length-S.mess.length)*.04;return s}
+function speed(){let s=1;for(const e of EQ)if(e.spd&&has(e.id))s*=1+eqSpd(e);s*=(1+(MESS.length-S.mess.length)*.04)*(1+.05*(S.loc*RMAX+S.rm));return s}
 const workers=()=>1+S.helpers;
 const FAC=()=>S.loc===4;
 const apMult=()=>1+MK.reduce((t,m)=>t+(m.ap&&S.mk.includes(m.id)?m.ap:0),0);
@@ -715,8 +836,8 @@ function appeal(d){return(.55+quality(d)/10)*(d.logoOn?1.15:1)*trendMult(d)*apMu
 const priceF=d=>clamp(Math.exp(-2.4*((S.price[d.id]||fair(d))/fair(d)-1)),.02,4);
 const slots=()=>CH.reduce((t,c)=>t+(S.ch.includes(c.id)?c.sl+(c.id==='web'?Math.min(6,Math.floor(S.fol/1000)):0):0),0);
 const stored=()=>Object.values(S.inv).reduce((a,b)=>a+b,0);
-const storageCap=()=>LOC[S.loc].st+STORE.reduce((t,x)=>t+(S.storage[x.id]||0)*x.cap,0);
-const tableCap=()=>LOC[S.loc].tb;
+const storageCap=()=>LOC[S.loc].st+RST[S.loc]*S.rm+STORE.reduce((t,x)=>t+(S.storage[x.id]||0)*x.cap,0);
+const tableCap=()=>LOC[S.loc].tb+Math.floor(RTB[S.loc]*S.rm);
 function chFree(){for(const c of CH){if(!S.ch.includes(c.id))continue;const n=c.sl+(c.id==='web'?Math.min(6,Math.floor(S.fol/1000)):0);if(S.selling.filter(l=>l.ch===c.id).length<n)return c}return null}
 function saleTime(d){const r=(S.price[d.id]||fair(d))/fair(d);let T=30+60*clamp((r-.6)/1,0,1);T*=(.85+Math.random()*.3)/(1+Math.log10(1+S.fol)*.05);if(trendMult(d)>1)T*=.8;return clamp(T,30,90)}
 function listPiece(id){const c=chFree();if(!c)return false;const d=designById(id);S.selling.push({id,ch:c.id,t:0,T:saleTime(d),miss:0});return true}
@@ -739,7 +860,7 @@ function hud(){
  $('hCash').textContent=money(S.cash);$('hFol').textContent=num(S.fol);$('hDay').textContent='Day '+S.day;$('hDayBar').style.width=(S.dayT/30*100)+'%';
  $('hBrand').textContent=S.brand||'Rags to Racks';$('hLoc').textContent=LOC[S.loc].n;
  const g=GOALS[S.goal];$('hGoal').innerHTML=g?`<b>Goal</b> ${esc(g.t)}${g.r?` <span style="color:#9df29d">+${money(g.r)}</span>`:''}`:'<b>All goals done.</b> You are a fashion empire.';
- $('trend').textContent=S.trend?'Trending: '+S.trend.label:'';$('trend').style.display=S.trend?'':'none';
+ $('trend').textContent=S.trend?'Trending: '+S.trend.label:'';$('trend').style.display=S.trend?'':'none';updReady();
 }
 function hudLogo(){$('hLogo').innerHTML=S.brandLogo?logoInner(S.brandLogo,'hl'):'<text x="100" y="112" font-family="Anton" font-size="90" fill="#ff4a1c" text-anchor="middle" dominant-baseline="central">R</text>'}
 
@@ -756,7 +877,9 @@ const LT=[ // per-location look
  {wall:['#c9ccc9','#9fa3a0'],side:['#aeb2af','#868a87'],floor:'concrete',conc:['#9a9d9a','#7a7d7a'],base:'#e8c12b',amb:'#1d2a3a',ambA:.08,tex:'corr'},
  {wall:['#34404f','#1d252f'],side:['#2a3440','#161c24'],floor:'concrete',conc:['#3f4650','#2a3038'],base:'#e8c12b',amb:'#0c2340',ambA:.14,tex:'panel'}
 ];
-function sceneDefs(L){const T=LT[L];return `<defs>
+// The bedroom gets brighter with every upgrade; the dark tint lifts everywhere.
+const lt=L=>{const T={...LT[L]};T.ambA*=1-S.rm*.2;if(L===0&&S.rm>=1)Object.assign(T,{wall:['#7ba4e0','#5480c4'],side:['#5f8bcd','#406aa8'],base:'#fff'});if(L===0&&S.rm>=2)T.wood=['#c08a55','#a87343','#cf9a64'];return T};
+function sceneDefs(L){const T=lt(L);return `<defs>
 <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.wall[1]}"/><stop offset=".55" stop-color="${T.wall[0]}"/><stop offset="1" stop-color="${shade(T.wall[0],-.12)}"/></linearGradient>
 <linearGradient id="gSideL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${T.side[1]}"/><stop offset="1" stop-color="${T.side[0]}"/></linearGradient>
 <linearGradient id="gSideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${T.side[1]}"/><stop offset="1" stop-color="${T.side[0]}"/></linearGradient>
@@ -783,7 +906,7 @@ function sceneDefs(L){const T=LT[L];return `<defs>
 <linearGradient id="gPill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2e2e"/><stop offset="1" stop-color="#0b0b0b"/></linearGradient>
 <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1230"/><stop offset=".7" stop-color="#22345e"/><stop offset="1" stop-color="#3a3f6a"/></linearGradient>
 <linearGradient id="gDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#eaf4fb"/></linearGradient>
-<linearGradient id="gDuvet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a3a42"/><stop offset="1" stop-color="#5c1d24"/></linearGradient>
+<linearGradient id="gDuvet" x1="0" y1="0" x2="1" y2="1">${S.rm>=2?'<stop offset="0" stop-color="#ff9a4a"/><stop offset="1" stop-color="#e0482a"/>':'<stop offset="0" stop-color="#837c66"/><stop offset="1" stop-color="#575140"/>'}</linearGradient>
 <pattern id="pBrick" width="64" height="32" patternUnits="userSpaceOnUse"><rect width="64" height="32" fill="#a14f3b"/><rect x="1" y="1" width="62" height="14" rx="1.5" fill="#ad5a44"/><rect x="-31" y="17" width="62" height="14" rx="1.5" fill="#9a4936"/><rect x="33" y="17" width="62" height="14" rx="1.5" fill="#b15f48"/><path d="M0 16H64M0 32H64" stroke="#6e3022" stroke-width="2"/></pattern>
 <pattern id="pBlock" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#92948f"/><rect x="2" y="2" width="76" height="17" fill="#9b9d98"/><rect x="-38" y="22" width="76" height="16" fill="#8b8d88"/><rect x="42" y="22" width="76" height="16" fill="#a09f9a"/><circle cx="20" cy="9" r="1" fill="#777"/><circle cx="61" cy="31" r="1" fill="#777"/></pattern>
 <pattern id="pCorr" width="22" height="40" patternUnits="userSpaceOnUse"><rect width="22" height="40" fill="#c2c6c3"/><rect width="6" height="40" fill="#e4e7e5"/><rect x="11" width="5" height="40" fill="#9fa3a0"/></pattern>
@@ -796,7 +919,7 @@ function sceneDefs(L){const T=LT[L];return `<defs>
 </defs>`}
 
 /* --- room shell: back wall, side walls, floor --- */
-function roomShell(L){const T=LT[L],a=XL,b=XR,W=b-a,wi=W-140;
+function roomShell(L){const T=lt(L),a=XL,b=XR,W=b-a,wi=W-140;
  const wallFill=T.tex==='brick'?'url(#pBrick)':T.tex==='block'?'url(#pBlock)':T.tex==='corr'?'url(#pCorr)':T.tex==='panel'?'url(#pPanel)':'url(#gWall)';
  const sideL=`${a},0 ${a+70},0 ${a+70},${FLY} ${a},719`,sideR=`${b},0 ${b-70},0 ${b-70},${FLY} ${b},719`;
  let s=`<rect x="${a}" width="${W}" height="${FLY+4}" fill="url(#gWall)"/><rect x="${a+70}" width="${wi}" height="${FLY}" fill="${wallFill}"/>${T.tex?'':`<rect x="${a+70}" width="${wi}" height="${FLY}" fill="url(#pPaint)"/>`}`;
@@ -857,7 +980,7 @@ function bed(){return `<g data-act="storage">${cs(120,800,150,16)}
  <rect x="0" y="690" width="250" height="70" rx="6" fill="#4a3427"/><rect x="0" y="690" width="250" height="8" fill="#5c4332"/><rect x="232" y="700" width="14" height="96" fill="#2e2119"/>
  <rect x="4" y="650" width="248" height="52" rx="10" fill="#eeeadf"/><rect x="4" y="690" width="248" height="10" fill="#cfc9bb"/>
  <ellipse cx="54" cy="652" rx="46" ry="20" fill="#f7f4ec"/><ellipse cx="54" cy="648" rx="38" ry="12" fill="#fff"/>
- <path d="M90 642 Q150 618 210 640 Q244 630 256 650 L256 712 Q170 722 92 712 Q78 676 90 642Z" fill="url(#gDuvet)"/><path d="M120 650 Q160 640 196 652" stroke="#b5525b" stroke-width="3" fill="none" opacity=".6"/><path d="M110 690 Q170 700 240 688" stroke="#3a1015" stroke-width="3" fill="none" opacity=".5"/></g>`}
+ <path d="M90 642 Q150 618 210 640 Q244 630 256 650 L256 712 Q170 722 92 712 Q78 676 90 642Z" fill="url(#gDuvet)"/><path d="M120 650 Q160 640 196 652" stroke="#fff" stroke-width="3" fill="none" opacity=".25"/>${S.rm<2?'<rect x="150" y="656" width="38" height="30" fill="#8a4f3a" transform="rotate(6 168 670)"/><rect x="150" y="656" width="38" height="30" fill="none" stroke="#d9cfae" stroke-width="2" stroke-dasharray="4 4" transform="rotate(6 168 670)"/>':''}<path d="M110 690 Q170 700 240 688" stroke="#000" stroke-width="3" fill="none" opacity=".5"/></g>`}
 function corkboard(){return `<g data-act="upgrades"><rect x="404" y="112" width="116" height="92" rx="5" fill="#6d4f2c"/><rect x="410" y="118" width="104" height="80" fill="url(#pCork)"/>
  ${[[418,124,'#ffe48a',-4],[462,128,'#9fd3ff',3],[426,160,'#ffb3b3',2],[470,162,'#c6f5c6',-3]].map(([x,y,c,r])=>`<g transform="rotate(${r} ${x+16} ${y+13})"><rect x="${x}" y="${y}" width="34" height="28" fill="${c}"/><rect x="${x}" y="${y}" width="34" height="5" fill="#000" opacity=".06"/><circle cx="${x+17}" cy="${y+4}" r="3" fill="#d23"/></g>`).join('')}
  <rect x="404" y="204" width="116" height="6" fill="#000" opacity=".2"/>${pill(462,222,'Upgrade')}</g>`}
@@ -881,7 +1004,7 @@ function desk(L){const top=730,x0=380,x1=600,metal=L>=3;const topF=metal?'url(#g
  if(has('serger'))s+=`<g><rect x="${x0+132}" y="${top-60}" width="46" height="46" rx="7" fill="url(#gCream)" stroke="#a89f88"/><circle cx="${x0+155}" cy="${top-44}" r="7" fill="#555"/><rect x="${x0+138}" y="${top-24}" width="34" height="6" rx="3" fill="#2747a8" opacity=".6"/></g>`;
  return s+pill(470,top+56,'Sew')+'</g>'}
 function mannequin(d){if(!d)return '';const k=G[d.garment].k,X=330,base=690;const gy=k==='pants'?470:k==='top'?405:480;
- const bed=S.loc===0,MX=bed?236:X,MB=bed?918:base,MS=bed?1.15:1,py=k==='top'?344:gy-30;
+ const bed=S.loc===0,MX=bed?140:X,MB=bed?938:base,MS=bed?.95:1,py=k==='top'?344:gy-30;
  return `<g data-act="design"><g transform="translate(${MX} ${MB}) scale(${MS}) translate(${-X} ${-base})">${cs(X,base+4,70,11)}<ellipse cx="${X}" cy="${base}" rx="46" ry="11" fill="#222"/><ellipse cx="${X}" cy="${base-3}" rx="40" ry="7" fill="#3a3a3a"/>
  <rect x="${X-4}" y="${k==='pants'?560:520}" width="8" height="${base-(k==='pants'?560:520)}" fill="url(#gChrome)"/>
  ${k==='top'?`<path d="M${X-40} 430 Q${X} 410 ${X+40} 430 L${X+34} 520 Q${X} 534 ${X-34} 520Z" fill="#d9cdb6"/><rect x="${X-9}" y="398" width="18" height="20" rx="4" fill="#cdbfa8"/><circle cx="${X}" cy="392" r="10" fill="#cdbfa8"/>`:''}
@@ -1012,15 +1135,114 @@ function robots(){let s='';const pos=[70,200,320];for(let x=-70;x>XL+50;x-=130)p
  const n=Math.min(S.helpers,pos.length);for(let i=0;i<n;i++)s+=robotArm(pos[i],912,i);
  if(S.helpers>n)s+=`<g><rect x="322" y="790" width="70" height="30" rx="15" fill="#111" opacity=".8"/><text x="357" y="806" fill="#fff" font-family="Anton" font-size="18" text-anchor="middle" dominant-baseline="central">+${S.helpers-n}</text></g>`;
  return s}
-function helpers(){if(S.loc===4)return '';let s='';const pos=(S.loc===0?[[330,968],[416,968],[502,968],[244,968]]:[]).concat([[54,872],[140,872],[226,872],[312,872],[54,960],[140,960],[226,960],[312,960]]);
- for(let x=-44;x>XL+60;x-=86)pos.push([x,872],[x,960]);for(let x=S.loc===4?664:650;x<XR-60;x+=86)pos.push([x,872],[x,960]);
+function helpers(){if(S.loc===4)return '';let s='';const pos=S.loc===0?[[330,972],[438,972],[546,972],[222,972]]:[[62,850],[196,850],[62,962],[196,962]];
+ for(let x=-72;x>XL+80;x-=134)pos.push([x,850],[x,962]);for(let x=690;x<XR-60;x+=134)pos.push([x,850],[x,962]);
  const vis=S.loc===0?Math.min(S.helpers,4):Math.min(S.helpers,pos.length);const n=vis;
- for(let i=0;i<n;i++){const dd=S.designs[i%Math.max(1,S.designs.length)];s+=person(pos[i][0],pos[i][1],dd?dd.color:'#ff4a1c',1.08)}
- const lx=S.loc===4?322:360,ly=S.loc===4?790:930;if(S.helpers>n)s+=`<g><rect x="${lx}" y="${ly}" width="70" height="30" rx="15" fill="#111" opacity=".8"/><text x="${lx+35}" y="${ly+16}" fill="#fff" font-family="Anton" font-size="18" text-anchor="middle" dominant-baseline="central">+${S.helpers-n}</text></g>`;
+ for(let i=0;i<n;i++){const dd=S.designs[i%Math.max(1,S.designs.length)];s+=person(pos[i][0],pos[i][1],dd?dd.color:'#ff4a1c',S.loc?1.62:1.3)}
+ const lx=S.loc?262:360,ly=S.loc?944:930;if(S.helpers>n)s+=`<g><rect x="${lx}" y="${ly}" width="70" height="30" rx="15" fill="#111" opacity=".8"/><text x="${lx+35}" y="${ly+16}" fill="#fff" font-family="Anton" font-size="18" text-anchor="middle" dominant-baseline="central">+${S.helpers-n}</text></g>`;
+ return s}
+
+/* ================= THE PLAYER ================= */
+// Drawn in a 400x720 box: head at the top, feet at y=712.
+const wearing=slot=>{const d=S.av[slot]&&designById(S.av[slot]);return d||null};
+const wearsOwn=()=>['top','pants','hat'].some(s=>wearing(s));
+function starterFit(lv){const base=(g,c,fit,x={})=>({garment:g,fit:fit||'',fab:0,color:c,accent:'#d8b45a',logoOn:false,place:'',size:1,logo:null,...x});
+ return {top:[base('tee','#8b8672','Regular',{rips:[{t:'hole',x:152,y:300,s:.8,r:8},{t:'hole',x:246,y:190,s:.55,r:-12}]}),base('tee','#f3f1ec','Regular'),base('crew','#7f8792','Regular'),base('zip','#26272c','Regular'),base('bomber','#17181c','Regular')][lv],
+  pants:[base('sweats','#5d5a55','Baggy',{rips:[{t:'hole',x:150,y:262,s:.9,r:4},{t:'threads',x:250,y:300,s:.8,r:-6,n:4,c:'#cfc9bb'}]}),base('jeans','#45648f','Straight'),base('jeans','#1f2d4d','Straight'),base('cargo','#3b3c3f','Straight'),base('jeans','#1d1d1f','Skinny')][lv]}}
+const HAIRSVG={
+ messy:c=>`<path d="M126 88 C112 40 150 2 204 6 C262 2 292 44 274 92 L268 70 L258 78 L252 52 L236 66 L222 44 L206 62 L188 42 L176 64 L160 50 L150 76 L138 66Z" fill="${c}"/><path d="M150 18 l-18 -14 l6 22z M206 8 l10 -20 l10 22z M256 26 l24 -10 l-12 24z" fill="${c}"/>`,
+ fade:c=>`<path d="M136 72 C130 22 160 4 202 4 C246 4 272 22 264 72 C256 44 240 38 200 38 C162 38 144 44 136 72Z" fill="${c}"/><path d="M132 92 C130 78 132 66 136 58 L142 88Z M268 92 C270 78 268 66 264 58 L258 88Z" fill="${c}" opacity=".45"/>`,
+ curls:c=>[[140,64,22],[146,36,23],[170,16,24],[200,8,25],[230,16,24],[254,36,23],[260,64,22],[176,38,20],[204,34,20],[230,40,20]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}" fill="${c}"/>`).join('')+[[166,14],[200,2],[236,18],[150,40]].map(a=>`<path d="M${a[0]-9} ${a[1]} q9 -10 18 0" stroke="#fff" stroke-opacity=".16" stroke-width="3" fill="none"/>`).join(''),
+ long:c=>`<path d="M130 96 C122 32 154 4 200 4 C248 4 278 32 270 96 C264 66 248 52 214 40 C192 58 150 58 130 96Z" fill="${c}"/>`,
+ bun:c=>`<circle cx="200" cy="-8" r="25" fill="${c}"/><path d="M132 82 C130 26 160 6 200 6 C242 6 270 26 268 82 C256 48 236 36 200 36 C164 36 144 48 132 82Z" fill="${c}"/>`,
+ buzz:c=>`<path d="M134 76 C130 24 162 8 200 8 C240 8 270 24 266 76 C254 48 234 42 200 42 C166 42 146 48 134 76Z" fill="${c}" opacity=".62"/>`};
+const isLong=d=>d&&!['tee','vest'].includes(d.garment);
+function avatarSVG(o={}){
+ const lv=o.lv??S.me,A=S.av,sk=A.skin,sd=shade(sk,-.2),sd2=shade(sk,-.34),hc=A.hc,fit=starterFit(lv);
+ const top=o.top||wearing('top')||fit.top,pants=wearing('pants')||fit.pants,hat=o.noHat?null:wearing('hat');
+ const bw=[.8,.86,.94,1,1.02][lv],mood=o.mood||(lv===0?'sad':'ok'),long=isLong(top),tk=top.garment;
+ const hx=long?200-(tk==='puffer'?138:126)*.82*bw:200-137*.82*bw;
+ const hw=[17,18,20,22,22][lv];
+ let s='';
+ // legs, shoes
+ const sh=lv>=4?['#f4f2ec','#d8b45a']:lv===3?['#f7f7f7','#ff4a1c']:lv>=1?['#2a2c31','#f3f1ec']:['#77705f','#55503f'];
+ const shoe=(x,m)=>`<g transform="translate(${x} 676) scale(${m} 1)"><path d="M-20 -6 h32 l4 14 q28 4 30 20 v6 h-66z" fill="${sh[0]}" stroke="${shade(sh[0],-.35)}" stroke-width="2"/><path d="M-20 28 h66 v8 q0 3 -4 3 h-58 q-4 0 -4 -4z" fill="${lv?'#fff':'#9b937d'}" stroke="#000" stroke-opacity=".2"/><path d="M0 14 l26 3" stroke="${sh[1]}" stroke-width="6" stroke-linecap="round"/>${lv===0&&m>0?'<path d="M16 6 l12 32 l10 0 l-10 -30z" fill="#b9bcc0" opacity=".95"/>':''}</g>`;
+ if(!o.seat){s+=cs(200,712,130,14);
+  if(pants.garment==='shorts')s+=`<path d="M166 480 L162 684 M234 480 L238 684" stroke="${sk}" stroke-width="${hw*1.7}" stroke-linecap="round"/>`;
+  s+=shoe(158,-1)+shoe(242,1)+`<g transform="translate(200 400) scale(${.92*bw} .72) translate(-200 -40)">${garmentSVG(pants,{x:0,y:0,w:400,h:440,lite:true})}</g>`}
+ // arms behind the sleeves
+ const ey=long?418:258;
+ if(!o.seat){const y2=long?436:424,xx=long?hx:hx-2;const arm=m=>`<g transform="translate(200 0) scale(${m} 1) translate(-200 0)">${long?'':`<path d="M${hx+8} 246 Q${hx-6} 330 ${hx+2} 410" stroke="${sk}" stroke-width="${hw*1.35}" fill="none" stroke-linecap="round"/>`}<ellipse cx="${xx}" cy="${y2}" rx="${hw*.8}" ry="${hw}" fill="${sk}"/><path d="M${xx+hw*.5} ${y2-6} q8 8 2 18" stroke="${sd}" stroke-width="6" stroke-linecap="round" fill="none"/></g>`;s+=arm(1)+arm(-1)}
+ // hair behind the head
+ if(A.hair==='long')s+=`<path d="M134 60 C104 130 116 200 122 226 L278 226 C286 200 296 130 266 60Z" fill="${shade(hc,-.15)}"/>`;
+ // neck and shirt
+ s+=`<path d="M${200-hw} 140 h${hw*2} v46 q${-hw} 22 ${-hw*2} 0z" fill="${sd}"/>`;
+ s+=`<g transform="translate(200 186) scale(${.82*bw} .82) translate(-200 -62)">${garmentSVG(top,{x:0,y:0,w:400,h:440,lite:true})}</g>`;
+ if(lv===0&&!wearing('top'))s+=`<g transform="rotate(-8 226 350)"><rect x="212" y="334" width="34" height="30" rx="3" fill="#9a5b43"/><rect x="212" y="334" width="34" height="30" rx="3" fill="none" stroke="#e8dcc0" stroke-width="2" stroke-dasharray="4 4"/></g><ellipse cx="178" cy="290" rx="15" ry="10" fill="#5b4b2c" opacity=".4"/>`;
+ if(lv>=3&&!['hoodie','puffer'].includes(tk))s+=`<path d="M170 192 Q200 ${lv>=4?262:240} 230 192" stroke="#e3b93f" stroke-width="${lv>=4?7:4}" fill="none" stroke-linecap="round" ${lv>=4?'stroke-dasharray="7 3"':''}/>${lv>=4?'<circle cx="200" cy="232" r="11" fill="#ffd95a" stroke="#a87b12" stroke-width="2"/>':''}`;
+ // head
+ let h=`<ellipse cx="129" cy="96" rx="13" ry="18" fill="${sd}"/><ellipse cx="271" cy="96" rx="13" ry="18" fill="${sd}"/>`;
+ h+=lv===0?`<path d="M132 76 C130 26 160 10 200 10 C240 10 270 26 268 76 C268 118 252 142 224 160 Q200 172 176 160 C148 142 132 118 132 76Z" fill="${sk}"/><path d="M140 112 Q150 132 168 146 Q156 128 152 112Z M260 112 Q250 132 232 146 Q244 128 248 112Z" fill="${sd}" opacity=".7"/>`
+  :`<path d="M132 76 C130 26 160 10 200 10 C240 10 270 26 268 76 C268 122 258 146 228 162 Q200 172 172 162 C142 146 132 122 132 76Z" fill="${sk}"/>`;
+ h+=`<path d="M150 146 Q200 184 250 146 Q230 166 200 170 Q170 166 150 146Z" fill="${sd}" opacity=".45"/>`;
+ if(lv>=1)h+=`<ellipse cx="152" cy="122" rx="12" ry="7" fill="#ff6a5a" opacity=".2"/><ellipse cx="248" cy="122" rx="12" ry="7" fill="#ff6a5a" opacity=".2"/>`;
+ const eye=x=>`<g class="eye"><ellipse cx="${x}" cy="98" rx="13" ry="${lv===0?10:13}" fill="#fff"/><circle cx="${x+(o.seat?0:1)}" cy="${o.seat?103:99}" r="7.5" fill="#2a1c14"/><circle cx="${x+3}" cy="${o.seat?100:96}" r="2.4" fill="#fff"/></g>${lv===0?`<path d="M${x-13} 114 q13 7 26 0" stroke="${sd2}" stroke-width="3.5" fill="none" opacity=".7"/><path d="M${x-14} 93 q14 -8 28 0" stroke="${sd2}" stroke-width="4" fill="none"/>`:''}`;
+ h+=eye(172)+eye(228);
+ const bc=shade(hc,-.1);
+ h+=mood==='sad'?`<path d="M156 80 L184 72 M244 80 L216 72" stroke="${bc}" stroke-width="7" stroke-linecap="round"/><path d="M182 146 Q200 136 218 146" stroke="#6b2f25" stroke-width="5" fill="none" stroke-linecap="round"/>`
+  :mood==='busy'?`<path d="M156 78 Q171 73 186 78 M244 78 Q229 73 214 78" stroke="${bc}" stroke-width="7" stroke-linecap="round"/><path d="M188 142 h22" stroke="#6b2f25" stroke-width="5" stroke-linecap="round"/>`
+  :`<path d="M156 78 Q170 68 186 76 M244 78 Q230 68 214 76" stroke="${bc}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M178 136 Q200 ${lv>=2?160:152} 222 136${lv>=2?' Z':''}" stroke="#6b2f25" stroke-width="5" fill="${lv>=2?'#fff':'none'}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ h+=`<path d="M200 102 q9 16 -3 19" stroke="${sd2}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ if(lv===0)h+=`<path d="M176 158 l3 5 M186 162 l2 5 M198 163 v6 M210 162 l-1 5 M222 158 l-3 5" stroke="${sd2}" stroke-width="2.5" opacity=".6"/><path d="M240 126 l14 -5 M243 132 l12 -3" stroke="#4d3d28" stroke-width="4" opacity=".5" stroke-linecap="round"/>`;
+ if(hat&&['messy','curls','bun'].includes(A.hair))h+=`<path d="M130 92 q-6 -30 8 -40 l8 34z M270 92 q6 -30 -8 -40 l-8 34z" fill="${hc}"/>`;
+ else h+=HAIRSVG[lv===0&&A.hair==='fade'?'messy':A.hair](hc);
+ if(hat)h+=hat.garment==='beanie'?`<g transform="translate(200 72) scale(.76 .56) translate(-200 -376)">${garmentSVG(hat,{x:0,y:0,w:400,h:440,lite:true})}</g>`:`<g transform="translate(200 82) scale(.8 .54) translate(-200 -346)">${garmentSVG(hat,{x:0,y:0,w:400,h:440,lite:true})}</g>`;
+ s+=`<g class="avhead">${h}</g>`;
+ return o.raw?s:`<svg viewBox="${o.vb||'40 -40 320 770'}" class="avsvg" aria-hidden="true">${s}</svg>`}
+
+/* --- the player inside the room --- */
+const busySewing=()=>S.queue.length>0&&!paused;
+const AVK=.46,AVX=452,AVY=505;
+function seatBody(){return `<g data-act="workshop" transform="translate(${AVX} ${AVY}) scale(${AVK}) translate(-200 0)">${avatarSVG({raw:1,seat:1,mood:'busy'})}</g>`}
+function seatHands(){const q=S.queue[0],d=q&&designById(q.id),c=d?d.color:'#888',top=wearing('top')||starterFit(S.me).top,long=isLong(top),ac=long?top.color:S.av.skin,sk=S.av.skin,m=has('sew1')||has('indus');
+ const arm=(x0,x1,cl)=>`<g class="${cl}"><path d="M${x0} 700 Q${x0} 722 ${x1} 722" stroke="${shade(ac,-.35)}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M${x0} 700 Q${x0} 722 ${x1} 722" stroke="${ac}" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="${x1+(x1>AVX?-5:5)}" cy="722" r="8" fill="${sk}" stroke="${shade(sk,-.3)}" stroke-width="1"/></g>`;
+ return m?`<g pointer-events="none"><g class="cloth"><path d="M396 716 q28 -9 56 -2 t54 0 l8 13 q-30 8 -60 2 t-62 1z" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="1.2"/><path d="M402 722 q50 -8 104 1" stroke="${lum(c)<.4?'#fff':'#000'}" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/></g>${arm(396,426,'hl')}${arm(508,478,'hr')}<rect class="ndl" x="409" y="694" width="3" height="20" rx="1" fill="#eef1f4"/></g>`
+ :`<g pointer-events="none"><path d="M414 706 q36 -14 76 0 l6 20 q-44 9 -88 0z" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="1.2"/><path d="M424 716 h58" stroke="${lum(c)<.4?'#fff':'#000'}" stroke-opacity=".5" stroke-width="1.6" stroke-dasharray="4 3"/>${arm(396,424,'')}<g class="stitch">${arm(508,474,'')}<path d="M470 716 l-16 -4" stroke="#eef1f4" stroke-width="2.4" stroke-linecap="round"/><path d="M470 716 q-10 18 -30 2" stroke="#ff4a1c" stroke-width="1.4" fill="none"/></g></g>`}
+// The box over his head: what he is making and how far along it is.
+function avBubble(x,y){const q=S.queue[0],d=q&&designById(q.id);if(!d)return '';const w=172,k=PK>1?1.12:1;x=clamp(x,VX0+w*k/2+6,VX1-w*k/2-6);
+ const nm=G[d.garment].n;return `<g data-act="workshop" transform="translate(${x} ${y}) scale(${k})"><rect x="${-w/2}" y="-74" width="${w}" height="66" rx="16" fill="#000" opacity=".28" transform="translate(0 4)"/><path d="M-10 -10 h20 l-10 13z" fill="#fff"/><rect x="${-w/2}" y="-74" width="${w}" height="66" rx="16" fill="#fff"/><g>${garmentSVG(d,{x:-w/2+6,y:-69,w:46,h:52,lite:true})}</g><text x="${-w/2+56}" y="-52" font-family="Archivo,Arial" font-weight="800" font-size="15" fill="#1b1733">${nm.length>13?nm.slice(0,12)+'…':nm}</text><text class="avp-n" x="${-w/2+56}" y="-18" font-family="Archivo,Arial" font-weight="700" font-size="13" fill="#6a6388"></text><rect x="${-w/2+56}" y="-45" width="104" height="11" rx="5.5" fill="#e6e2f3"/><rect class="avp-b" x="${-w/2+56}" y="-45" width="0" height="11" rx="5.5" fill="#24b35c"/></g>`}
+function sayBubble(x,y,t,act,col='#fff',ink='#1b1733'){const w=t.length*9.2+34;x=clamp(x,VX0+w/2+8,VX1-w/2-8);return `<g data-act="${act}" transform="translate(${x} ${y})"><path d="M-10 -8 h20 l-10 14z" fill="${col}"/><rect x="${-w/2}" y="-46" width="${w}" height="40" rx="14" fill="${col}"/><text x="0" y="-25" font-family="Archivo,Arial" font-weight="800" font-size="16" fill="${ink}" text-anchor="middle" dominant-baseline="central">${t}</text></g>`}
+function avStand(){const L=S.loc,x=L===4?250:318,y=L===4?962:915,k=L===4?.38:.42;const sew=S.queue.length>0;
+ const say=paused?sayBubble(x,y-720*k-18,'Table is full!','finished','#ff4a4a','#fff'):L===4&&sew?avBubble(x,y-720*k-14):!S.designs.length?(S.mess.length?sayBubble(x,y-720*k-18,'What a mess…','me'):sayBubble(x,y-720*k-18,'Design something!','design')):sew?'':sayBubble(x,y-720*k-18,'What do I sew?','workshop');
+ return `<g data-act="me"><g transform="translate(${x} ${y}) scale(${k}) translate(-200 -712)">${avatarSVG({raw:1,mood:paused?'sad':undefined})}</g></g>${say}`}
+function updAv(){const q=S.queue[0];if(!q)return;const d=designById(q.id);if(!d)return;const left=Math.max(0,Math.ceil(unitTime(d)*(1-q.prog)/(speed()*workers())));
+ document.querySelectorAll('.avp-b').forEach(e=>e.setAttribute('width',(104*clamp(q.prog,0,1)).toFixed(1)));
+ document.querySelectorAll('.avp-n').forEach(e=>e.textContent=`${q.done}/${q.qty} · ${left}s`)}
+// Redraw the room only when he starts, stops or switches piece.
+let _pose='';const poseKey=()=>[paused,S.queue[0]?.id||'',S.designs.length>0,S.mess.length>0,S.done.length].join('|');
+function pile(){const n=S.done.length;if(!n)return '';const L=S.loc,dx=L===4?-300:0,dy=L===4?22:0,sh=S.done.slice(-5);
+ return `<g data-act="finished" transform="translate(${dx} ${dy})">${cs(432,934,50,7)}${sh.map((id,i)=>{const d=designById(id),c=d?d.color:'#888';return `<rect x="${402+i%2*3}" y="${888-i*11}" width="58" height="12" rx="5" fill="${c}" stroke="${shade(c,-.4)}" stroke-width="1.2"/><path d="M${408+i%2*3} ${892-i*11} h40" stroke="#fff" stroke-opacity=".2" stroke-width="2"/>`}).join('')}<path d="M394 898 h74 l-6 34 h-62z" fill="#e0a45a" stroke="#8a5a26" stroke-width="2"/><path d="M396 908 h70 M399 920 h64" stroke="#8a5a26" stroke-width="2" opacity=".6"/>${pill(431,866-sh.length*9,n+' done')}</g>`}
+
+/* --- what each room upgrade looks like --- */
+function roomBack(L,rm){const a=XL+70,b=XR-70;let s='';
+ if(rm===0){s+=`<g pointer-events="none"><path d="M${a} 0 H${b} V${FLY} H${a}Z" fill="#2a2415" opacity="${L?.12:.2}"/><ellipse cx="372" cy="70" rx="70" ry="38" fill="#5a4522" opacity=".35"/><ellipse cx="350" cy="84" rx="38" ry="24" fill="#5a4522" opacity=".3"/><path d="M352 150 l12 34 l-10 22 l18 38 l-8 30" stroke="#000" stroke-opacity=".45" stroke-width="3" fill="none"/><path d="M364 184 l22 14 M372 244 l-22 16" stroke="#000" stroke-opacity=".35" stroke-width="2" fill="none"/><path d="M530 420 l-26 22 l10 26 l-22 24" stroke="#000" stroke-opacity=".4" stroke-width="2.5" fill="none"/><path d="M${b} 330 l-40 6 l-10 46 l24 40 l26 -4z" fill="${L?'#8e8b80':'#8d8776'}" opacity=".55"/><path d="M${a} 0 q34 6 40 46 M${a} 34 q30 -4 34 -34 M${a} 0 l36 36" stroke="#fff" stroke-opacity=".3" stroke-width="1.2" fill="none"/></g>`;
+  if(L===0)s+=`<path d="M102 214 l72 88 l12 -10 l-72 -88z M102 298 l76 -84 l10 9 l-76 86z" fill="#b9b39c" opacity=".85"/><path d="M340 0 V96" stroke="#111" stroke-width="2.5"/><rect x="334" y="94" width="12" height="13" fill="#444"/><circle cx="340" cy="117" r="13" fill="#ffeeb0"/><circle cx="340" cy="117" r="44" fill="url(#gWarm)"/>`}
+ if(rm>=1&&L)s+=`<rect x="${a}" y="${FLY-150}" width="${b-a}" height="136" fill="${['','#ff7a2e','#1f7a78','#2c62d6','#6b3fd6'][L]}" opacity=".55"/><rect x="${a}" y="${FLY-156}" width="${b-a}" height="7" fill="#fff" opacity=".65"/>`;
+ if(rm>=3){const n=(S.brand||'BRAND').toUpperCase().slice(0,12),fs=Math.min(50,280/Math.max(4,n.length)),y=L===0?330:292,x=438;
+  s+=`<g pointer-events="none"><ellipse cx="${x}" cy="${y}" rx="150" ry="52" fill="#ff4fa0" opacity=".16"/><text x="${x}" y="${y}" font-family="Monoton,Anton" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="#ffd3ea" stroke="#ff4fa0" stroke-width="1.6" ${n.length>7?'textLength="210" lengthAdjust="spacingAndGlyphs"':''}>${esc(n)}</text></g>`;
+  let d='',bl='';for(let x=a;x<b;x+=92){d+=`M${x} 88 q46 34 92 0`;for(let k=0;k<4;k++){const t=(k+.5)/4;bl+=`<circle cx="${x+92*t}" cy="${88+68*t*(1-t)+5}" r="5" fill="${['#ffd95a','#ff7ac0','#7ad7ff','#9dff9a'][k]}"/><circle cx="${x+92*t}" cy="${88+68*t*(1-t)+5}" r="13" fill="#fff2b0" opacity=".14"/>`}}
+  s+=`<g pointer-events="none"><path d="${d}" stroke="#1a1a1a" stroke-width="2" fill="none"/>${bl}</g>`}
+ if(rm>=4){const X=296,shelf=(y,it)=>`${it}<rect x="${X}" y="${y}" width="84" height="8" rx="2" fill="#c98f52"/><rect x="${X}" y="${y+8}" width="84" height="4" fill="#000" opacity=".3"/>`,sn=(x,y,c)=>`<path d="M${x} ${y} v-12 q8 2 12 -2 q6 8 16 8 q6 1 6 6z" fill="${c}"/><rect x="${x}" y="${y-3}" width="34" height="4" rx="2" fill="#fff"/>`,cup=(x,y)=>`<path d="M${x} ${y-32} h22 q0 18 -8 20 v6 h5 v6 h-16 v-6 h5 v-6 q-8 -2 -8 -20z" fill="#ffcc3d" stroke="#b07d10"/><path d="M${x} ${y-28} q-8 0 -4 10 l6 3 M${x+22} ${y-28} q8 0 4 10 l-6 3" stroke="#b07d10" stroke-width="2.4" fill="none"/>`;
+  s+=L===0?`<g>${shelf(424,sn(300,424,'#ff4a1c')+sn(340,424,'#3558ff'))}${shelf(478,sn(300,478,'#24b35c')+sn(340,478,'#ffd23d'))}</g>`:`<g transform="translate(24 -234)">${shelf(424,cup(304,424)+cup(346,424))}</g>`}
+ return s}
+function roomFloor(L,rm){let s='';if(rm>=2){const y=L===4?880:850,rx=L===0?205:240,c=[['#ff7a2e','#ffd27a','#c8342c'],['#26314f','#ffd23d','#3d4f80'],['#1f7a78','#f6e6c8','#ff7a2e'],['#ffd23d','#23262c','#ffd23d'],['#5b3fd6','#bba8ff','#3a249c']][L];
+  s+=`<g pointer-events="none"><ellipse cx="300" cy="${y+5}" rx="${rx+6}" ry="62" fill="#000" opacity=".25"/><ellipse cx="300" cy="${y}" rx="${rx}" ry="60" fill="${c[0]}"/><ellipse cx="300" cy="${y}" rx="${rx*.86}" ry="50" fill="none" stroke="${c[1]}" stroke-width="7"/><ellipse cx="300" cy="${y}" rx="${rx*.62}" ry="36" fill="${c[2]}"/><ellipse cx="300" cy="${y}" rx="${rx*.4}" ry="23" fill="none" stroke="${c[1]}" stroke-width="5" stroke-dasharray="16 9"/></g>`}
+ else if(rm===0)s+=`<g pointer-events="none"><ellipse cx="300" cy="800" rx="90" ry="18" fill="#000" opacity=".2"/><path d="M210 760 l40 14 l20 30 l44 10" stroke="#000" stroke-opacity=".35" stroke-width="3" fill="none"/><ellipse cx="190" cy="742" rx="42" ry="9" fill="#1a1208" opacity=".3"/></g>`;
+ if(rm>=4)s+=plant(L===0?350:346,L===0?690:664)+(XL<-60?plant(XL+110,720):'');
  return s}
 
 /* --- lighting overlay (never catches taps) --- */
-function lighting(L){const T=LT[L],W=XR-XL;let s=`<g pointer-events="none"><rect x="${XL}" width="${W}" height="${SH}" fill="${T.amb}" opacity="${T.ambA}"/>`;
+function lighting(L){const T=lt(L),W=XR-XL;let s=`<g pointer-events="none"><rect x="${XL}" width="${W}" height="${SH}" fill="${T.amb}" opacity="${T.ambA}"/>`;
  if(L===0)s+=`<polygon points="98,330 270,330 420,${SH} 40,${SH}" fill="url(#gBeamC)"/><ellipse cx="430" cy="690" rx="230" ry="200" fill="url(#gWarm)"/><polygon points="418,646 452,660 520,${730} 380,730" fill="url(#gBeamA)"/><ellipse cx="556" cy="660" rx="80" ry="60" fill="url(#gCool)"/>`;
  if(L===1)s+=`<ellipse cx="465" cy="70" rx="260" ry="120" fill="#fffbe6" opacity=".18"/><polygon points="390,58 540,58 600,700 300,700" fill="url(#gBeamW)" opacity=".75"/><ellipse cx="556" cy="660" rx="70" ry="50" fill="url(#gCool)"/>`;
  if(L===2)s+=`<polygon points="82,380 312,380 520,${SH} 0,${SH}" fill="url(#gBeamW)"/>`+[360,470].map(x=>`<polygon points="${x-16},126 ${x+16},126 ${x+90},520 ${x-90},520" fill="url(#gBeamA)" opacity=".85"/><ellipse cx="${x}" cy="128" rx="44" ry="26" fill="url(#gWarm)"/>`).join('')+`<ellipse cx="556" cy="660" rx="70" ry="50" fill="url(#gCool)"/>`;
@@ -1047,37 +1269,38 @@ function glintSVG(){const SP={pizza:[102,834],clothes:[162,904],cans:[364,922],l
  return S.mess.map((m,i)=>{const[x,y]=SP[m];return `<path class="glint" style="animation-delay:-${i*.55}s" pointer-events="none" d="M${x} ${y-11} Q${x+2} ${y-2} ${x+11} ${y} Q${x+2} ${y+2} ${x} ${y+11} Q${x-2} ${y+2} ${x-11} ${y} Q${x-2} ${y-2} ${x} ${y-11}Z" fill="#fff6c2"/>`}).join('')}
 
 /* --- compose --- */
-let PK=1;
+let PK=1,lastScene=0;
 function scene(){
  const el=$('scene'),cw=el.clientWidth||400,ch=el.clientHeight||650;
  const VW=Math.max(SW,SH*cw/ch),E=(VW-SW)/2;XL=-E;XR=SW+E;
  const sc=Math.max(cw/VW,ch/SH);PK=clamp(28/(30*sc),1,2);VX0=Math.max(XL,300-cw/sc/2);VX1=Math.min(XR,300+cw/sc/2);
  const L=S.loc,d=S.designs[S.designs.length-1]||draft,W=wings(L);
- let B=sceneDefs(L)+roomShell(L)+wallFeature(L)+W.wall+W.back+brandSign(L)+corkboard();
- if(L===0)B+=smallPoster();
+ let B=sceneDefs(L)+roomShell(L)+wallFeature(L)+W.wall+W.back+roomBack(L,S.rm)+(S.rm<3?brandSign(L):'')+corkboard()+roomFloor(L,S.rm);
+ if(L===0&&S.rm&&S.rm<4)B+=smallPoster();
  if(L===4)B+=conveyor();
  let F1=W.floor+`<g id="rack">${rackSVG()}</g>`;
  if(L===2)F1+=plant(48,700);
  if(L===0)F1+=bed();
  if(has('embroid'))F1+=`<g transform="translate(${L?6:300} ${L?-92:-60})">${cs(40,790,50,8)}<rect x="0" y="700" width="86" height="86" rx="8" fill="url(#gCream)" stroke="#a89f88"/><rect x="10" y="712" width="40" height="28" rx="3" fill="#06210f"/><path d="M14 732 l8 -8 l6 4 l10 -10" stroke="#3ce07a" stroke-width="2" fill="none"/><circle cx="64" cy="752" r="16" fill="none" stroke="#777" stroke-width="4"/><circle cx="64" cy="752" r="6" fill="#c8262c"/></g>`;
  if(has('cutter')&&L>=1&&L<4)F1+=`<g>${cs(206,734,120,9)}<polygon points="110,676 300,676 312,694 100,694" fill="#ece8dd"/><rect x="100" y="694" width="212" height="9" fill="#cfc9bb"/><rect x="110" y="703" width="8" height="28" fill="#555"/><rect x="296" y="703" width="8" height="28" fill="#555"/><rect x="150" y="670" width="110" height="9" fill="${d?d.color:'#888'}" opacity=".9"/></g>`;
- let F2='';
+ let F2='',F1b='',seat='',hands='',bub='';const sew=L<4&&S.queue.length>0&&!paused;
  if(L===4){F1+=mannequin(d)+boxes()+prodLine();F2+=station(378,true);for(let x=-240;x>XL+20;x-=300)F2+=station(x,false);for(let x=640;x+190<XR-20;x+=300)F2+=station(x,false);F2+=shipStation()}
- else{F1+=(L===0?'':mannequin(d))+boxes()+desk(L)+laptop(510,712);if(L===0)F1+=lamp(560,712)+mannequin(d)}
- F2+=helpers()+lighting(L);
+ else{F1+=(L===0?'':mannequin(d))+boxes();F1b=desk(L)+laptop(510,712);if(L===0)F1b+=lamp(560,712)+mannequin(d)}
+ if(sew){seat=seatBody();hands=seatHands();bub=avBubble(AVX,AVY-22)}else bub=avStand();
+ F2+=pile()+helpers()+lighting(L);
  if(L===0)F2+=messSVG();
  let A1=L===4?beltItems('back'):'',A2=L===4?beltItems('front'):'',A3=moteSVG(L)+(L===0?glintSVG():'');
  const bl=[],grab=x=>x.replace(/<circle[^>]*class="blink"[^>]*\/>/g,m=>{bl.push(m);return ''});
- B=grab(B);F1=grab(F1);F2=grab(F2);A3+=bl.join('');
+ B=grab(B);F1=grab(F1);F1b=grab(F1b);F2=grab(F2);A3+=bl.join('');
  const vb=`${XL} 0 ${VW} ${SH}`,bd=Math.round(XR-XL+180),bt=(bd/70).toFixed(2);
  const mk=(c,fx)=>c?`<svg class="${fx?'fx':'st'}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"${fx?` style="--bd:${bd}px;--bt:${bt}s"`:''} aria-hidden="${fx?'true':'false'}">${c}</svg>`:'';
- el.innerHTML=mk(B)+mk(A1,1)+mk(F1)+mk(A2,1)+mk(F2)+mk(A3,1);sceneDirty=false;
+ el.innerHTML=mk(B)+mk(A1,1)+mk(F1)+mk(seat,1)+mk(F1b)+mk(hands,1)+mk(A2,1)+mk(F2)+mk(A3,1)+mk(bub,1);sceneDirty=false;_pose=poseKey();lastScene=performance.now();updAv();if(sheetOpen&&document.querySelector('#panel .rv'))panelDirty=true;
  el.querySelectorAll('.mess').forEach(g=>{try{const b=g.getBBox(),pd=22;g.insertAdjacentHTML('afterbegin',`<rect x="${b.x-pd}" y="${b.y-pd}" width="${b.width+pd*2}" height="${b.height+pd*2}" fill="transparent"/>`)}catch(e){}});
 }
 function pill(x,y,t){const w=t.length*10+30,hw=w*PK/2+8;x=clamp(x,VX0+hw,VX1-hw);return `<g class="pill" transform="translate(${x} ${y}) scale(${PK}) translate(${-x} ${-y})"><rect x="${x-w/2+1}" y="${y-13}" width="${w}" height="32" rx="16" fill="#000" opacity=".4"/><rect x="${x-w/2}" y="${y-16}" width="${w}" height="32" rx="16" fill="url(#gPill)" stroke="#fff" stroke-opacity=".4"/><rect x="${x-w/2+9}" y="${y-14}" width="${w-18}" height="1.6" rx="1" fill="#fff" opacity=".25"/><text x="${x}" y="${y+1}" fill="#fff" font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="16" text-anchor="middle" dominant-baseline="central">${t}</text></g>`}
 
 /* ================= TABS & PANELS ================= */
-const TABS=[['design','Design'],['workshop','Workshop'],['shop','Shop'],['storage','Storage'],['upgrades','Upgrades'],['brand','Brand']];
+const TABS=[['design','Design'],['workshop','Sew'],['shop','Sell'],['storage','Storage'],['upgrades','Upgrades'],['brand','Brand']];
 const TAB_IC={
  design:'<path d="M12 4a2 2 0 1 1 2 2c-1 .4-2 1-2 2v1"/><path d="M12 9 3 16.5c-.8.7-.3 2 .8 2h16.4c1.1 0 1.6-1.3.8-2Z"/>',
  workshop:'<path d="M19 4 6 17"/><ellipse cx="19.5" cy="3.8" rx="1" ry="2" transform="rotate(45 19.5 3.8)"/><path d="M6 17c-2 1-3 2.5-2 3.5s2.5 0 3.5-2"/><path d="M14 9c3 1 5 4 3 7"/>',
@@ -1085,13 +1308,13 @@ const TAB_IC={
  storage:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
  upgrades:'<path d="M12 20V5M6 11l6-6 6 6"/><path d="M5 21h14"/>',
  brand:'<path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/>'};
-function tabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${sheetOpen&&S.tab===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_IC[k]}</svg>${n}${(k==='upgrades'&&canAffordSomething())||(k==='workshop'&&S.done.length)||(k==='storage'&&stored()>=storageCap())?'<span class="dot"></span>':''}</button>`).join('')}
-function canAffordSomething(){return EQ.some(e=>!has(e.id)&&e.l<=S.loc&&S.cash>=e.p)||(LOC[S.loc+1]&&S.cash>=LOC[S.loc+1].p)}
+function tabs(){$('tabs').innerHTML=TABS.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${sheetOpen&&S.tab===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_IC[k]}</svg>${n}${(k==='upgrades'&&canAffordSomething())||(k==='workshop'&&S.done.length)||(k==='storage'&&stored()>=storageCap())||(k==='shop'&&S.designs.length&&S.selling.length<slots()&&stored()>0)?'<span class="dot"></span>':''}</button>`).join('')}
+function canAffordSomething(){return(S.rm<RMAX?S.cash>=ROOM[S.loc][S.rm].p&&!(S.loc===0&&S.mess.length):LOC[S.loc+1]&&S.cash>=LOC[S.loc+1].p)||EQ.some(e=>!has(e.id)&&e.l<=S.loc&&S.cash>=e.p)}
 let sheetOpen=false;
 function openSheet(t){if(t)S.tab=t;sheetOpen=true;document.body.classList.add('sheet-open');$('sheet').classList.add('open');$('sheetBg').classList.add('on');$('sheet').style.transform='';render();$('panel').scrollTop=0}
-function closeSheet(){if(!sheetOpen)return;sheetOpen=false;document.body.classList.remove('sheet-open');confirmReset=false;$('sheet').classList.remove('open');$('sheetBg').classList.remove('on');$('sheet').style.transform='';document.activeElement?.blur?.();tabs()}
+function closeSheet(){if(!sheetOpen)return;sheetOpen=false;document.body.classList.remove('sheet-open');confirmReset=false;$('sheet').classList.remove('open');$('sheetBg').classList.remove('on');$('sheet').style.transform='';document.activeElement?.blur?.();tabs();updReady()}
 let _lastTab=null;
-function render(){tabs();if(!sheetOpen){panelDirty=false;return}$('sheetTitle').textContent=S.tab==='store'?'Cash Shop':S.tab==='settings'?'Settings':(TABS.find(x=>x[0]===S.tab)||TABS[0])[1];$('sheet').classList.toggle('gemsheet',S.tab==='store');const p=$('panel');if(_lastTab!==S.tab){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter');_lastTab=S.tab;clearTimeout(render._t);render._t=setTimeout(()=>p.classList.remove('enter'),450)}({design:pDesign,workshop:pWork,shop:pShop,storage:pStore,upgrades:pUp,brand:pBrand,store:pStoreGems,settings:pSettings}[S.tab]||pDesign)(p);panelDirty=false}
+function render(){tabs();if(!sheetOpen){panelDirty=false;return}if(sceneDirty)scene();const sx=[...document.querySelectorAll('#panel .scrollx')].map(e=>e.scrollLeft),st=_lastTab===S.tab;$('sheetTitle').textContent=S.tab==='store'?'Cash Shop':S.tab==='settings'?'Settings':(TABS.find(x=>x[0]===S.tab)||TABS[0])[1];$('sheet').classList.toggle('gemsheet',S.tab==='store');const p=$('panel');if(_lastTab!==S.tab){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter');_lastTab=S.tab;clearTimeout(render._t);render._t=setTimeout(()=>p.classList.remove('enter'),450)}({design:pDesign,workshop:pWork,shop:pShop,storage:pStore,upgrades:pUp,brand:pBrand,store:pStoreGems,settings:pSettings}[S.tab]||pDesign)(p);if(st)document.querySelectorAll('#panel .scrollx').forEach((e,i)=>e.scrollLeft=sx[i]||0);panelDirty=false;updReady()}
 function go(t){openSheet(t)}
 
 function stars(q){const n=Math.round(q/2);return '★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>'}
@@ -1179,66 +1402,186 @@ function padWhite(){padSnap();const id=pctx.getImageData(0,0,240,240),a=id.data;
 function pvInfo(){const d=draft,el=$('pvi');if(!el)return;el.innerHTML=`<h3>${esc(d.name||defName(d))}</h3><div>Quality<br><span class="stars">${stars(quality(d))}</span></div><div>Cost to make<br><b>${money(unitCost(d))}</b></div><div>Est. price<br><b>${money(fair(d))}</b></div><div>Sew time<br><b>${Math.round(unitTime(d)/speed()*10)/10}s</b></div>`}
 function pvRefresh(){const el=$('pv');if(el)el.innerHTML=garmentSVG(draft,{edit:1});pvInfo();sceneDirty=!S.designs.length}
 
+/* ================= SHARED UI PIECES ================= */
+let upSub='room',sellSub='shop',postPick=null;
+const subNav=(cur,act,arr)=>`<div class="subnav">${arr.map(([k,n,ic,dot])=>`<button data-a="${act}" data-v="${k}" aria-pressed="${cur===k}"><i>${UI_IC[ic]}</i>${n}${dot?'<span class="dot"></span>':''}</button>`).join('')}</div>`;
+const sv=(b,f='none')=>`<svg viewBox="0 0 24 24" fill="${f}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const UI_IC={
+ room:sv('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>'),gear:sv('<path d="M3 20h18M5 20V9a3 3 0 0 1 3-3h11v9h-4v-4H9v9"/><path d="M17 15v3"/>'),
+ me:sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-7 8-7s7.4 2.6 8 7"/>'),clothes:sv('<path d="M9 4 4 7l2 5 2-1v9h8v-9l2 1 2-5-5-3a3 3 0 0 1-6 0Z"/>'),
+ promo:sv('<path d="M4 10v4l3 .5L9 20h3l-1.500-5L19 18V6L7 9.500Z"/>'),shop:sv('<path d="M3 4h11l7 8-8 8-10-9Z"/><circle cx="8" cy="8.500" r="1.200"/>'),
+ social:sv('<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20Z"/>'),places:sv('<path d="M4 9 5.500 4h13L20 9M4 9v11h16V9M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9M9 20v-6h6v6"/>'),
+ lock:sv('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),check:sv('<path d="m5 12 5 5L20 7"/>'),comment:sv('<path d="M4 5h16v11H11l-5 4v-4H4Z"/>'),send:sv('<path d="M21 3 3 10l7 3 3 7Z"/>'),x:sv('<path d="M6 6l12 12M18 6 6 18"/>'),plus:sv('<path d="M12 5v14M5 12h14"/>')};
+// The broken-up line: one piece lights up per upgrade.
+const segBar=(n,max,cls='')=>`<div class="segbar ${cls}" role="img" aria-label="${n} of ${max} upgrades done">${Array.from({length:max},(_,i)=>`<i class="${i<n?'on':i===n?'nx':''}"></i>`).join('')}</div>`;
+const buyBtn=(p,a,v,t='Upgrade')=>`<button class="btn go ${S.cash>=p?'':'poor'}" data-a="${a}" data-v="${v}"><span>${t}</span><b>${money(p)}</b></button>`;
+// A live window onto the room you are standing in.
+function roomView(vb,over=''){const svgs=[...$('scene').children].filter(x=>x.tagName.toLowerCase()==='svg');return `<div class="rv">${svgs.map(x=>`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" class="${x.getAttribute('class')}" aria-hidden="true">${x.innerHTML}</svg>`).join('')}${over}</div>`}
+function popup(h){const m=$('modal');m.classList.add('on');m.innerHTML=`<div class="box popx">${h}</div>`}
+const art=(b,vb='0 0 100 80')=>`<svg viewBox="${vb}" class="eqa" aria-hidden="true">${b}</svg>`;
+function eqArt(id){const sp=c=>`<rect x="-9" y="-16" width="18" height="32" rx="3" fill="${c}"/><rect x="-12" y="-20" width="24" height="6" rx="2" fill="#f4e3c0"/><rect x="-12" y="14" width="24" height="6" rx="2" fill="#f4e3c0"/>`;
+ const M={
+ sew1:()=>sewMachine(4,8,.75),indus:()=>sewMachine(4,8,.75,true),
+ dye:()=>[['#ff4a6a',20],['#ffd23d',50],['#3d8bff',80]].map(([c,x])=>`<path d="M${x-9} 26 h18 v8 l5 10 v24 q0 4 -4 4 h-20 q-4 0 -4 -4 v-24 l5 -10z" fill="#fff" opacity=".9"/><path d="M${x-13} 46 h26 v22 q0 3 -3 3 h-20 q-3 0 -3 -3z" fill="${c}"/><rect x="${x-7}" y="18" width="14" height="9" rx="2" fill="${c}"/>`).join(''),
+ print:()=>`<rect x="14" y="16" width="72" height="50" rx="4" fill="#b98246"/><rect x="21" y="22" width="58" height="38" fill="#fdf6e6"/><path d="${ICONS.star}" transform="translate(36 26) scale(.28)" fill="#ff4a1c"/><rect x="22" y="44" width="56" height="9" rx="2" fill="#3a3f55"/><rect x="42" y="52" width="16" height="22" rx="4" fill="#23263a"/>`,
+ serger:()=>`<rect x="20" y="22" width="58" height="44" rx="9" fill="#fff3dc"/><rect x="14" y="62" width="74" height="9" rx="4" fill="#3d8bff"/><circle cx="66" cy="42" r="9" fill="#2c3146"/>${['#ff4a6a','#ffd23d','#24b35c','#3d8bff'].map((c,i)=>`<g transform="translate(${28+i*13} 15) scale(.42)">${sp(c)}</g>`).join('')}`,
+ lab:()=>`<circle cx="50" cy="40" r="30" fill="#fff"/>${['#ff4a6a','#ff9a2e','#ffd23d','#24b35c','#3d8bff','#8a5cff'].map((c,i)=>`<path d="M50 40 L${50+27*Math.cos(i*Math.PI/3)} ${40+27*Math.sin(i*Math.PI/3)} A27 27 0 0 1 ${50+27*Math.cos((i+1)*Math.PI/3)} ${40+27*Math.sin((i+1)*Math.PI/3)}Z" fill="${c}"/>`).join('')}<circle cx="50" cy="40" r="9" fill="#fff"/>`,
+ premium:()=>['#3558c9','#e0762e','#2f9e6a'].map((c,i)=>`<g transform="translate(0 ${i*18})"><rect x="16" y="12" width="66" height="16" rx="8" fill="${c}"/><circle cx="80" cy="20" r="8" fill="${shade(c,.35)}"/><circle cx="80" cy="20" r="3.500" fill="${shade(c,-.4)}"/></g>`).join(''),
+ luxury:()=>['#a01f3c','#d8b45a','#2a2440'].map((c,i)=>`<g transform="translate(0 ${i*18})"><rect x="16" y="12" width="66" height="16" rx="8" fill="${c}"/><circle cx="80" cy="20" r="8" fill="${shade(c,.35)}"/><circle cx="80" cy="20" r="3.500" fill="${shade(c,-.4)}"/></g>`).join('')+`<path d="${ICONS.crown}" transform="translate(28 20) scale(.38)" fill="#ffe08a"/>`,
+ cutter:()=>`<path d="M10 40 L26 26 H90 L96 40Z" fill="#fff3dc"/><rect x="10" y="40" width="86" height="7" fill="#c9a26a"/><path d="M18 47v24M88 47v24" stroke="#6b4a28" stroke-width="6"/><path d="M40 36 L66 12 M44 14 L62 36" stroke="#d5dbe4" stroke-width="5" stroke-linecap="round"/><circle cx="37" cy="37" r="6" fill="none" stroke="#ff4a1c" stroke-width="4"/><circle cx="65" cy="38" r="6" fill="none" stroke="#ff4a1c" stroke-width="4"/>`,
+ embroid:()=>`<circle cx="46" cy="42" r="28" fill="#fff8ea" stroke="#c98f52" stroke-width="6"/><path d="${ICONS.heart}" transform="translate(29 26) scale(.34)" fill="#ff4a6a"/><path d="M60 40 L90 10" stroke="#d5dbe4" stroke-width="4" stroke-linecap="round"/>`,
+ puff:()=>`<rect x="14" y="56" width="72" height="14" rx="5" fill="#2c3146"/><rect x="20" y="42" width="60" height="13" rx="4" fill="#fff3dc"/><rect x="16" y="18" width="68" height="15" rx="5" fill="#ff7a2e"/><path d="M78 18 q18 -14 12 -16" stroke="#2c3146" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M34 40 q3 -5 0 -9 M50 40 q3 -5 0 -9 M66 40 q3 -5 0 -9" stroke="#fff" stroke-width="3" fill="none"/>`,
+ assistant:()=>`<rect x="32" y="8" width="38" height="66" rx="8" fill="#1b1733"/><rect x="36" y="15" width="30" height="50" rx="3" fill="#7ad7ff"/><rect x="40" y="21" width="22" height="14" rx="2" fill="#fff"/><rect x="40" y="40" width="22" height="5" rx="2" fill="#ff7a2e"/><rect x="40" y="49" width="14" height="5" rx="2" fill="#fff"/><circle cx="72" cy="18" r="11" fill="#24b35c"/><path d="m67 18 4 4 7 -8" stroke="#fff" stroke-width="3.500" fill="none"/>`,
+ manager:()=>`<rect x="26" y="12" width="48" height="60" rx="5" fill="#c98f52"/><rect x="31" y="20" width="38" height="47" fill="#fff"/><rect x="40" y="7" width="20" height="11" rx="3" fill="#7a8396"/>${[0,1,2].map(i=>`<path d="m35 ${31+i*13} 3 3 5 -6" stroke="#24b35c" stroke-width="3" fill="none"/><rect x="47" y="${28+i*13}" width="18" height="4" rx="2" fill="#c6c1da"/>`).join('')}`,
+ cad:()=>`<rect x="12" y="12" width="76" height="48" rx="5" fill="#1b1733"/><rect x="17" y="17" width="66" height="38" fill="#2f6bff"/><path d="M38 24 h24 l9 8 l-7 6 v12 h-28 v-12 l-7 -6z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><rect x="40" y="60" width="20" height="8" fill="#5a5478"/><rect x="28" y="68" width="44" height="6" rx="3" fill="#5a5478"/>`,
+ line:()=>`<rect x="4" y="50" width="92" height="12" rx="6" fill="#2c3146"/>${[16,38,60,82].map(x=>`<circle cx="${x}" cy="56" r="4" fill="#aeb7c8"/>`).join('')}<rect x="24" y="16" width="52" height="34" rx="6" fill="#ff7a2e"/><rect x="31" y="22" width="24" height="13" rx="2" fill="#1b1733"/><circle cx="65" cy="28" r="5" fill="#3ce07a"/><rect x="6" y="42" width="15" height="8" rx="3" fill="#3d8bff"/><rect x="80" y="42" width="15" height="8" rx="3" fill="#ff4a6a"/>`,
+ flyers:()=>`<rect x="24" y="14" width="40" height="54" rx="3" fill="#ffd23d" transform="rotate(-10 44 40)"/><rect x="36" y="12" width="40" height="54" rx="3" fill="#fff" transform="rotate(7 56 40)"/><path d="${ICONS.bolt}" transform="translate(42 20) scale(.3)" fill="#ff4a1c"/>`,
+ shoot:()=>`<rect x="14" y="24" width="72" height="46" rx="8" fill="#1b1733"/><rect x="36" y="14" width="26" height="14" rx="4" fill="#1b1733"/><circle cx="50" cy="47" r="17" fill="#aeb7c8"/><circle cx="50" cy="47" r="12" fill="#3d8bff"/><circle cx="45" cy="42" r="4" fill="#fff"/><circle cx="76" cy="34" r="4" fill="#ffd23d"/>`,
+ collab:()=>`<path d="M50 10 C78 10 90 28 86 44 C84 54 70 48 64 54 C58 62 70 68 56 72 C28 74 12 56 14 38 C16 22 32 10 50 10Z" fill="#fff3dc"/>${[['#ff4a6a',34,28],['#ffd23d',54,22],['#24b35c',72,34],['#3d8bff',28,46],['#8a5cff',40,60]].map(a=>`<circle cx="${a[1]}" cy="${a[2]}" r="6" fill="${a[0]}"/>`).join('')}`,
+ influ:()=>`<rect x="30" y="6" width="40" height="68" rx="8" fill="#1b1733"/><rect x="34" y="13" width="32" height="50" rx="3" fill="#ff7ac0"/><circle cx="50" cy="30" r="8" fill="#ffe0c0"/><path d="M38 56 q0 -16 12 -16 t12 16z" fill="#fff"/><path d="${ICONS.heart}" transform="translate(62 8) scale(.26)" fill="#ff4a6a"/>`,
+ ads:()=>`<path d="M30 44v30M70 44v30" stroke="#5a5478" stroke-width="6"/><rect x="8" y="8" width="84" height="42" rx="4" fill="#1b1733"/><rect x="13" y="13" width="74" height="32" fill="#ffd23d"/><text x="50" y="30" font-family="Anton" font-size="19" text-anchor="middle" dominant-baseline="central" fill="#1b1733">${esc((S.brand||'BRAND').toUpperCase().slice(0,8))}</text>`,
+ week:()=>`<path d="M30 78 L42 34 H58 L70 78Z" fill="#fff"/><path d="M4 4 L44 40 M96 4 L56 40" stroke="#ffd23d" stroke-width="10" opacity=".55"/><circle cx="50" cy="24" r="7" fill="#e0b08a"/><path d="M41 58 L44 34 h12 l3 24z" fill="#8a5cff"/>`,
+ friends:()=>`<circle cx="34" cy="30" r="13" fill="#ffd9b0"/><circle cx="66" cy="30" r="13" fill="#b98057"/><path d="M12 72 q0 -26 22 -26 t22 26z" fill="#ff4a6a"/><path d="M44 72 q0 -26 22 -26 t22 26z" fill="#3d8bff"/>`,
+ app:()=>`<rect x="30" y="6" width="40" height="68" rx="8" fill="#1b1733"/><rect x="34" y="13" width="32" height="50" rx="3" fill="#fff"/>${[['#ff4a6a',37,17],['#ffd23d',52,17],['#24b35c',37,34],['#3d8bff',52,34]].map(a=>`<rect x="${a[1]}" y="${a[2]}" width="11" height="13" rx="2" fill="${a[0]}"/>`).join('')}<rect x="37" y="52" width="26" height="7" rx="3" fill="#24b35c"/>`,
+ web:()=>`<rect x="8" y="12" width="84" height="56" rx="7" fill="#1b1733"/><rect x="12" y="24" width="76" height="40" fill="#fff"/><circle cx="16" cy="18" r="2.500" fill="#ff4a6a"/><circle cx="24" cy="18" r="2.500" fill="#ffd23d"/><rect x="18" y="30" width="30" height="28" rx="3" fill="#ff7a2e"/><rect x="54" y="32" width="28" height="5" rx="2" fill="#c6c1da"/><rect x="54" y="50" width="20" height="8" rx="4" fill="#24b35c"/>`,
+ popup:()=>`<path d="M14 30 L24 10 H76 L86 30Z" fill="#ff4a6a"/>${[0,1,2,3].map(i=>`<path d="M${14+i*18} 30 a9 9 0 0 0 18 0z" fill="${i%2?'#fff':'#ff4a6a'}"/>`).join('')}<rect x="18" y="50" width="64" height="22" fill="#c98f52"/><path d="M20 34v38M80 34v38" stroke="#6b4a28" stroke-width="4"/>`,
+ store:()=>`<rect x="14" y="10" width="72" height="62" fill="#ffd9a0"/><rect x="14" y="26" width="72" height="9" fill="#ff7a2e"/><rect x="20" y="40" width="25" height="24" fill="#7ad7ff"/><rect x="55" y="40" width="20" height="32" fill="#1b1733"/><rect x="24" y="14" width="52" height="9" rx="2" fill="#1b1733"/>`,
+ retail:()=>`<rect x="10" y="18" width="80" height="54" fill="#cfd6ff"/>${[0,1,2,3,4].map(i=>[0,1].map(j=>`<rect x="${16+i*15}" y="${25+j*16}" width="9" height="10" fill="${(i+j)%2?'#ffd23d':'#5b6ad6'}"/>`).join('')).join('')}<rect x="42" y="56" width="16" height="16" fill="#1b1733"/><rect x="28" y="6" width="44" height="13" rx="3" fill="#ff4a6a"/>`,
+ box:()=>`<path d="M16 32 H84 V72 H16Z" fill="#d9a05c"/><path d="M16 32 L6 20 H42 L50 32 L58 20 H94 L84 32Z" fill="#eebc7c"/><path d="M26 32 q4 -16 14 -12 q8 -10 18 0 q12 -4 14 12z" fill="#3d8bff"/><path d="M34 32 q8 -10 24 0z" fill="#ff4a6a"/>`,
+ shelf:()=>`<path d="M16 6v68M84 6v68" stroke="#7a8396" stroke-width="6"/>${[24,46,68].map((y,i)=>`<rect x="16" y="${y}" width="68" height="5" fill="#aeb7c8"/><rect x="24" y="${y-13}" width="22" height="13" rx="2" fill="${['#ff4a6a','#ffd23d','#24b35c'][i]}"/><rect x="52" y="${y-10}" width="24" height="10" rx="2" fill="${['#3d8bff','#8a5cff','#ff7a2e'][i]}"/>`).join('')}`,
+ rail:()=>`<path d="M12 74 V12 H88 V74" stroke="#aeb7c8" stroke-width="5" fill="none"/>${['#ff4a6a','#ffd23d','#24b35c','#3d8bff'].map((c,i)=>`<path d="M${22+i*16} 20 l9 7 v32 h-18 v-32z" fill="${c}"/><path d="M${22+i*16} 12 v8" stroke="#aeb7c8" stroke-width="2"/>`).join('')}`,
+ pallet:()=>`<path d="M12 6v68M88 6v68" stroke="#2f6bff" stroke-width="7"/>${[32,68].map(y=>`<rect x="12" y="${y}" width="76" height="6" fill="#ff7a2e"/><rect x="20" y="${y-20}" width="27" height="20" fill="#d9a05c" stroke="#8a5a26"/><rect x="52" y="${y-20}" width="27" height="20" fill="#d9a05c" stroke="#8a5a26"/>`).join('')}`};
+ return art((M[id]||(()=>''))())}
+const LOC_COL=['#4b7bff','#ff8a2e','#e0533a','#17a6a0','#8a5cff'];
+
+/* ================= SEW ================= */
 function pWork(p){
- const ds=S.designs;if(!selMake||!designById(selMake))selMake=ds[0]?.id||null;const sd=designById(selMake);
- const cap=LOC[S.loc].cap;
- p.innerHTML=`<div class="kpis"><div><b>${FAC()?S.helpers:workers()}</b><span class="mut">${FAC()?`robots making (max ${cap})`:`people sewing (helpers max ${cap})`}</span></div><div><b>${speed().toFixed(2)}x</b><span class="mut">speed</span></div><div><b>${(workers()*speed()).toFixed(1)}x</b><span class="mut">total output</span></div><div><b>${S.stats.made}</b><span class="mut">pieces made</span></div></div>
- <div class="two"><div class="card"><h2 style="font-size:30px">Make clothes</h2>
- ${ds.length?`<div class="lbl">Pick a design</div><div class="pick">${ds.map(x=>`<button data-a="selMake" data-v="${x.id}" aria-pressed="${x.id===selMake}">${garmentSVG(x,{lite:true})}${esc(x.name)}</button>`).join('')}</div>
- <div class="lbl">How many</div><div class="seg">${[1,5,10,25,50,100].map(n=>`<button data-a="qty" data-v="${n}" aria-pressed="${makeQty===n}">${n}</button>`).join('')}</div>
- <p>Materials: <b>${money(unitCost(sd)*makeQty)}</b> · <span class="mut">${money(unitCost(sd))} each, ${Math.round(unitTime(sd)*makeQty/(speed()*workers()))}s total</span></p>
- <button class="btn acc" data-a="produce">${FAC()?'Start making':'Start sewing'}</button>`:`<p class="mut">You need a design first. Head to the Design tab.</p><button class="btn" data-a="tab" data-v="design">Go design</button>`}
+ const ds=S.designs;if(!selMake||!designById(selMake))selMake=ds[0]?.id||null;const sd=designById(selMake),cap=LOC[S.loc].cap,q=S.queue[0];
+ const st=paused?'Table is full. Put pieces away to keep going.':q?`${FAC()?'Making':'Sewing'} ${esc(designById(q.id)?.name||'')}`:ds.length?'Ready when you are':'You need a design first';
+ p.innerHTML=`<div class="hero work ${paused?'warn':''}">${roomView(FAC()?'120 600 420 380':q&&!paused?'190 386 410 400':'140 535 400 330')}<div class="hcap"><b>${st}</b><span>${speed().toFixed(1)}x speed · ${workers()} ${workers()>1?'people':'person'}</span></div></div>
+ ${S.done.length?finishedHTML():''}
+ <div class="card"><h3 class="h">What do you want to ${FAC()?'make':'sew'}?</h3>
+ ${ds.length?`<div class="pick scrollx">${ds.map(x=>`<button data-a="selMake" data-v="${x.id}" aria-pressed="${x.id===selMake}">${garmentSVG(x,{lite:true})}<span>${esc(x.name)}</span></button>`).join('')}</div>
+ <div class="lbl">How many?</div><div class="seg six">${[1,5,10,25,50,100].map(n=>`<button data-a="qty" data-v="${n}" aria-pressed="${makeQty===n}">${n}</button>`).join('')}</div>
+ <div class="facts"><div><b>${money(unitCost(sd)*makeQty)}</b>materials</div><div><b>${dur(Math.max(1,unitTime(sd)*makeQty/(speed()*workers())))}</b>to finish</div><div><b>${money((S.price[sd.id]||fair(sd))*makeQty)}</b>if all sell</div></div>
+ <button class="btn go big" data-a="produce"><span>${FAC()?'Start making':'Start sewing'}</span><b>${money(unitCost(sd)*makeQty)}</b></button>`:`<p class="mut">Draw up your first piece, then come back here to sew it.</p><button class="btn go big" data-a="tab" data-v="design"><span>Go design</span></button>`}
  </div>
- <div>${finishedHTML()}<div class="card" style="margin-top:14px"><h2 style="font-size:30px">${FAC()?'Production queue':'Sewing queue'}</h2>${paused?'<p class="tag bad" style="margin:6px 0">Paused: your table is full</p>':''}<div id="queue">${queueHTML()}</div>
- ${has('manager')?`<label class="toggle" style="margin-top:12px"><input type="checkbox" data-i="auto" ${S.auto?'checked':''}> Auto-restock low pieces</label>`:''}
- <div class="lbl" style="margin-top:22px">Team</div>
- <p class="mut" style="margin:0 0 8px">${FAC()?`Robots on the line make clothes nonstop. Upkeep ${money(wage())}/day each.`:`Each helper sews at the same time as you. Wage ${money(wage())}/day each.`}</p>
- <button class="btn" data-a="hire" ${S.helpers>=cap?'disabled':''}>${S.helpers>=cap?`${FAC()?'Line is full':'Room is full'} (${cap})`:FAC()?`Add a robot · ${money(hireCost())}`:`Hire a helper · ${money(hireCost())}`}</button>
- ${S.helpers>=cap&&LOC[S.loc+1]?`<p class="mut">Move to a bigger space in Upgrades to ${S.loc===3?'get a robot line':'hire more'}.</p>`:''}
- </div></div></div>`;
-}
+ <div class="card"><h3 class="h">${FAC()?'Production queue':'Up next'}</h3><div id="queue">${queueHTML()}</div>
+ ${has('manager')?`<label class="toggle" style="margin-top:12px"><input type="checkbox" data-i="auto" ${S.auto?'checked':''}> Auto-restock low pieces</label>`:''}</div>
+ <div class="card team"><h3 class="h">${FAC()?'Robots':'Your team'} <span>${S.helpers}/${cap}</span></h3><div class="heads">${Array.from({length:Math.min(cap,20)},(_,i)=>`<i class="${i<S.helpers?'on':''}">${UI_IC.me}</i>`).join('')}</div>
+ <p class="mut">${FAC()?`Robots make clothes nonstop. Upkeep ${money(wage())} a day each.`:`Each helper sews at the same time as you. Pay is ${money(wage())} a day each.`}</p>
+ ${S.helpers>=cap?`<button class="btn" disabled>${FAC()?'Line is full':'Room is full'}</button>${LOC[S.loc+1]?'<p class="mut">Move to a bigger space in Upgrades to add more.</p>':''}`:buyBtn(hireCost(),'hire','',FAC()?'Add a robot':'Hire a helper')}</div>`;updAv()}
 function finishedHTML(){
- const cnt={};for(const id of S.done)cnt[id]=(cnt[id]||0)+1;const ids=Object.keys(cnt);const full=stored()>=storageCap(),nosl=!chFree();
- return `<div class="card" style="border:2px solid ${S.done.length?'var(--acc)':'var(--line)'}"><h2 style="font-size:30px">Finished pieces</h2><p class="mut" style="margin:4px 0 6px">${S.done.length}/${tableCap()} on your table. Store them or put them up for sale.</p>
- ${ids.length?ids.map(id=>{const d=designById(id);if(!d)return'';return `<div class="q">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">× ${cnt[id]}</div></div><div class="row"><button class="btn ghost" data-a="storeDone" data-v="${id}" style="padding:8px 12px;min-height:40px" ${full?'disabled':''}>Store</button><button class="btn acc" data-a="sellDone" data-v="${id}" style="padding:8px 12px;min-height:40px" ${nosl?'disabled':''}>Sell</button></div></div>`}).join('')+`<div class="row" style="margin-top:10px"><button class="btn ghost" data-a="storeAll" ${full?'disabled':''}>Store all</button><button class="btn" data-a="sellAll" ${nosl?'disabled':''}>Sell all</button></div>${full?`<p class="mut">Storage is full. Buy boxes in the Storage tab.</p>`:''}${nosl?`<p class="mut">All ${slots()} sale spots are busy.</p>`:''}`:'<p class="mut">Nothing finished yet.</p>'}</div>`}
-function queueHTML(){if(!S.queue.length)return '<p class="mut">Nothing in the queue.</p>';return S.queue.map((q,i)=>{const d=designById(q.id);if(!d)return'';return `<div class="q">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">${q.done}/${q.qty} done</div><div class="bar"><i id="qb${i}" style="width:${(q.done+q.prog)/q.qty*100}%"></i></div></div><button class="btn ghost" data-a="cancel" data-v="${i}" style="padding:6px 10px;min-height:38px">Cancel</button></div>`}).join('')}
+ const cnt={};for(const id of S.done)cnt[id]=(cnt[id]||0)+1;const ids=Object.keys(cnt),full=stored()>=storageCap(),nosl=!chFree();
+ return `<div class="card fin"><h3 class="h">Finished pieces <span>${S.done.length}/${tableCap()} on your table</span></h3>
+ <div class="two2"><button class="btn sellb" data-a="sellAll" ${nosl?'disabled':''}><i>${UI_IC.shop}</i>Sell all<small>${nosl?'All sale spots busy':`${slots()-S.selling.length} free sale spots`}</small></button>${full?`<button class="btn boxb" data-a="buyBoxFill"><i>${UI_IC.plus}</i>Buy a box<small>Storage is full · ${money(STORE[0].p)}</small></button>`:`<button class="btn storeb" data-a="storeAll"><i>${sv(TAB_IC.storage)}</i>Store all<small>${stored()}/${storageCap()} in storage</small></button>`}</div>
+ ${ids.map(id=>{const d=designById(id);if(!d)return'';return `<div class="q">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">× ${cnt[id]} · worth ${money(S.price[id]||fair(d))} each</div></div><div class="row"><button class="btn mini sellb" data-a="sellDone" data-v="${id}" ${nosl?'disabled':''}>Sell</button><button class="btn mini storeb" data-a="storeDone" data-v="${id}" ${full?'disabled':''}>Store</button></div></div>`}).join('')}</div>`}
+const finishedPop=()=>S.done.length?popup(`<button class="px" data-close aria-label="Close">${UI_IC.x}</button><h2>Done!</h2><p>Sell your pieces now, or store them for later.</p>${finishedHTML()}`):closeModal();
+function queueHTML(){if(!S.queue.length)return '<p class="mut">Nothing queued. Pick a piece above.</p>';return S.queue.map((q,i)=>{const d=designById(q.id);if(!d)return'';return `<div class="q">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">${q.done}/${q.qty} done</div><div class="bar"><i id="qb${i}" style="width:${(q.done+q.prog)/q.qty*100}%"></i></div></div><button class="btn ghost mini" data-a="cancel" data-v="${i}">Cancel</button></div>`}).join('')}
 
-function demandTag(d){const r=(S.price[d.id]||fair(d))/fair(d);if(r>1.6)return['bad','Too pricey'];if(r>1.2)return['slow','Sells slowly'];if(trendMult(d)>1)return['hot','Trending'];if(r<.85)return['hot','Sells fast'];return['','Steady']}
-function pShop(p){
- const sl=slots();
- p.innerHTML=`<div class="kpis"><div><b>${money(S.stats.rev)}</b><span class="mut">total sales</span></div><div><b>${num(S.stats.sold)}</b><span class="mut">pieces sold</span></div><div><b>${S.selling.length}/${sl}</b><span class="mut">sale spots in use</span></div><div><b>${stored()}/${storageCap()}</b><span class="mut">in storage</span></div></div>
- <div class="two"><div>
- <div class="card"><h2 style="font-size:30px">Selling now</h2><p class="mut" style="margin:4px 0 8px">Each piece takes 30 to 90 seconds to find a buyer. Cheaper sells faster. Overpriced pieces may not sell at all.</p>
- <div id="listings">${S.selling.length?S.selling.map((l,i)=>{const d=designById(l.id);if(!d)return'';const c=CH.find(x=>x.id===l.ch);return `<div class="q">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b> <span class="mut">· ${money(S.price[d.id]||fair(d))} on ${c?c.n.toLowerCase():''}</span><div class="mut" id="lt${i}">${Math.ceil(l.T-l.t)}s left</div><div class="bar"><i id="lb${i}" style="width:${l.t/l.T*100}%"></i></div></div><button class="btn ghost" data-a="unlist" data-v="${i}" style="padding:6px 10px;min-height:38px">Take back</button></div>`}).join(''):'<p class="mut">Nothing for sale. List pieces from storage below, or press Sell on finished pieces in the Workshop.</p>'}</div></div>
- <div class="card" style="margin-top:14px"><h2 style="font-size:30px">Your pieces</h2><p class="mut" style="margin:4px 0 8px">Set prices and list pieces from storage.${has('assistant')||has('manager')?'':' The Sales Assistant App (Upgrades) can list them for you automatically.'}</p>
- ${S.designs.length?S.designs.map(d=>{const[tg,tt]=demandTag(d);const pr=Math.round(S.price[d.id]||fair(d));return `<div class="inv">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">cost ${money(unitCost(d))} · <span class="stars">${stars(quality(d))}</span></div></div><div class="c3"><span class="mut">Stored</span> <b id="st-${d.id}">${S.inv[d.id]||0}</b><br><span class="tag ${tg}" id="dm-${d.id}">${tt}</span></div><div class="pr c4"><input type="number" min="1" step="1" value="${pr}" data-i="price" data-v="${d.id}" aria-label="Price for ${esc(d.name)}"><button class="btn ghost" data-a="fair" data-v="${d.id}" style="padding:6px 10px;min-height:40px;font-size:13px">Fair ${money(fair(d))}</button></div><div class="row"><button class="btn" data-a="listOne" data-v="${d.id}" style="padding:8px 12px;min-height:40px" ${(S.inv[d.id]||0)&&S.selling.length<sl?'':'disabled'}>List one</button>${has('assistant')||has('manager')?`<label class="toggle"><input type="checkbox" data-i="listed" data-v="${d.id}" ${S.listed[d.id]!==false?'checked':''}> Auto</label>`:''}</div></div>`}).join(''):'<p class="mut">No designs yet.</p>'}
- <div class="row" style="margin-top:16px"><button class="btn acc" data-a="post" id="postBtn">Post on social</button><span class="mut" id="postCD"></span></div>
- </div></div>
- <div><div class="card"><h2 style="font-size:30px">Live sales</h2><div class="feed" id="feed">${feedHTML()}</div></div>
- <div class="card" style="margin-top:14px"><h2 style="font-size:30px">Where you sell</h2><p class="mut" style="margin:4px 0 0">More places to sell means more sale spots at once.</p>${CH.map(c=>{const o=S.ch.includes(c.id),lk=c.l>S.loc;return `<div class="q" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${c.n}</b><div class="mut">${c.d}${lk?` Needs the ${LOC[c.l].n}.`:''}</div></div>${o?'<span class="tag hot">Open</span>':`<button class="btn" data-a="buyCh" data-v="${c.id}" ${lk?'disabled':''} style="padding:8px 12px">${money(c.p)}</button>`}</div>`}).join('')}</div></div></div>`;
- cdTick();
-}
-const feedHTML=()=>feed.length?feed.slice(0,30).map(f=>`<div><span>${esc(f.t)}</span><b>+${money(f.a)}</b></div>`).join(''):'<p class="mut">No sales yet. Make some stock and list it.</p>';
+/* --- the bar at the bottom of the room when something is finished --- */
+let _rdy='';
+function updReady(){const el=$('ready');const on=S.started&&S.done.length>0&&!sheetOpen&&!(has('manager')&&S.auto),full=stored()>=storageCap(),fr=slots()-S.selling.length;
+ const key=on?[S.done.length,S.done[S.done.length-1],full,fr>0,stored(),S.cash>=STORE[0].p].join('|'):'';if(key===_rdy)return;_rdy=key;el.classList.toggle('on',on);if(!on)return;
+ const d=designById(S.done[S.done.length-1]);const mx=STORE[0].max[S.loc]>(S.storage.box||0);
+ el.innerHTML=`<button class="rt" data-a="finished">${d?garmentSVG(d,{lite:true}):''}<span><b>${S.done.length} ${S.done.length>1?'pieces':'piece'} done</b><small>${full?'Storage is full':fr>0?'Sell now or store for later':'Sale spots busy, store them'}</small></span></button><button class="btn mini sellb" data-a="sellAll" ${fr>0?'':'disabled'}>Sell</button>${full?mx?`<button class="btn mini boxb" data-a="buyBoxFill">Box ${money(STORE[0].p)}</button>`:'<button class="btn mini boxb" data-a="tab" data-v="storage">More space</button>':'<button class="btn mini storeb" data-a="storeAll">Store</button>'}`}
 
+/* ================= SELL ================= */
+function demandTag(d){const r=(S.price[d.id]||fair(d))/fair(d);if(r>1.6)return['bad','Too pricey'];if(r>1.2)return['slow','Sells slowly'];if(trendMult(d)>1)return['hot','Trending'];if(r<.85)return['hot','Sells fast'];return['ok','Good price']}
+function pShop(p){const nav=subNav(sellSub,'sellSub',[['shop','My shop','shop'],['social',FLY_NAME,'social',S.designs.length&&S.postCD<=0],['places','Where I sell','places']]);
+ if(sellSub==='social'){p.innerHTML=nav+socialHTML();cdTick();return}
+ if(sellSub==='places'){p.innerHTML=nav+placesHTML();return}
+ const sl=slots(),avail=S.done.length+stored(),free=sl-S.selling.length,showFree=Math.min(free,Math.max(0,12-S.selling.length)||(free?1:0));
+ p.innerHTML=nav+`<div class="card"><h3 class="h">For sale now <span id="spotN">${S.selling.length} of ${sl} spots used</span></h3>
+ <p class="mut">Put a piece in a spot. Someone buys it in 30 to 90 seconds and the cash is yours.</p>
+ <div class="spots" id="listings">${S.selling.map((l,i)=>{const d=designById(l.id);if(!d)return'';const c=CH.find(x=>x.id===l.ch);return `<div class="spot on"><button class="back" data-a="unlist" data-v="${i}" aria-label="Take ${esc(d.name)} back">${UI_IC.x}</button>${garmentSVG(d,{lite:true})}<b>${money(S.price[d.id]||fair(d))}</b><small id="lt${i}">${Math.ceil(l.T-l.t)}s left</small><div class="bar"><i id="lb${i}" style="width:${l.t/l.T*100}%"></i></div><em>${c?c.n:''}</em></div>`}).join('')}${Array.from({length:showFree},()=>`<button class="spot" data-a="pickSell"><i>${UI_IC.plus}</i><small>${avail?'Tap to sell':'Empty spot'}</small></button>`).join('')}</div>
+ ${free>showFree?`<p class="mut">+ ${free-showFree} more free spots</p>`:''}
+ ${free&&avail?`<button class="btn go big" data-a="fillSpots"><span>Fill my free spots</span><b>${Math.min(free,avail)}</b></button>`:!avail&&!S.selling.length?`<button class="btn go big" data-a="tab" data-v="workshop"><span>Sew something to sell</span></button>`:!free?`<button class="btn ghost" data-a="sellSub" data-v="places">Get more sale spots</button>`:''}</div>
+ <div class="card"><h3 class="h">Your prices</h3>${S.designs.length?S.designs.map(d=>{const[tg,tt]=demandTag(d),pr=Math.round(S.price[d.id]||fair(d)),r=pr/fair(d);return `<div class="prc">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">Costs ${money(unitCost(d))} · <b id="st-${d.id}">${S.inv[d.id]||0}</b> in storage</div>
+  <div class="meter"><i style="left:${clamp((r-.5)/1.5*100,2,98)}%"></i></div><div class="row"><span class="tag ${tg}" id="dm-${d.id}">${tt}</span>${has('assistant')||has('manager')?`<label class="toggle sm"><input type="checkbox" data-i="listed" data-v="${d.id}" ${S.listed[d.id]!==false?'checked':''}> Sell automatically</label>`:''}</div></div>
+  <div class="step"><input type="number" min="1" step="1" value="${pr}" data-i="price" data-v="${d.id}" aria-label="Price for ${esc(d.name)}"><button data-a="priceDn" data-v="${d.id}" aria-label="Lower price">−</button><button data-a="priceUp" data-v="${d.id}" aria-label="Raise price">+</button><button class="fairb" data-a="fair" data-v="${d.id}">Fair ${money(fair(d))}</button></div></div>`}).join(''):'<p class="mut">No designs yet.</p>'}</div>
+ <div class="card"><h3 class="h">Sales <span>${money(S.stats.rev)} so far · ${num(S.stats.sold)} sold</span></h3><div class="feed" id="feed">${feedHTML()}</div></div>`}
+const feedHTML=()=>feed.length?feed.slice(0,30).map(f=>`<div><span>${esc(f.t)}</span><b>+${money(f.a)}</b></div>`).join(''):'<p class="mut">No sales yet.</p>';
+function placesHTML(){return `<p class="lead">Each place gives you more spots, so you can sell more pieces at the same time.</p><div class="ulist">${CH.map((c,i)=>{const o=S.ch.includes(c.id),lk=c.l>S.loc,n=c.sl+(c.id==='web'?Math.min(6,Math.floor(S.fol/1000)):0),us=S.selling.filter(l=>l.ch===c.id).length;
+ return `<div class="ucard c${i%6} ${o?'own':''} ${lk?'lk':''}"><div class="uart">${eqArt(c.id)}</div><div class="ub"><h4>${c.n}</h4><p>${c.d.replace(/ ?\+?\d+ (sale )?spots?\.?.*$/,'').trim()||c.d}</p><div class="chips"><span>${n} spots</span>${c.fee?`<span class="r">${Math.round(c.fee*100)}% fee</span>`:'<span class="g">No fee</span>'}${o?`<span>${us} in use</span>`:''}</div>${o?`<div class="ok">${UI_IC.check} Open</div>`:lk?`<div class="lkd">${UI_IC.lock} Needs the ${LOC[c.l].n}</div>`:buyBtn(c.p,'buyCh',c.id,'Open')}</div></div>`}).join('')}</div>`}
+function pickSell(){const ds=S.designs.filter(d=>(S.inv[d.id]||0)+S.done.filter(x=>x===d.id).length>0);
+ popup(`<button class="px" data-close aria-label="Close">${UI_IC.x}</button><h2>Sell what?</h2>${ds.length?`<div class="picks">${ds.map(d=>`<button data-a="sellAny" data-v="${d.id}">${garmentSVG(d,{lite:true})}<span>${esc(d.name)}</span><b>${money(S.price[d.id]||fair(d))}</b><small>${(S.inv[d.id]||0)+S.done.filter(x=>x===d.id).length} ready</small></button>`).join('')}</div>`:`<p>You have nothing ready to sell. Sew a piece first.</p><button class="btn go big" data-a="tab" data-v="workshop"><span>Go sew</span></button>`}`)}
+
+/* ================= SOCIAL APP ================= */
+const FANS=['mika.fits','lowkey.leo','thrift.nadia','ari_onfeet','jules.wav','kicksbyken','noor.styles','sam.exe','dripdiana','teo.archive','vintage.vic','yuki.daily'];
+const CMT=['need this','where can I buy??','the color is crazy','instant cop','ok this is clean','take my money','size M please','better than the big brands','wore mine all week','when is the restock','my friend is so jealous','this fit goes hard'];
+const CAPS=['New drop. Made by hand.','Fresh off the table.','Would you wear this?','Limited pieces. Be quick.','Late night sewing, worth it.','From my room to your closet.'];
+const pBG=[['#ff9a5a','#ff4f8b'],['#5ac8ff','#3b5bff'],['#ffd65a','#ff8a2e'],['#7ae0a8','#12908c'],['#c79bff','#6a3df0'],['#ffb3cf','#e0406f']];
+const ago=t=>{const s=Math.max(0,(Date.now()-t)/1000);return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
+const likesNow=x=>Math.round(x.l*(1-Math.exp(-Math.max(1,(Date.now()-x.t)/1000)/18)));
+const handle=()=>(S.brand||'brand').toLowerCase().replace(/[^a-z0-9]+/g,'')||'mybrand';
+const dp=(cls='')=>`<span class="dp ${cls}"><svg viewBox="0 0 200 200">${S.brandLogo?logoInner(S.brandLogo,'dp'+(++UID)):`<text x="100" y="105" font-family="Anton" font-size="110" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc((S.brand||'B')[0].toUpperCase())}</text>`}</svg></span>`;
+const fdp=n=>`<span class="dp f" style="--h:${[...n].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360}"><b>${n[0].toUpperCase()}</b></span>`;
+// Your avatar models the piece you post.
+function fitPhoto(d,i){const k=G[d.garment].k,[a,b]=pBG[i%pBG.length],u='pb'+(++UID);
+ const body=k==='top'?avatarSVG({raw:1,top:d}):'';
+ return `<svg viewBox="0 0 400 400" class="photo" aria-hidden="true"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#${u})"/><circle cx="${i%2?320:80}" cy="90" r="130" fill="#fff" opacity=".13"/><circle cx="${i%2?60:350}" cy="350" r="90" fill="#fff" opacity=".12"/>${body?`<g transform="translate(200 48) scale(.78) translate(-200 0)">${body}</g>`:garmentSVG(d,{x:50,y:12,w:300,h:350,lite:true})}</svg>`}
+function socialHTML(){const ds=S.designs;if(!postPick||!designById(postPick))postPick=ds[ds.length-1]?.id||null;const d=designById(postPick);
+ const rival=S.trend?`<article class="post"><header>${fdp('street.report')}<div><b>street.report</b><small>Trending now</small></div></header><div class="trendp"><span>TREND ALERT</span><b>${esc(S.trend.label)}</b><small>Post or sell something that matches for a big boost.</small></div></article>`:'';
+ return `<div class="soc"><div class="stop"><b class="wm">${FLY_NAME}</b><span>${num(S.fol)} followers</span></div>
+ <div class="stories">${`<div>${dp('ring')}<small>You</small></div>`+FANS.slice(0,7).map(n=>`<div>${fdp(n)}<small>${n.split(/[._]/)[0]}</small></div>`).join('')}</div>
+ <div class="prof">${dp('xl')}<div class="pst"><div><b>${S.posts.length?num(S.postN||S.posts.length):0}</b>posts</div><div><b>${num(S.fol)}</b>followers</div><div><b>${num(S.stats.sold)}</b>sold</div></div><p><b>${esc(S.brand||'')}</b><br>Clothes made in ${['my bedroom','a garage','my studio loft','our warehouse','our own factory'][S.loc]}.</p></div>
+ <div class="compose"><b>Post a fit to get followers</b>${ds.length?`<div class="scrollx mini-p">${ds.map(x=>`<button data-a="postPick" data-v="${x.id}" aria-pressed="${x.id===postPick}" aria-label="${esc(x.name)}">${garmentSVG(x,{lite:true})}${trendMult(x)>1?'<em>HOT</em>':''}</button>`).join('')}</div><button class="btn postb" data-a="post" id="postBtn"><i>${UI_IC.send}</i><span id="postCD">Post it</span></button><small>${trendMult(d)>1?'This piece is on trend. Expect more followers.':'More followers means higher prices and faster sales.'}</small>`:`<small>Design a piece first, then show it off here.</small><button class="btn go" data-a="tab" data-v="design"><span>Go design</span></button>`}</div>
+ ${S.posts.slice(0,1).map(postHTML).join('')}${rival}${S.posts.slice(1,8).map(postHTML).join('')}${S.posts.length?'':'<p class="mut" style="text-align:center;padding:14px">Your posts show up here.</p>'}</div>`}
+function postHTML(x){const d=designById(x.id);if(!d)return'';const lk=likesNow(x);return `<article class="post"><header>${dp()}<div><b>${handle()}</b><small>${esc(d.name)}</small></div><small class="ago">${ago(x.t)}</small></header>${fitPhoto(d,x.bg)}<div class="pact"><i class="h">${UI_IC.social}</i><i>${UI_IC.comment}</i><i>${UI_IC.send}</i><span>+${num(x.g)} followers</span></div><div class="pt"><b class="lk" data-t="${x.t}" data-l="${x.l}">${num(lk)} likes</b><p><b>${handle()}</b> ${esc(x.c)}</p>${x.m.map(([n,t])=>`<p><b>${n}</b> ${t}</p>`).join('')}</div></article>`}
+function post(){if(S.postCD>0)return;const d=designById(postPick);if(!d){toast('Design something first so you have something to post.');return}
+ const g=Math.ceil((4+S.fol*.03)*appeal(d)*(.6+Math.random()*.8)*(1+.1*S.me)*(wearsOwn()?1.1:1));S.fol+=g;S.postCD=40;S.postN=(S.postN||0)+1;
+ const f=[...FANS].sort(()=>Math.random()-.5),c=[...CMT].sort(()=>Math.random()-.5);
+ S.posts.unshift({id:d.id,t:Date.now(),g,l:Math.round(g*(5+Math.random()*6)+3),c:rnd(CAPS),bg:S.postN%pBG.length,m:[[f[0],c[0]],[f[1],c[1]]]});S.posts=S.posts.slice(0,12);
+ toast(`Posted. ${num(g)} new followers.`);save();render();hud()}
+function cdTick(){const b=$('postBtn');if(b){b.disabled=S.postCD>0;$('postCD').textContent=S.postCD>0?`Next post in ${Math.ceil(S.postCD)}s`:'Post it'}
+ document.querySelectorAll('.lk[data-l]').forEach(e=>{const t=num(likesNow({t:+e.dataset.t,l:+e.dataset.l}))+' likes';if(e.textContent!==t)e.textContent=t})}
+
+/* ================= STORAGE ================= */
 function pStore(p){
- const cap=storageCap(),n=stored(),pct=Math.min(100,n/cap*100);
- p.innerHTML=`<div class="two"><div class="card"><h2 style="font-size:34px">Storage</h2><p class="mut" style="margin:4px 0 10px">Finished pieces you store go here. When it's full you can't store more, so buy boxes. Boxes are the cheapest.</p>
- <div style="font:40px/1 Anton,sans-serif">${n} <span style="font-size:22px;color:var(--mut)">/ ${cap} pieces</span></div><div class="bar" style="height:14px"><i style="width:${pct}%;background:${pct>=100?'#c8262c':'var(--acc)'}"></i></div>
- <ul class="goals" style="margin-top:14px"><li><span>${LOC[S.loc].base[0].toUpperCase()+LOC[S.loc].base.slice(1)}</span><span>${LOC[S.loc].st}</span></li>${STORE.filter(x=>S.storage[x.id]).map(x=>`<li><span>${S.storage[x.id]} × ${x.n.toLowerCase()}</span><span>${S.storage[x.id]*x.cap}</span></li>`).join('')}</ul>
- <div class="lbl" style="margin-top:20px">What's in storage</div>
- ${S.designs.filter(d=>S.inv[d.id]).length?S.designs.filter(d=>S.inv[d.id]).map(d=>`<div class="q">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">${S.inv[d.id]} stored</div></div><button class="btn" data-a="listOne" data-v="${d.id}" style="padding:8px 12px;min-height:40px" ${S.selling.length<slots()?'':'disabled'}>Sell one</button></div>`).join(''):'<p class="mut">Empty.</p>'}
- </div>
- <div><h2 class="sec" style="margin-top:0">Buy storage</h2><div class="ups" style="grid-template-columns:minmax(0,1fr)">${STORE.map(x=>{const own=S.storage[x.id]||0,mx=x.max[S.loc];return `<div class="card up"><h4>${x.n} <span class="mut">· you have ${own}</span></h4><div class="mut">${x.d}</div><div class="p">${money(x.p)}</div>${mx===0?'<button class="btn" disabled>Needs a warehouse</button>':own>=mx?`<button class="btn" disabled>No room for more here (${mx})</button>`:`<div class="row"><button class="btn ${S.cash>=x.p?'acc':''}" data-a="buySt" data-v="${x.id}">Buy one</button>${x.id==='box'&&mx-own>=5?`<button class="btn ghost" data-a="buySt5" data-v="${x.id}">Buy 5 · ${money(x.p*5)}</button>`:''}</div>`}</div>`}).join('')}</div></div></div>`;
-}
+ const cap=storageCap(),n=stored(),full=n>=cap,fr=slots()-S.selling.length;
+ // fill your bed first, then each box, shelf and rail in turn
+ const items=[];for(const d of S.designs)for(let i=0;i<(S.inv[d.id]||0)&&items.length<600;i++)items.push(d.color);
+ let at=0;const units=[{id:'base',n:['Your bed','Garage floor','Loft corner','Warehouse floor','Factory floor'][S.loc],c:LOC[S.loc].st+RST[S.loc]*S.rm}];
+ for(const x of STORE)for(let i=0;i<Math.min(S.storage[x.id]||0,40);i++)units.push({id:x.id,n:`${x.n.replace('Cardboard box','Box').replace('Metal shelf','Shelf').replace('Clothing rail','Rail').replace('Pallet racking','Rack')} ${i+1}`,c:x.cap});
+ const tiles=units.map(u=>{const has_=Math.max(0,Math.min(u.c,n-at)),cols=items.slice(at,at+Math.min(has_,10));at+=u.c;return {...u,h:has_,cols}});
+ const show=tiles.slice(0,9);
+ p.innerHTML=`${S.done.length?`<div class="flow"><div class="fl a"><b>${S.done.length}</b><span>on your table</span></div><div class="arrow">${sv('<path d="M4 12h15M13 6l6 6-6 6"/>')}</div><div class="fl b"><b>${n}/${cap}</b><span>in storage</span></div>${full?`<button class="btn boxb big" data-a="buyBoxFill">Storage is full. Buy a box and fill it · ${money(STORE[0].p)}</button>`:`<button class="btn storeb big" data-a="storeAll">Put ${Math.min(S.done.length,cap-n)} away</button>`}</div>`:''}
+ <div class="card"><h3 class="h">Your storage <span>${n} of ${cap} pieces</span></h3><div class="bar fat ${full?'full':''}"><i style="width:${Math.min(100,n/cap*100)}%"></i></div>
+ <p class="mut">Press Store on a finished piece and it goes in by itself. Your ${units[0].n.toLowerCase().replace('your ','')} fills up first, then your boxes.</p>
+ <div class="bins">${show.map(u=>`<div class="bin ${u.h>=u.c?'full':''}"><div class="bv ${u.id}">${u.cols.map(c=>`<i style="background:${c}"></i>`).join('')}</div><b>${u.n}</b><small>${u.h}/${u.c}${u.h>=u.c?' full':''}</small></div>`).join('')}<button class="bin add" data-a="toBuy"><i>${UI_IC.plus}</i><b>Add space</b></button></div>
+ ${tiles.length>9?`<p class="mut">+ ${tiles.length-9} more</p>`:''}</div>
+ <div class="card"><h3 class="h">What's inside</h3>${S.designs.filter(d=>S.inv[d.id]).length?S.designs.filter(d=>S.inv[d.id]).map(d=>`<div class="q">${garmentSVG(d,{lite:true})}<div><b>${esc(d.name)}</b><div class="mut">${S.inv[d.id]} stored · ${money(S.price[d.id]||fair(d))} each</div></div><div class="row"><button class="btn mini sellb" data-a="listOne" data-v="${d.id}" ${fr>0?'':'disabled'}>Sell 1</button>${S.inv[d.id]>1&&fr>1?`<button class="btn mini ghost" data-a="listMax" data-v="${d.id}">Sell ${Math.min(S.inv[d.id],fr)}</button>`:''}</div></div>`).join('')+(fr>0?'':'<p class="mut">All your sale spots are busy right now.</p>'):`<p class="mut">Nothing stored yet. ${S.done.length?'':'Sew a piece, then press Store.'}</p>`}</div>
+ <h3 class="h2" id="buySt">Get more space</h3><div class="ulist">${STORE.map((x,i)=>{const own=S.storage[x.id]||0,mx=x.max[S.loc];return `<div class="ucard c${i+1} ${mx?'':'lk'}"><div class="uart">${eqArt(x.id)}</div><div class="ub"><h4>${x.n}</h4><div class="chips"><span class="g">+${x.cap} pieces</span><span>You have ${own}${mx?'/'+mx:''}</span></div>${!mx?`<div class="lkd">${UI_IC.lock} Needs a warehouse</div>`:own>=mx?`<div class="lkd">No room for more here</div>`:`<div class="row">${buyBtn(x.p,'buySt',x.id,'Buy')}${x.id==='box'&&mx-own>=5?`<button class="btn ghost mini" data-a="buySt5" data-v="${x.id}">5 for ${money(x.p*5)}</button>`:''}</div>`}</div></div>`}).join('')}</div>`}
+
+/* ================= UPGRADES ================= */
 function pUp(p){
- const card=(o)=>`<div class="card up ${o.own?'own':''}"><h4>${o.n}</h4><div class="mut">${o.d}</div>${o.own?'<b>Owned</b>':`<div class="p">${money(o.p)}</div><button class="btn ${S.cash>=o.p&&!o.lk?'acc':''}" data-a="${o.a}" data-v="${o.v}" ${o.lk?'disabled':''}>${o.lk||'Buy'}</button>`}</div>`;
- const nl=LOC[S.loc+1];
- p.innerHTML=`<h2 class="sec">Workspace</h2><p class="mut">You're in the ${LOC[S.loc].n}. Bigger spaces fit more helpers and unlock new gear, but cost rent each day.</p>
- <div class="ups">${LOC.map((l,i)=>card({n:l.n,d:`${i===4?`Robot line: up to ${l.cap} robots.`:`Up to ${l.cap} helpers.`} Rent ${money(l.rent)}/day.`,p:l.p,own:i<=S.loc,a:'buyLoc',v:i,lk:i>S.loc+1?'Unlock previous first':''})).join('')}</div>
- <h2 class="sec">Equipment & materials</h2><div class="ups">${EQ.map(e=>card({n:e.n,d:e.d,p:e.p,own:has(e.id),a:'buyEq',v:e.id,lk:e.l>S.loc?`Needs ${LOC[e.l].n}`:''})).join('')}</div>
- <h2 class="sec">Patterns</h2><p class="mut">Unlock new garments to design.</p><div class="ups">${Object.entries(G).map(([k,g])=>card({n:g.n,d:`Sells for around ${money(g.val*.7)}+. ${g.fits?g.fits.join(', ')+' fits.':''}`,p:g.u,own:S.unl.includes(k),a:'garm',v:k})).join('')}</div>
- <h2 class="sec">Marketing</h2><div class="ups">${MK.map(m=>card({n:m.n,d:m.d,p:m.p,own:S.mk.includes(m.id),a:'buyMk',v:m.id})).join('')}</div>`;
-}
+ const l=LOC[S.loc],R=ROOM[S.loc],roomOK=S.rm<RMAX&&S.cash>=R[S.rm].p;
+ const nav=subNav(upSub,'upSub',[['room','Room','room',roomOK||(S.rm>=RMAX&&LOC[S.loc+1]&&S.cash>=LOC[S.loc+1].p)],['gear','Gear','gear'],['me','Me','me',S.me<4&&S.cash>=ME[S.me].p],['clothes','Clothes','clothes'],['promo','Promo','promo']]);
+ p.innerHTML=nav+({room:upRoom,gear:upGear,me:upMe,clothes:upClothes,promo:upPromo}[upSub]||upRoom)()}
+function upRoom(){const l=LOC[S.loc],R=ROOM[S.loc],nx=LOC[S.loc+1],done=S.rm>=RMAX,u=R[S.rm],messy=S.loc===0&&S.mess.length>0;
+ return `<div class="hero room" style="--c:${LOC_COL[S.loc]}">${roomView('20 150 560 640')}<div class="hcap"><b>${S.loc===0&&(S.mess.length||S.rm)?S.rm?S.rm>=RMAX?'Dream Bedroom':'Bedroom':l.n:l.n}</b><span>${S.rm*25}% upgraded</span></div></div>
+ <div class="card upg"><div class="sbrow">${segBar(S.rm,RMAX,'xl')}<div class="end ${done?'open':''}">${nx?done?UI_IC.room:UI_IC.lock:UI_IC.check}</div></div>
+ ${done?`<h3 class="h">${nx?'This space is maxed out!':'Your factory is complete!'}</h3>${nx?'':'<p class="mut">You started in a messy bedroom. Look at you now.</p>'}`
+  :`<div class="unext"><div><small>Next upgrade</small><h3>${u.n}</h3><p>${u.d}</p></div><div class="chips"><span class="g">+5% speed</span><span class="b">+${RST[S.loc]} storage</span><span class="o">Bigger table</span></div>${messy?`<button class="btn go big" data-a="toRoom"><span>Clean your room first</span><b>${S.mess.length} left</b></button>`:buyBtn(u.p,'upRoom','')}</div>`}
+ <ol class="steps">${R.map((x,i)=>`<li class="${i<S.rm?'on':i===S.rm?'nx':''}"><i>${i<S.rm?UI_IC.check:i+1}</i>${x.n}</li>`).join('')}</ol></div>
+ ${nx?done?`<div class="movec" style="--c:${LOC_COL[S.loc+1]}"><div class="mv">${locArt(S.loc+1)}</div><div class="mb"><small>Unlocked</small><h3>${nx.n}</h3><div class="chips"><span>${S.loc+1===4?`${nx.cap} robots`:`${nx.cap} helpers`}</span><span>${nx.st} base storage</span><span>${money(nx.rent)}/day rent</span></div>${buyBtn(nx.p,'buyLoc',S.loc+1,'Buy it once')}</div></div>`
+  :`<p class="tease">${UI_IC.lock} Fill the whole line to unlock your next space.</p>`:''}`}
+function locArt(i){return `<svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="130" fill="${shade(LOC_COL[i],.45)}"/><circle cx="260" cy="34" r="17" fill="#fff" opacity=".85"/><rect y="106" width="320" height="24" fill="${shade(LOC_COL[i],-.45)}"/>${[
+ '',`<path d="M70 50 L160 16 L250 50Z" fill="#8c3b2a"/><rect x="80" y="50" width="160" height="58" fill="#e9dcc4"/><rect x="102" y="62" width="82" height="46" fill="#8b93a5"/>${[0,1,2,3].map(k=>`<path d="M102 ${72+k*10}h82" stroke="#5f6678" stroke-width="2"/>`).join('')}<rect x="200" y="68" width="24" height="40" fill="#5b3a26"/>`,
+ `<rect x="90" y="10" width="140" height="98" fill="#a2482f"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${102+c*42}" y="${20+r*28}" width="32" height="20" fill="${(r+c)%2?'#ffe08a':'#bfe6ff'}" stroke="#2a1b16" stroke-width="3"/>`).join('')).join('')}`,
+ `<path d="M40 44 Q160 6 280 44 V108 H40Z" fill="#c9d3da"/><rect x="60" y="62" width="56" height="46" fill="#3c4a58"/><rect x="132" y="62" width="56" height="46" fill="#3c4a58"/><rect x="204" y="62" width="56" height="46" fill="#3c4a58"/><path d="M40 52h240" stroke="#ffd23d" stroke-width="7"/>`,
+ `<path d="M40 108 V52 l40 -22 v22 l40 -22 v22 l40 -22 v22 l40 -22 V108Z" fill="#5a4a9e"/><rect x="216" y="12" width="20" height="96" fill="#43367c"/><rect x="246" y="24" width="18" height="84" fill="#43367c"/><circle cx="230" cy="6" r="10" fill="#fff" opacity=".7"/><circle cx="258" cy="16" r="9" fill="#fff" opacity=".6"/>${[0,1,2,3].map(k=>`<rect x="${54+k*38}" y="70" width="24" height="18" fill="#ffe08a"/>`).join('')}`][i]}</svg>`}
+function upGear(){const grp=[['Machines','These get better every time you upgrade them.',EQ.filter(LEVELS)],['Colors and fabrics','Buy once, yours forever.',EQ.filter(e=>['dye','lab','premium','luxury'].includes(e.id))],['Extra hands','Buy once, they work for you.',EQ.filter(e=>['assistant','manager'].includes(e.id))]];let n=0;
+ return grp.map(([t,d,L])=>`<h3 class="h2">${t}</h3><p class="lead">${d}</p><div class="ulist">${L.map(e=>{const lv=eqLv(e.id),lk=e.l>S.loc&&!lv,max=LEVELS(e)?lv>=EQMAX:lv>0,fx=LEVELS(e)?eqFx(e):[];n++;
+ return `<div class="ucard c${n%6} ${lk?'lk':''} ${lv?'own':''}"><div class="uart">${eqArt(e.id)}${LEVELS(e)&&lv?`<span class="lv">Lv ${lv}</span>`:''}</div><div class="ub"><h4>${e.n}</h4>${fx.length?`<div class="chips">${fx.map(f=>`<span class="g">${f[0]} ${f[1]}${lv&&!max?` → ${f[2]}`:''}</span>`).join('')}</div>`:`<p>${e.d}</p>`}${LEVELS(e)?segBar(lv,EQMAX):''}${lk?`<div class="lkd">${UI_IC.lock} Needs the ${LOC[e.l].n}</div>`:max?`<div class="ok">${UI_IC.check} ${LEVELS(e)?'Maxed out':'Owned'}</div>`:buyBtn(eqCost(e),lv?'upEq':'buyEq',e.id,lv?'Upgrade':'Buy')}</div></div>`}).join('')}</div>`).join('')}
+function upMe(){const u=ME[S.me],A=S.av,pickW=(slot,ks,lab)=>{const L=S.designs.filter(d=>ks.includes(G[d.garment].k));return `<div class="lbl">${lab}</div><div class="scrollx mini-p"><button data-a="wear" data-v="${slot}:" aria-pressed="${!wearing(slot)}">${slot==='hat'?'None':'My old one'}</button>${L.map(d=>`<button data-a="wear" data-v="${slot}:${d.id}" aria-pressed="${A[slot]===d.id}" aria-label="Wear ${esc(d.name)}">${garmentSVG(d,{lite:true})}</button>`).join('')}</div>`};
+ return `<div class="mehero">${avatarSVG()}<div class="mi"><small>${['Broke dreamer','Clean start','Getting there','On the rise','The boss'][S.me]}</small><h3>${esc(S.brand||'You')}</h3>${segBar(S.me,4)}${u?`<h4>${u.n}</h4><p>${u.d}</p><div class="chips"><span class="g">+10% followers per post</span></div>${buyBtn(u.p,'upMe','')}`:`<div class="ok">${UI_IC.check} Top of the game</div>`}</div></div>
+ <div class="card"><h3 class="h">Wear your own brand <span>+10% followers per post</span></h3>${pickW('top',['top'],'Top')}${pickW('pants',['pants'],'Pants')}${pickW('hat',['cap','beanie'],'Hat')}${S.designs.length?'':'<p class="mut">Design some clothes and you can put them on here.</p>'}</div>
+ <div class="card"><h3 class="h">Your look <span>free</span></h3><div class="lbl">Skin</div><div class="sw">${SKIN.map((c,i)=>`<button data-a="avSkin" data-v="${c}" aria-label="Skin tone ${i+1}" aria-pressed="${A.skin===c}" style="background:${c}"></button>`).join('')}</div><div class="lbl">Hair</div><div class="seg">${HAIR.map(([k,n])=>`<button data-a="avHair" data-v="${k}" aria-pressed="${A.hair===k}">${n}</button>`).join('')}</div><div class="lbl">Hair color</div><div class="sw">${HAIRC.map((c,i)=>`<button data-a="avHc" data-v="${c}" aria-label="Hair color ${i+1}" aria-pressed="${A.hc===c}" style="background:${c}"></button>`).join('')}</div></div>`}
+function upClothes(){return `<p class="lead">Unlock new pieces to design and sell. Buy once, make as many as you like.</p><div class="cgrid">${Object.entries(G).map(([k,g],i)=>{const o=S.unl.includes(k);return `<div class="cg c${i%6} ${o?'own':''}">${garmentSVG({...newDraft(k),logoOn:false,color:['#ff5a36','#3d6bff','#ffc62e','#22b07d','#9a62ff','#ff5f9e'][i%6]},{lite:true})}<h4>${g.n}</h4><small>Sells for ${money(g.val*.7)}+</small>${o?`<div class="ok">${UI_IC.check} Unlocked</div>`:buyBtn(g.u,'garm',k,'Unlock')}</div>`}).join('')}</div>`}
+function upPromo(){return `<p class="lead">Get your brand seen. More followers means higher prices and faster sales.</p><div class="ulist">${MK.map((m,i)=>{const o=S.mk.includes(m.id);return `<div class="ucard c${(i+3)%6} ${o?'own':''}"><div class="uart">${eqArt(m.id)}</div><div class="ub"><h4>${m.n}</h4><div class="chips">${m.f?`<span class="b">+${num(m.f)} followers</span>`:''}${m.ap?`<span class="g">+${Math.round(m.ap*100)}% demand</span>`:''}</div>${o?`<div class="ok">${UI_IC.check} Done</div>`:buyBtn(m.p,'buyMk',m.id,'Launch')}</div></div>`}).join('')}</div>`}
+
 /* every logo the player has made, plus starter icons, to pick a brand logo from */
 let BRANDC=[];
 const logoKey=L=>JSON.stringify([L.text||'',L.font,L.icon,L.layout,L.tc,L.ic,(L.img||'').length,(L.img||'').slice(-40),L.path||'']);
@@ -1252,24 +1595,42 @@ function brandPicker(){const out=[],seen=new Set(),add=(L,grp)=>{const k=logoKey
  const tile=(o,i)=>`<button class="blt" data-x="pickbrand" data-v="${i}" aria-pressed="${logoKey(o.L)===cur}" aria-label="Use this logo"><svg viewBox="0 0 200 200">${logoInner(o.L,'bp'+i)}</svg></button>`;
  const mine=out.map((o,i)=>o.grp==='mine'?tile(o,i):'').join(''),start=out.map((o,i)=>o.grp==='start'?tile(o,i):'').join('');
  return `<div class="lbl">Your logos <span>from your designs and extra graphics</span></div>${mine?`<div class="blg">${mine}</div>`:'<p class="mut" style="margin:4px 0">Logos you put on designs show up here.</p>'}<div class="lbl">Or start from an icon</div><div class="blg">${start}</div>`}
+/* ================= BRAND ================= */
 function pBrand(p){
- const best=Object.entries(S.stats.best).sort((a,b)=>b[1]-a[1])[0];const bd=best&&designById(best[0]);
- p.innerHTML=`<div class="two"><div class="card"><h2 style="font-size:34px">Your brand</h2>
- <div class="lbl">Brand name</div><input type="text" maxlength="24" data-i="brand" value="${esc(S.brand)}">
- <div class="lbl">Brand logo</div>${S.brandLogo?`<svg viewBox="0 0 200 200" style="width:160px;background:#151515;border-radius:14px;padding:10px">${logoInner(S.brandLogo,'bl')}</svg>`:'<p class="mut">No brand logo yet. Pick one below or draw one.</p>'}
- ${brandPicker()}
- <div class="row" style="margin-top:10px"><button class="btn ghost" data-x="drawlogo">${S.brandLogo&&imgOf(S.brandLogo)?'Edit as drawing':'Draw my own logo'}</button></div>
- <div class="kpis" style="margin-top:16px"><div><b>${S.day}</b><span class="mut">days in business</span></div><div><b>${money(S.stats.rev)}</b><span class="mut">lifetime sales</span></div><div><b>${num(S.stats.sold)}</b><span class="mut">pieces sold</span></div><div><b>${bd?esc(bd.name):'—'}</b><span class="mut">best seller</span></div></div>
- <p class="mut">Your game saves automatically.</p>
- <div class="row">${confirmReset?'<span>Start over from the messy bedroom?</span><button class="btn acc" data-a="resetYes">Yes, reset</button><button class="btn ghost" data-a="resetNo">Keep playing</button>':'<button class="btn ghost" data-a="reset">Start over</button>'}</div></div>
- <div class="card"><h2 style="font-size:30px">Road to a factory</h2><ul class="goals">${GOALS.map((g,i)=>`<li class="${i<S.goal?'done':i===S.goal?'cur':''}"><span>${esc(g.t)}</span><span>${g.r?money(g.r):''}</span></li>`).join('')}</ul></div></div>`;
-}
+ const best=Object.entries(S.stats.best).sort((a,b)=>b[1]-a[1])[0],bd=best&&designById(best[0]),g=GOALS[S.goal],bc=S.brandLogo&&okHex(S.brandLogo.ic)&&lum(S.brandLogo.ic)<.85&&lum(S.brandLogo.ic)>.2?S.brandLogo.ic:'#ff4a1c';
+ p.innerHTML=`<div class="bhero" style="--c:${bc}"><div class="bav">${avatarSVG({vb:'50 -40 300 440'})}</div><div class="htag"><span class="hole"></span><svg viewBox="0 0 200 200">${S.brandLogo?logoInner(S.brandLogo,'bl'):`<text x="100" y="105" font-family="Anton" font-size="120" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc((S.brand||'B')[0].toUpperCase())}</text>`}</svg>${S.brandLogo?.text?'':`<b>${esc(S.brand||'Your brand')}</b>`}<small>Since day 1 · ${esc(LOC[S.loc].n)}</small></div></div>
+ <div class="bstats"><div class="c0"><b>${num(S.fol)}</b>followers</div><div class="c1"><b>${money(S.stats.rev)}</b>earned</div><div class="c2"><b>${num(S.stats.sold)}</b>sold</div><div class="c3"><b>${S.day}</b>days</div></div>
+ ${bd?`<div class="card bests">${garmentSVG(bd,{lite:true})}<div><small>Best seller</small><h3 class="h">${esc(bd.name)}</h3><p class="mut">${num(best[1])} sold</p></div></div>`:''}
+ <div class="card"><h3 class="h">Your journey</h3><div class="road">${LOC.map((l,i)=>`<div class="${i<S.loc?'on':i===S.loc?'cur':''}" style="--c:${LOC_COL[i]}"><i>${i<S.loc?UI_IC.check:i===S.loc?UI_IC.me:UI_IC.lock}</i><small>${l.n.replace(/^(Messy|Clothing|Studio) | Workshop$/g,'')}</small></div>`).join('')}</div>
+ ${g?`<div class="cgoal"><small>Current goal</small><b>${esc(g.t)}</b>${g.r?`<span>+${money(g.r)}</span>`:''}</div>`:'<div class="cgoal"><b>All goals done. You are a fashion empire.</b></div>'}
+ <details><summary>All goals (${Math.min(S.goal,GOALS.length)}/${GOALS.length})</summary><ul class="goals">${GOALS.map((g,i)=>`<li class="${i<S.goal?'done':i===S.goal?'cur':''}"><span>${esc(g.t)}</span><span>${g.r?money(g.r):''}</span></li>`).join('')}</ul></details></div>
+ <div class="card"><h3 class="h">Name and logo</h3><div class="lbl">Brand name</div><input type="text" maxlength="24" data-i="brand" value="${esc(S.brand)}" aria-label="Brand name">
+ ${brandPicker()}<div class="row" style="margin-top:12px"><button class="btn ghost" data-x="drawlogo">${S.brandLogo&&imgOf(S.brandLogo)?'Edit as drawing':'Draw my own logo'}</button></div></div>`}
 
 /* ================= ACTIONS ================= */
 function buyGarment(k){if(S.unl.includes(k))return true;const g=G[k];if(!spend(g.u))return false;S.unl.push(k);toast(`Pattern unlocked: ${g.n}`);return true}
 function act(a,v,el){
  switch(a){
- case 'tab':go(v);return;
+ case 'tab':closeModal();if(v==='shop')sellSub='shop';go(v);return;
+ case 'upSub':upSub=v;$('panel').scrollTop=0;break;
+ case 'sellSub':sellSub=v;$('panel').scrollTop=0;break;
+ case 'postPick':postPick=v;break;
+ case 'finished':finishedPop();return;
+ case 'pickSell':pickSell();return;
+ case 'toRoom':closeSheet();toast('Tap the mess in your room to clean it.');return;
+ case 'toBuy':$('buySt')?.scrollIntoView({behavior:'smooth'});return;
+ case 'buyBoxFill':{const x=STORE[0];if((S.storage.box||0)>=x.max[S.loc]){toast('No room for more boxes here.');closeModal();go('storage');return}if(!spend(x.p))return;S.storage.box=(S.storage.box||0)+1;const n=S.done.length;S.done=S.done.filter(id=>!storePiece(id));sceneDirty=true;toast(`New box. ${n-S.done.length} ${n-S.done.length===1?'piece':'pieces'} put inside.`);break}
+ case 'sellAny':{const i=S.done.indexOf(v);if(i<0&&!(S.inv[v]>0))return;if(!listPiece(v)){toast('All sale spots are busy.');return}if(i>=0)S.done.splice(i,1);else S.inv[v]--;sceneDirty=true;closeModal();break}
+ case 'fillSpots':{S.done=S.done.filter(id=>!listPiece(id));for(const d of S.designs)while((S.inv[d.id]||0)>0&&listPiece(d.id))S.inv[d.id]--;sceneDirty=true;toast(`${S.selling.length} pieces up for sale.`);break}
+ case 'listMax':while((S.inv[v]||0)>0&&listPiece(v))S.inv[v]--;sceneDirty=true;break;
+ case 'priceUp':case 'priceDn':{const d=designById(v),f=fair(d),cur=Math.round(S.price[v]||f);S.price[v]=Math.max(1,cur+(a==='priceUp'?1:-1)*Math.max(1,Math.round(f*.05)));break}
+ case 'upRoom':{const u=ROOM[S.loc][S.rm];if(!u||(S.loc===0&&S.mess.length))return;if(!spend(u.p))return;S.rm++;sceneDirty=true;toast(S.rm>=RMAX&&LOC[S.loc+1]?`Space complete. The ${LOC[S.loc+1].n} is unlocked!`:`${u.n}: done.`);save(true);render();hud();document.querySelector('#panel .hero')?.classList.add('flash');$('panel').scrollTop=0;return}
+ case 'upEq':{const e=EQ.find(x=>x.id===v),l=eqLv(v);if(!e||!l||l>=EQMAX||!LEVELS(e))return;if(!spend(eqCost(e)))return;S.eqv[v]=l+1;toast(`${e.n} is now level ${l+1}.`);break}
+ case 'upMe':{const u=ME[S.me];if(!u||!spend(u.p))return;S.me++;if(S.me===1&&S.av.hair==='messy')S.av.hair='fade';sceneDirty=true;toast(`${u.n}: looking good.`);break}
+ case 'wear':{const[k,id]=v.split(':');if(!['top','pants','hat'].includes(k))return;S.av[k]=id||null;sceneDirty=true;break}
+ case 'avSkin':S.av.skin=v;sceneDirty=true;break;
+ case 'avHair':S.av.hair=v;sceneDirty=true;break;
+ case 'avHc':S.av.hc=v;sceneDirty=true;break;
  case 'garm':if(!S.unl.includes(v)){if(!buyGarment(v))return;}if(S.tab==='design'){const keep=draft.logo;draft.garment=v;draft.fit=G[v].fits?G[v].fits[0]:'';if(fabOf(draft)==='denim'&&!DENIM.some(x=>x[1]===draft.color))draft.color=DENIM[1][1];else draft.color=snap(draft.color,draft);draft.logo=keep;if(G[v].fab==='denim'&&has('premium'));const sh=shapeOf(draft);if(draft.place!=='free'&&!sh.boxes[draft.place])draft.place=sh.places[0][0];}break;
  case 'fit':draft.fit=v;if(fabOf(draft)==='denim'&&!palette(draft).some(x=>x[1]===draft.color)&&!has('lab'))draft.color=DENIM[1][1];{const sh=shapeOf(draft);if(draft.place!=='free'&&!sh.boxes[draft.place])draft.place=sh.places[0][0]}break;
  case 'fab':{const i=+v;if(i===1&&!has('premium')){toast('Buy the Premium Fabric Supplier in Upgrades.');return}if(i===2&&!has('luxury')){toast('Buy the Luxury Mill Contract in Upgrades.');return}draft.fab=i;break}
@@ -1303,7 +1664,7 @@ case 'finish':draft.finish=v==='matte'?'matte':'shiny';break;
  case 'brandlogo':{const d=designById(v);if(!d.logoOn){toast('That design has no logo.');return}S.brandLogo=clone(d.logo);hudLogo();sceneDirty=true;toast('Brand logo updated.');save();return}
  case 'selMake':selMake=v;break;
  case 'qty':makeQty=+v;break;
- case 'produce':produce(selMake,makeQty);break;
+ case 'produce':produce(selMake,makeQty);$('panel').scrollTop=0;break;
  case 'cancel':{const q=S.queue[+v];if(q){const d=designById(q.id);const ref=unitCost(d)*(q.qty-q.done)*.8;S.cash+=ref;S.queue.splice(+v,1);toast(`Cancelled. Got ${money(ref)} of materials back.`)}break}
  case 'hire':if(S.helpers>=LOC[S.loc].cap)return;if(!spend(hireCost()))return;S.helpers++;sceneDirty=true;toast(S.loc===4?'A new robot joined the line.':'A new helper joined your team.');break;
  case 'fair':{const d=designById(v);S.price[v]=Math.round(fair(d));break}
@@ -1313,34 +1674,31 @@ case 'finish':draft.finish=v==='matte'?'matte':'shiny';break;
  case 'padUndo':if(padUndo.length){pctx.putImageData(padUndo.pop(),0,0);commitPad()}return;
  case 'padClear':padSnap();pctx.clearRect(0,0,240,240);commitPad();return;
  case 'padWhite':padWhite();return;
- case 'storeDone':{const i=S.done.indexOf(v);if(i<0)return;if(!storePiece(v)){toast('Storage is full. Buy boxes in the Storage tab.');return}S.done.splice(i,1);sceneDirty=true;break}
- case 'sellDone':{const i=S.done.indexOf(v);if(i<0)return;if(!listPiece(v)){toast('All sale spots are busy. Store it for now.');return}S.done.splice(i,1);toast('Up for sale. A buyer should show up in 30 to 90 seconds.');break}
+ case 'storeDone':{const i=S.done.indexOf(v);if(i<0)return;if(!storePiece(v)){toast('Storage is full. Buy a box in Storage.');return}S.done.splice(i,1);sceneDirty=true;break}
+ case 'sellDone':{const i=S.done.indexOf(v);if(i<0)return;if(!listPiece(v)){toast('All sale spots are busy. Store it for now.');return}S.done.splice(i,1);toast('Up for sale. A buyer should show up in 30 to 90 seconds.');sceneDirty=true;break}
  case 'storeAll':{S.done=S.done.filter(id=>!storePiece(id));if(S.done.length)toast('Storage filled up. Buy boxes to store the rest.');sceneDirty=true;break}
- case 'sellAll':{S.done=S.done.filter(id=>!listPiece(id));if(S.done.length)toast('All sale spots are busy. Store the rest for now.');break}
+ case 'sellAll':{S.done=S.done.filter(id=>!listPiece(id));if(S.done.length)toast('All sale spots are busy. Store the rest for now.');sceneDirty=true;break}
  case 'listOne':{if(!(S.inv[v]>0))return;if(!listPiece(v)){toast('All sale spots are busy.');return}S.inv[v]--;sceneDirty=true;break}
  case 'unlist':{const l=S.selling[+v];if(!l)return;if(!storePiece(l.id)){toast('No room in storage to take it back.');return}S.selling.splice(+v,1);sceneDirty=true;break}
  case 'buySt':case 'buySt5':{const x=STORE.find(y=>y.id===v),k=a==='buySt5'?5:1;if((S.storage[v]||0)+k>x.max[S.loc])return;if(!spend(x.p*k))return;S.storage[v]=(S.storage[v]||0)+k;sceneDirty=true;toast(`Bought ${k} ${x.n.toLowerCase()}${k>1?'es':''}. +${x.cap*k} storage.`);break}
  case 'buyCh':{const c=CH.find(x=>x.id===v);if(!spend(c.p))return;S.ch.push(c.id);toast(`Now selling on: ${c.n}`);break}
- case 'buyEq':{const e=EQ.find(x=>x.id===v);if(has(v)||e.l>S.loc)return;if(!spend(e.p))return;S.owned.push(v);sceneDirty=true;toast(`Bought: ${e.n}`);if(v==='lab'||v==='dye')toast('New colors are ready in the Design tab.');break}
- case 'buyLoc':{const i=+v;if(i!==S.loc+1)return;if(!spend(LOC[i].p))return;S.loc=i;S.mess=[];sceneDirty=true;toast(`You moved into the ${LOC[i].n}.`);break}
+ case 'buyEq':{const e=EQ.find(x=>x.id===v);if(has(v)||e.l>S.loc)return;if(!spend(e.p))return;S.owned.push(v);S.eqv[v]=1;sceneDirty=true;toast(`Bought: ${e.n}`);if(v==='lab'||v==='dye')toast('New colors are ready in the Design tab.');break}
+ case 'buyLoc':{const i=+v;if(i!==S.loc+1||S.rm<RMAX)return;if(!spend(LOC[i].p))return;S.loc=i;S.rm=0;S.mess=[];sceneDirty=true;closeSheet();scene();save(true);hud();popup(`${avatarSVG()}<h2>New place!</h2><p>You bought the <b>${LOC[i].n}</b>. It is rough for now, but it is yours. Upgrade it four times to unlock what comes next.</p><button class="btn go big" data-close><span>Look around</span></button>`);return}
  case 'buyMk':{const m=MK.find(x=>x.id===v);if(S.mk.includes(v))return;if(!spend(m.p))return;S.mk.push(v);if(m.f)S.fol+=m.f;toast(`${m.n} done.`);break}
  case 'reset':confirmReset=true;break;
  case 'resetNo':confirmReset=false;break;
  case 'resetYes':{const g=S.gems;S=fresh();S.gems=g;}confirmReset=false;feed=[];editId=null;try{localStorage.removeItem(KEY)}catch(e){}draft=newDraft();hudLogo();sceneDirty=true;save(true);intro();break;
  }
- save();render();hud();
+  save();render();hud();if(document.querySelector('#modal.on .fin'))finishedPop();
 }
 function saveDesign(){
  const d=clone(draft);d.name=(d.name||'').trim()||defName(d);
  if(editId){const i=S.designs.findIndex(x=>x.id===editId);d.id=editId;S.designs[i]=d;toast('Design updated.')}
- else{d.id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4);S.designs.push(d);S.listed[d.id]=true;S.price[d.id]=Math.round(fair(d));toast(`Saved "${d.name}". Now make some in the Workshop.`);editId=d.id}
+ else{d.id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4);S.designs.push(d);S.listed[d.id]=true;S.price[d.id]=Math.round(fair(d));toast(`Saved "${d.name}". Now go to Sew and make some.`);editId=d.id}
  if(!S.brandLogo&&d.logoOn){S.brandLogo=clone(d.logo);hudLogo()}
  selMake=d.id;sceneDirty=true;save();render();hud();
 }
-function produce(id,n){const d=designById(id);if(!d)return;const c=unitCost(d)*n;if(!spend(c))return;S.queue.push({id,qty:n,done:0,prog:0});toast(`${FAC()?'Making':'Sewing'} ${n} × ${d.name}.`)}
-function post(){if(S.postCD>0)return;const ds=S.designs;if(!ds.length){toast('Design something first so you have something to post.');return}
- const best=Math.max(...ds.map(appeal));const g=Math.ceil((4+S.fol*.03)*best*(.6+Math.random()*.8));S.fol+=g;S.postCD=40;toast(`Your post got ${num(g)} new followers.`);hud();cdTick();save()}
-function cdTick(){const b=$('postBtn');if(!b)return;b.disabled=S.postCD>0;$('postCD').textContent=S.postCD>0?`Next post in ${Math.ceil(S.postCD)}s`:'Gain followers by showing your pieces.'}
+function produce(id,n){const d=designById(id);if(!d)return;const c=unitCost(d)*n;if(!spend(c))return;S.queue.push({id,qty:n,done:0,prog:0});sceneDirty=true;toast(`${FAC()?'Making':'Sewing'} ${n} × ${d.name}.`)}
 
 /* ================= AI ================= */
 const AIFONTS=FONTS.map(f=>f[0]);
@@ -1398,40 +1756,44 @@ function tick(dt){
  if(!S.started)return;
  // day
  S.dayT+=dt;if(S.dayT>=30){S.dayT-=30;S.day++;const ex=LOC[S.loc].rent+S.helpers*wage();if(ex>0&&away?.free){}else if(ex>0&&away){const pay=Math.min(ex,Math.max(0,S.cash));S.cash-=pay;away.rent+=pay}else if(ex>0){S.cash-=ex;toast(`Day ${S.day}: paid ${money(ex)} in rent and wages.`)}if(S.day%3===1||!S.trend)newTrend()}
- if(S.postCD>0){S.postCD=Math.max(0,S.postCD-dt);if(S.tab==='shop')cdTick()}
+ if(S.postCD>0)S.postCD=Math.max(0,S.postCD-dt);if(!quiet&&sheetOpen&&S.tab==='shop'&&sellSub==='social')cdTick();
  // production
- let pw=workers()*speed()*dt;let changed=false;if(S.done.length<tableCap())paused=false;
+ let pw=workers()*speed()*dt;let changed=false;if(S.done.length<tableCap()&&paused){paused=false;if(S.tab==='workshop')panelDirty=true}
  while(pw>0&&S.queue.length){const q=S.queue[0],d=designById(q.id);if(!d){S.queue.shift();continue}const T=unitTime(d);const need=(1-q.prog)*T;
   if(pw>=need){if(S.done.length>=tableCap()){q.prog=Math.min(q.prog,.999);if(!paused){paused=true;toast(FAC()?'The line is full. Store or sell finished pieces to keep making.':'Your table is full. Store or sell finished pieces to keep sewing.');if(S.tab==='workshop')panelDirty=true}break}
-   pw-=need;q.prog=0;q.done++;S.done.push(d.id);S.stats.made++;changed=true;if(S.tab==='workshop')panelDirty=true;if(q.done>=q.qty)S.queue.shift()}
+   pw-=need;q.prog=0;q.done++;S.done.push(d.id);S.stats.made++;changed=true;if(S.tab==='storage')panelDirty=true;if(S.tab==='workshop')panelDirty=true;if(q.done>=q.qty)S.queue.shift()}
   else{q.prog+=pw/T;pw=0}}
  // manager handles finished pieces
  if(has('manager')&&S.auto&&S.done.length){const left=[];for(const id of S.done){if(!(S.listed[id]!==false&&listPiece(id))&&!storePiece(id))left.push(id)}if(left.length!==S.done.length){S.done=left;changed=true;if(S.tab==='workshop')panelDirty=true}}
  // auto restock
  if(has('manager')&&S.auto&&Math.random()<dt/2){for(const d of S.designs){if(S.listed[d.id]===false)continue;const inq=S.queue.filter(q=>q.id===d.id).reduce((t,q)=>t+q.qty-q.done,0);const sel=S.selling.filter(l=>l.id===d.id).length;if((S.inv[d.id]||0)+inq+sel<4&&S.cash>unitCost(d)*15&&stored()<storageCap()-5){const n=Math.max(5,Math.min(50,slots()*2));S.cash-=unitCost(d)*n;S.queue.push({id:d.id,qty:n,done:0,prog:0});if(S.tab==='workshop')panelDirty=true}}}
  // sales: auto-list from storage
- if((has('assistant')||has('manager'))&&S.autoList){for(const d of S.designs){if(S.listed[d.id]===false)continue;while((S.inv[d.id]||0)>0&&chFree()){listPiece(d.id);S.inv[d.id]--;changed=true;if(S.tab==='shop')panelDirty=true}}}
+ if((has('assistant')||has('manager'))&&S.autoList){for(const d of S.designs){if(S.listed[d.id]===false)continue;while((S.inv[d.id]||0)>0&&chFree()){listPiece(d.id);S.inv[d.id]--;changed=true;if(S.tab==='shop'&&sellSub==='shop')panelDirty=true}}}
  // sales: listings tick down
  for(let i=S.selling.length-1;i>=0;i--){const l=S.selling[i],d=designById(l.id);if(!d){S.selling.splice(i,1);continue}l.t+=dt;if(l.t<l.T)continue;
   const pr=S.price[d.id]||Math.round(fair(d));
   if(Math.random()>clamp(priceF(d),.04,1)){l.t=0;l.T=saleTime(d);l.miss++;if(l.miss===2)toast(`Nobody wants ${d.name} at ${money(pr)}. Try a lower price.`);continue}
   const ch=CH.find(c=>c.id===l.ch)||CH[0];const got=pr*(1-ch.fee);S.cash+=got;S.selling.splice(i,1);S.stats.sold++;S.stats.rev+=got;S.stats.best[d.id]=(S.stats.best[d.id]||0)+1;
   if(Math.random()<.5+quality(d)/20)S.fol+=Math.max(1,Math.round(quality(d)/4*(1+Math.sqrt(S.fol)/60)));
-  const who=ch.id==='friends'?rnd(FRIENDS):'Someone in '+rnd(CITIES);const f={t:`${who} bought ${d.name}`,a:got};feed.unshift(f);if(feed.length>60)feed.pop();ticker(f);changed=true;if(S.tab==='shop')panelDirty=true}
+  const who=ch.id==='friends'?rnd(FRIENDS):'Someone in '+rnd(CITIES);const f={t:`${who} bought ${d.name}`,a:got};feed.unshift(f);if(feed.length>60)feed.pop();ticker(f);changed=true;if(S.tab==='shop'&&sellSub==='shop')panelDirty=true}
  if(quiet){const g=GOALS[S.goal];if(g&&g.ok()){S.cash+=g.r;S.goal++}return}
  if(S.tab==='shop')updListings();
  if(changed){updRack();if(S.tab==='shop')updShop();if(S.tab==='workshop')updQueue()}else if(S.tab==='workshop')updQueue();
  // goals
  const g=GOALS[S.goal];if(g&&g.ok()){S.cash+=g.r;S.goal++;toast(`Goal complete: ${g.t}${g.r?` (+${money(g.r)})`:''}`);if(S.tab==='brand')panelDirty=true}
- if(panelDirty&&!document.activeElement?.matches('#panel input,#panel textarea'))render();
+ if(poseKey()!==_pose&&performance.now()-lastScene>1200)sceneDirty=true;
  if(sceneDirty)scene();
+ if(panelDirty&&!document.activeElement?.matches('#panel input,#panel textarea'))render();
+ updAv();
+ if(!S.seenFin&&S.stats.made>5)S.seenFin=true;
+ if(!S.seenFin&&S.done.length&&!$('modal').classList.contains('on')){S.seenFin=true;closeSheet();popup(`<button class="px" data-close aria-label="Close">${UI_IC.x}</button>${avatarSVG({mood:'ok'})}<h2>First piece done!</h2><p><b>Sell</b> puts it up for sale. A buyer pays you in 30 to 90 seconds.<br><b>Store</b> puts it away so your table stays free. You can sell it any time.</p>${finishedHTML()}`)}
  hud();
 }
 let lastRack=0;function updRack(){const now=performance.now();if(now-lastRack<700)return;lastRack=now;const r=$('rack');if(r)r.innerHTML=rackSVG()}
-function updListings(){S.selling.forEach((l,i)=>{const b=$('lb'+i);if(b)b.style.width=Math.min(100,l.t/l.T*100)+'%';const t=$('lt'+i);if(t)t.textContent=Math.max(0,Math.ceil(l.T-l.t))+'s left'+(l.miss?' · relisted, no buyer yet':'')})}
+function updListings(){S.selling.forEach((l,i)=>{const b=$('lb'+i);if(b)b.style.width=Math.min(100,l.t/l.T*100)+'%';const t=$('lt'+i);if(t)t.textContent=Math.max(0,Math.ceil(l.T-l.t))+'s left'+(l.miss?' · no buyer yet':'')})}
 function updShop(){for(const d of S.designs){const e=$('st-'+d.id);if(e)e.textContent=S.inv[d.id]||0;const t=$('dm-'+d.id);if(t){const[c,x]=demandTag(d);t.className='tag '+c;t.textContent=x}}const f=$('feed');if(f)f.innerHTML=feedHTML()}
 function updQueue(){S.queue.forEach((q,i)=>{const b=$('qb'+i);if(b)b.style.width=((q.done+q.prog)/q.qty*100)+'%'});const el=$('queue');if(el&&el.querySelectorAll('.q').length!==S.queue.length)el.innerHTML=queueHTML();else S.queue.forEach((q,i)=>{const m=el?.querySelectorAll('.q .mut')[i];if(m)m.textContent=`${q.done}/${q.qty} done`})}
-function newTrend(){if(Math.random()<.6){const ks=S.unl.length>2?S.unl:Object.keys(G).slice(0,6);const k=rnd(ks);const f=G[k].fits&&Math.random()<.5?rnd(G[k].fits):null;S.trend={g:k,fit:f,label:`${f?f+' ':''}${G[k].n.toLowerCase()}s are hot right now`}}else{const c=rnd(has('dye')?BASIC.concat(DYE):BASIC.concat(DYE.slice(0,6)));S.trend={c:c[1],label:`${c[0].toLowerCase()} clothes are everywhere this week`}}toast('New trend: '+S.trend.label)}
+function newTrend(){if(Math.random()<.6){const ks=S.unl.length>2?S.unl:Object.keys(G).slice(0,6);const k=rnd(ks);const f=G[k].fits&&Math.random()<.5?rnd(G[k].fits):null;S.trend={g:k,fit:f,label:`${f?f+' ':''}${G[k].n.toLowerCase().replace(/s$/,'')}s are hot right now`}}else{const c=rnd(has('dye')?BASIC.concat(DYE):BASIC.concat(DYE.slice(0,6)));S.trend={c:c[1],label:`${c[0].toLowerCase()} clothes are everywhere this week`}}toast('New trend: '+S.trend.label)}
 function ticker(f){if(quiet)return;const t=$('ticker');const d=document.createElement('div');d.innerHTML=`${esc(f.t)} <b>+${money(f.a)}</b>`;t.prepend(d);while(t.children.length>4)t.lastChild.remove();setTimeout(()=>d.remove(),6000);const h=$('hCash').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent='+'+money(f.a);p.style.left=h.left+'px';p.style.top=(h.top+10)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1200)}
 function toast(m){if(quiet)return;const t=$('toasts');const d=document.createElement('div');d.textContent=m;t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),CFG.calm?TOAST_MS[CFG.toast]||1800:(TOAST_MS[CFG.toast]||1800))}
 
@@ -1465,7 +1827,7 @@ addEventListener('pagehide',()=>{if(S.started)save(true)});
 /* ================= SAVE ================= */
 let lastSave=0;
 function save(force){S.savedAt=Date.now();cloudDirty=true;const now=Date.now();if(!force&&now-lastSave<1500)return;lastSave=now;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function loadState(o){if(!o||typeof o!=='object'||!o.started)return false;S=Object.assign(fresh(),o);S.stats=Object.assign(fresh().stats,o.stats||{});return true}
+function loadState(o){if(!o||typeof o!=='object'||!o.started)return false;S=Object.assign(fresh(),o);S.stats=Object.assign(fresh().stats,o.stats||{});S.av=Object.assign(fresh().av,o.av||{});if(!HAIRSVG[S.av.hair])S.av.hair='messy';S.eqv=S.eqv||{};S.posts=Array.isArray(S.posts)?S.posts:[];S.rm=clamp(+S.rm||0,0,RMAX);S.me=clamp(+S.me||0,0,4);return true}
 async function initCloud(){
  try{if(!window.claude?.use)return;const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
   const ref=db.doc('data/users/'+id+'/save');const snap=await ref.get();
@@ -1481,8 +1843,7 @@ setInterval(()=>{if(S.started)save(true)},5000);
 function closeModal(){$('modal').classList.remove('on');$('modal').innerHTML='';if(S.started&&!CFG.country)setTimeout(()=>{if(!CFG.country&&!$('modal').classList.contains('on'))askCountry()},60)}
 function intro(){
  const m=$('modal');m.classList.add('on');
- m.innerHTML=`<div class="box"><h2>Rags to Racks</h2><p>You have <b>$60</b>, a needle, some thread, and a bedroom that smells like old pizza. Build a clothing brand from nothing.</p>
- <ol><li>Clean up your room so you can work.</li><li>Design clothes: pick the piece, fit, colors and your own logo.</li><li>Sew them (a tee takes 30 seconds by hand), then store them on your bed or put them up for sale. Each sale takes 30 to 90 seconds.</li><li>Running out of space? Buy boxes.</li><li>Reinvest: machines, colors, helpers, bigger spaces, all the way to a factory.</li></ol>
+ m.innerHTML=`<div class="box popx"><h2>Rags to Racks</h2>${avatarSVG({lv:0})}<p>You have <b>$60</b>, a needle and a very messy bedroom. Design clothes, sew them, sell them, and work your way up to your own factory.</p>
  <form id="introF"><label class="lbl" for="inC">Your country</label>${countrySelect('inC',CFG.country||guessCountry())}<label class="lbl" for="bn" style="margin-top:12px">Name your brand</label><input type="text" id="bn" maxlength="24" placeholder="e.g. NOCTURNE" required>
  <button class="btn acc" style="margin-top:14px;width:100%" type="submit">Start in my bedroom</button></form></div>`;
   $('introF').addEventListener('submit',e=>{e.preventDefault();CFG.country=$('inC').value;saveCfg();const n=$('bn').value.trim().slice(0,24)||'Untitled';S.brand=n;S.started=true;S.trend=null;draft=newDraft();draft.logo.text=n;closeModal();newTrend();sceneDirty=true;render();hud();save(true);toast('Tip: tap the mess in your room to clean it.')});
@@ -1524,7 +1885,9 @@ addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(drag.svg,e);dra
 addEventListener('pointerup',()=>{if(!drag)return;drag=null;$('pv')?.classList.remove('dragging');if(window._selCh){window._selCh=0;render()}else pvRefresh()});
 $('scene').addEventListener('click',e=>{
  const m=e.target.closest('.mess');if(m){S.mess=S.mess.filter(x=>x!==m.dataset.m);m.remove();toast(S.mess.length?`Cleaned up. ${S.mess.length} more to go. Work goes faster in a clean room.`:'Your room is spotless. You work faster now.');save();hud();return}
- const a=e.target.closest('[data-act]');if(a)go(a.dataset.act)});
+ const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;if(k==='finished')return finishedPop();if(k==='me'){upSub='me';return go('upgrades')}if(k==='upgrades')upSub='room';if(k==='shop')sellSub='shop';go(k)});
+$('ready').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v,b)});
+$('modal').addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeModal();const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v,b)});
 
 addEventListener('resize',()=>{sceneDirty=true});
 $('sheetX').addEventListener('click',closeSheet);
@@ -1731,7 +2094,7 @@ function pSettings(p){const seg=(x,cur,opts)=>`<div class="seg">${opts.map(([v,n
  <section class="card"><h3>Pop-up messages</h3><p class="mut">How long messages stay on screen.</p>${seg('toast',CFG.toast,[['short','Short'],['normal','Normal'],['long','Long']])}<button class="btn ghost" data-x="ttest" style="margin-top:10px">Show a test message</button></section>
  <section class="card"><h3>Animations</h3><label class="tg"><input type="checkbox" data-x2="calm" ${CFG.calm?'checked':''}> Reduce animations</label></section>
  <section class="card"><h3>Game</h3><div class="row">${confirmReset?'<span>Start over from the messy bedroom?</span><button class="btn acc" data-a="resetYes">Yes, reset</button><button class="btn ghost" data-a="resetNo">Keep playing</button>':'<button class="btn ghost" data-a="reset">Reset game</button>'}</div></section>
- <p class="mut ver">Rags to Racks 1.1</p></div>`}
+ <p class="mut ver">Rags to Racks 1.2</p></div>`}
 function askCountry(after){const m=$('modal');m.classList.add('on');
  m.innerHTML=`<div class="box"><h2>Where are you from?</h2><p>Pick your country. It sets the currency for prices in the shop. You can change it any time in Settings.</p>${countrySelect('askC',CFG.country||guessCountry())}<button class="btn acc" id="askOk" style="margin-top:14px;width:100%">Continue</button></div>`;
  $('askOk').addEventListener('click',()=>{CFG.country=$('askC').value;saveCfg();closeModal();after&&after()})}

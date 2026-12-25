@@ -12,6 +12,15 @@ A clothing-brand tycoon game, currently a single self-contained HTML file (`rags
 - **UI PANELS**: Design, Workshop, Shop, Storage, Upgrades, Brand.
 - **LOOP**: `tick(dt)` runs every 250 ms (sewing, finished table, listings, daily rent and wages, trends, goals).
 
+## Version 1.2: player, room levels, social
+- **Player** (`avatarSVG`): `S.me` (0-4) is his level, `S.av` his skin, hair and what he wears. `top`, `pants` and `hat` hold design ids, so he can wear the player's own clothes. He sits and sews when the queue runs (`seatBody`, `seatHands`, `avBubble`) and stands around when it does not (`avStand`).
+- **Room levels**: each location has 4 upgrades in `ROOM`; `S.rm` counts them. The next location can only be bought at 4/4. `roomBack` and `roomFloor` draw what each level changes.
+- **Machine levels**: `S.eqv[id]` (1-4) for anything with speed or quality. Costs are in `EQK`. Everything else is a one-time unlock.
+- **Finished pieces**: `updReady` is the Sell/Store bar in the room, `finishedPop` the pop-up.
+- **Sell tab** has three pages (`sellSub`): My shop, Fitly (the social app, `S.posts`) and Where I sell.
+- **Upgrades tab** has five pages (`upSub`): Room, Gear, Me, Clothes, Promo.
+- Old saves load fine; new fields get defaults in `loadState`.
+
 ## Claude-artifact-only features (replace when porting)
 - `window.claude.use('db')` / `use('user')`: cloud save. Outside claude.ai this is skipped, and the game saves to `localStorage` (key `rags-to-racks-v1`).
 - `window.claude.use('sample')`: the AI logo assistant. Outside claude.ai it falls back to a built-in idea generator (`localIdea`). For iOS, wire it to your own backend that calls an LLM API (never put an API key in the app).
