@@ -133,7 +133,9 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .icons button svg{width:100%;height:100%}
 .cpick{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-left:4px}
 .cpick input{width:40px;height:34px;border:0;background:none;padding:0}
-#pv.free svg{touch-action:none}#pv.free svg *{pointer-events:none}#pv.free svg [data-drag],#pv.free svg [data-drag] *{pointer-events:auto;cursor:grab}#pv.dragging svg [data-drag]{cursor:grabbing}
+#pv.free svg,#pv.hasdrag svg{touch-action:none}#pv:not(.free) svg [data-drag]{cursor:grab}
+.edbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.seg.chips button{min-width:48px}.seg.chips svg{width:22px;height:22px}#pv.free svg *{pointer-events:none}#pv.free svg [data-drag],#pv.free svg [data-drag] *{pointer-events:auto;cursor:grab}#pv.dragging svg [data-drag]{cursor:grabbing}
 .padwrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 @media(max-width:600px){.padwrap{grid-template-columns:minmax(0,1fr)}}
 .padbox{background:conic-gradient(#ddd 25%,#fff 0 50%,#ddd 0 75%,#fff 0) 0 0/20px 20px;border-radius:10px;border:2px solid var(--line);aspect-ratio:1;max-width:260px;overflow:hidden}
@@ -444,7 +446,7 @@ const hex=a=>'#'+a.map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0'
 const shade=(h,t)=>{const c=rgb(h);return hex(c.map(v=>t<0?v*(1+t):v+(255-v)*t))};
 const lum=h=>{const[r,g,b]=rgb(h);return(.299*r+.587*g+.114*b)/255};
 const cdist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
-function palette(d){let p=[...BASIC];if(has('dye'))p=p.concat(DYE);if(d&&fabOf(d)==='denim')p=DENIM.concat(p);return p}
+function palette(d){let p=[...BASIC];if(has('dye'))p=p.concat(DYE);if(d&&fabOf(d)==='denim')p=DENIM.concat(p);if(d&&fabOf(d)==='nylon')p=[['Pitch black','#050506']].concat(p);return p}
 const snap=(h,d)=>{if(has('lab'))return h;let best=palette(d)[0][1],bd=1e9;for(const[,c] of palette(d)){const x=cdist(h,c);if(x<bd){bd=x;best=c}}return best};
 const fabOf=d=>d.garment==='shorts'&&d.fit==='Jorts'?'denim':G[d.garment].fab;
 
@@ -607,6 +609,33 @@ function freeLogo(d){const L=d.logo,F=FONTS.find(f=>f[0]===L.font)||FONTS[0],a=d
  return s}
 function logoSVG(L,x,y,w,h,uid){return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 200 200" overflow="visible">${logoInner(L,uid)}</svg>`}
 
+
+/* extra graphics (stickers) and rips */
+function stkSVG(d,uid,edit){return (d.stk||[]).map((k,i)=>{let inner;
+ if(k.i==='logo'&&d.logo)inner=logoSVG(d.logo,-40,-40,80,80,uid+'k'+i);
+ else if(k.i==='image'&&d.logo&&imgOf(d.logo))inner=`<image href="${imgOf(d.logo)}" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`;
+ else{const pth=ICONS[k.i];if(!pth)return '';inner=`<path d="${pth}" fill="${okHex(k.c)?k.c:'#f3f1ec'}" fill-rule="evenodd" transform="translate(-40 -40) scale(.8)"/>`}
+ return `<g data-drag="s${i}" transform="${tf(k)}"><rect x="-40" y="-40" width="80" height="80" fill="#000" fill-opacity="0"/>${inner}${edit&&i===selStk&&selKind==='s'?'<rect x="-44" y="-44" width="88" height="88" fill="none" stroke="#ff4a1c" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>':''}</g>`}).join('')}
+const ripsOK=d=>['top','pants'].includes(G[d.garment].k);
+function rng(n){let x=(n*2654435761)>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
+function ripSVG(d,uid,edit){if(!ripsOK(d))return '';const c=d.color,inside=shade(c,lum(c)<.15?-.9:-.62);
+ return (d.rips||[]).map((r,i)=>{const R=rng(i*31+7),sz=clamp(+r.s||1,.4,2.5),w=56,h=r.t==='scuff'?12:18,tc=okHex(r.c)?r.c:'#f1ede2';
+  const N=26,pts=[];for(let j=0;j<N;j++){const a=j/N*Math.PI*2,k=.78+R()*.32;pts.push([Math.cos(a)*w/2*k,Math.sin(a)*h/2*k*(1+.25*Math.abs(Math.cos(a*2)))])}
+  const outline='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+  let g=`<ellipse rx="${w*.78}" ry="${h*1.5}" fill="url(#${uid}fd)" opacity="${fabOf(d)==='denim'?.9:.35}"/>`;
+  if(r.t==='scuff'){for(let j=0;j<16;j++){const y=(R()-.5)*h*1.4,x0=(R()-.5)*w,l=6+R()*16;g+=`<path d="M${(x0-l/2).toFixed(1)} ${y.toFixed(1)}q${(l/2).toFixed(1)} ${(R()*2-1).toFixed(1)} ${l.toFixed(1)} 0" stroke="${tc}" stroke-width="${(.8+R()*.8).toFixed(2)}" stroke-opacity="${(.55+R()*.4).toFixed(2)}" fill="none" stroke-linecap="round"/>`}}
+  else{
+   g+=`<path d="${outline}" fill="${inside}"/><path d="${outline}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="3" transform="translate(0 1.5)"/>`;
+   // fringe: loose weft fibres all round the hole
+   for(const[x,y]of pts){const l=2+R()*5,a=Math.atan2(y,x)+(R()-.5)*.8,dir=R()<.6?-1:1;g+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a)*l*dir).toFixed(1)} ${(Math.sin(a)*l*dir).toFixed(1)}" stroke="${tc}" stroke-width="${(.7+R()*.6).toFixed(2)}" stroke-opacity=".9" stroke-linecap="round"/>`}
+   const n=r.t==='threads'?clamp(Math.round(+r.n||0),0,14):0;
+   for(let j=0;j<n;j++){const y=-h/2+h*(j+1)/(n+1)+(R()-.5)*2,hw=w/2*Math.sqrt(Math.max(.05,1-(2*y/h)**2))*1.02,sag=1+R()*3,wob=(R()-.5)*3;
+    const dd=`M${(-hw).toFixed(1)} ${y.toFixed(1)}Q${wob.toFixed(1)} ${(y+sag).toFixed(1)} ${hw.toFixed(1)} ${(y+(R()-.5)*1.5).toFixed(1)}`;
+    g+=`<path d="${dd}" stroke="#000" stroke-opacity=".45" stroke-width="2.2" fill="none" transform="translate(0 1.6)"/><path d="${dd}" stroke="${tc}" stroke-width="${(1.5+R()*.7).toFixed(2)}" fill="none" stroke-linecap="round"/><path d="${dd}" stroke="#fff" stroke-opacity=".35" stroke-width=".6" fill="none" transform="translate(0 -.5)"/>`}}
+  const sel=edit&&i===selRip&&selKind==='r'?`<rect x="${-w*.62}" y="${-h*1.2}" width="${w*1.24}" height="${h*2.4}" fill="none" stroke="#ff4a1c" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`:'';
+  return `<g data-drag="r${i}" transform="translate(${+r.x||200} ${+r.y||200}) rotate(${+r.r||0}) scale(${sz})"><rect x="${-w*.6}" y="${-h}" width="${w*1.2}" height="${h*2}" fill="#000" fill-opacity="0"/>${g}${sel}</g>`}).join('')}
+let selStk=0,selRip=0,selKind='s';
+
 /* ================= GARMENT RENDER ================= */
 function garmentSVG(d,o={}){
  const uid='g'+(++UID),lite=!!o.lite,c=d.color,a=d.accent,fab=fabOf(d),sh=shapeOf(d);
@@ -621,7 +650,14 @@ function garmentSVG(d,o={}){
 <filter id="${uid}ds" x="-15%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-opacity=".3"/></filter>
 <pattern id="${uid}rib" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="2.2" height="10" fill="#000" opacity=".22"/><rect x="2.6" width="1" height="10" fill="#fff" opacity=".08"/></pattern>
 <pattern id="${uid}tw" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="5" height="1.6" fill="#fff" opacity="${fab==='denim'?.14:.06}"/></pattern>
-<linearGradient id="${uid}pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".45"/><stop offset=".22" stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-opacity=".5"/></linearGradient>
+${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".95"/><stop offset=".12" stop-opacity=".35"/><stop offset=".3" stop-opacity="0"/><stop offset=".72" stop-opacity=".12"/><stop offset=".9" stop-opacity=".6"/><stop offset="1" stop-opacity=".97"/></linearGradient>
+<linearGradient id="${uid}gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".46" stop-color="#fff" stop-opacity=".34"/><stop offset=".54" stop-color="#fff" stop-opacity=".12"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="${uid}gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity="1"/><stop offset=".6" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c3ff" stop-opacity="0"/><stop offset=".6" stop-color="#a9c3ff" stop-opacity=".16"/><stop offset="1" stop-color="#a9c3ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="${uid}gmg" gradientUnits="userSpaceOnUse" x1="${sh.bx[0]}" x2="${sh.bx[1]}" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".06" stop-color="#fff" stop-opacity=".8"/><stop offset=".13" stop-color="#666"/><stop offset=".2" stop-color="#222"/><stop offset=".33" stop-color="#fff"/><stop offset=".43" stop-color="#999"/><stop offset=".5" stop-color="#333"/><stop offset=".6" stop-color="#bbb"/><stop offset=".7" stop-color="#555"/><stop offset=".8" stop-color="#222"/><stop offset=".89" stop-color="#ddd"/><stop offset=".95" stop-color="#555"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="${uid}gcg" gradientUnits="userSpaceOnUse" x1="${sh.bx[0]}" x2="${sh.bx[1]}" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".05" stop-color="#ccc"/><stop offset=".1" stop-color="#000"/><stop offset=".27" stop-color="#000"/><stop offset=".34" stop-color="#fff"/><stop offset=".4" stop-color="#000"/><stop offset=".58" stop-color="#000"/><stop offset=".62" stop-color="#888"/><stop offset=".67" stop-color="#000"/><stop offset=".88" stop-color="#000"/><stop offset=".91" stop-color="#bbb"/><stop offset=".95" stop-color="#000"/></linearGradient>
+<mask id="${uid}gm" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="440"><rect width="400" height="440" fill="url(#${uid}gmg)"/></mask>
+<mask id="${uid}gk" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="440"><rect width="400" height="440" fill="url(#${uid}gcg)"/></mask>`:`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".45"/><stop offset=".22" stop-color="#fff" stop-opacity=".24"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-opacity=".5"/></linearGradient>`}
 <radialGradient id="${uid}fd"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <radialGradient id="${uid}ln"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
  if(!lite)defs+=`<filter id="${uid}tx" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.05"/></filter>
@@ -629,12 +665,12 @@ function garmentSVG(d,o={}){
 <filter id="${uid}pu" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="bl"/><feSpecularLighting in="bl" surfaceScale="4" specularConstant=".9" specularExponent="16" lighting-color="#fff" result="sp"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k2="1" k3=".55"/><feDropShadow dx="1" dy="2.6" stdDeviation="1.6" flood-opacity=".45"/></filter>`;
  // logo
  let logo='',logoTop='';
- if(d.logoOn&&d.logo){let L;if(d.place==='free')L=freeLogo(d);else{const pl=sh.boxes[d.place]?d.place:sh.places[0][0],b=sh.boxes[pl],s=d.size||1;const w=b.w*s,h=b.h*s,x=b.x+(b.w-w)/2,y=b.y+(b.h-h)/2;L=logoSVG(d.logo,x,y,w,h,uid)}
-  const st=d.logo.style;
-  if(st==='embroid'&&!lite)logoTop=`<g filter="url(#${uid}em)">${L}</g><g opacity=".22" style="mix-blend-mode:multiply">${L.replace(/fill="#[0-9a-fA-F]{6}"/g,`fill="url(#${uid}tw)"`)}</g>`;
-  else if(st==='puff'&&!lite)logoTop=`<g filter="url(#${uid}pu)">${L}</g>`;
-  else if(st==='print'&&!has('print'))logo=`<g opacity=".93">${L}</g>`;
-  else if(st==='print')logo=L;else logoTop=L;}
+ const put=(L,st)=>{if(st==='embroid'&&!lite)logoTop+=`<g filter="url(#${uid}em)">${L}</g><g opacity=".22" style="mix-blend-mode:multiply">${L.replace(/fill="#[0-9a-fA-F]{6}"/g,`fill="url(#${uid}tw)"`)}</g>`;
+  else if(st==='puff'&&!lite)logoTop+=`<g filter="url(#${uid}pu)">${L}</g>`;
+  else if(st==='print'&&!has('print'))logo+=`<g opacity=".93">${L}</g>`;
+  else if(st==='print')logo+=L;else logoTop+=L};
+ if(d.logoOn&&d.logo){let L;if(d.place==='free')L=freeLogo(d);else{const pl=sh.boxes[d.place]?d.place:sh.places[0][0],b=sh.boxes[pl],s=d.size||1;const w=b.w*s,h=b.h*s,x=b.x+(b.w-w)/2,y=b.y+(b.h-h)/2;L=logoSVG(d.logo,x,y,w,h,uid)}put(L,d.logo.style)}
+ if(d.stk&&d.stk.length)put(stkSVG(d,uid,o.edit),(d.logo&&d.logo.style)||'print');
  let s=`<svg ${o.x!=null?`x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" `:''}viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>`;
  s+=`<ellipse cx="200" cy="${sh.floor}" rx="${(sh.bx[1]-sh.bx[0])*.48}" ry="8" fill="#000" opacity=".2" filter="url(#${uid}b)"/>`;
  s+=`<g filter="url(#${uid}ds)">`+sh.under.map(p=>`<path d="${p.d}" fill="${p.fill}" stroke="${shade(p.fill,-.3)}" stroke-width="1.2"/>`).join('')+sh.parts.map(p=>`<path d="${p.d}" fill="${c}" stroke="${dk}" stroke-width="1.2"/>`).join('')+'</g>';
@@ -642,16 +678,20 @@ function garmentSVG(d,o={}){
  s+=sh.bands.map(b=>`<path d="${b.d}" fill="${b.fill}" stroke="${shade(b.fill,-.3)}" stroke-width="1"/>`+(b.rib?`<path d="${b.d}" fill="url(#${uid}rib)"/>`:'')).join('');
  s+=sh.over.map(p=>`<path d="${p.d}" fill="${p.fill}" ${p.flat?'':`stroke="${shade(p.fill,-.32)}" stroke-width="1.1"`}/>`+(p.brim?`<path d="M90 266 C130 252 270 252 310 266" stroke="#000" stroke-opacity=".25" stroke-width="7" fill="none" filter="url(#${uid}b)"/>`:'')+(p.patch?`<path d="${p.d}" fill="url(#${uid}tw)"/>`:'')).join('');
  s+=`<g clip-path="url(#${uid}c)">${logo}`;
- if(sh.puff){for(let y=sh.puff.y0;y<sh.puff.y1;y+=sh.puff.step)s+=`<rect x="0" y="${y}" width="400" height="${sh.puff.step}" fill="url(#${uid}pf)"/>`}
- s+=`<rect width="400" height="440" fill="url(#${uid}sd)"/><rect width="400" height="440" fill="url(#${uid}lt)"/>`;
+ const shiny=fab==='nylon'&&d.finish!=='matte';
+ if(sh.puff){const st=sh.puff.step;for(let y=sh.puff.y0,i=0;y<sh.puff.y1;y+=st,i++){s+=`<rect x="0" y="${y}" width="400" height="${st}" fill="url(#${uid}pf)"/>`;
+  if(shiny){const k=1-Math.min(.45,i*.035);s+=`<rect x="0" y="${y+st*.1}" width="400" height="${st*.5}" fill="url(#${uid}gl)" mask="url(#${uid}gm)" opacity="${k}"/><rect x="0" y="${y+st*.29}" width="400" height="${st*.08}" fill="url(#${uid}gc)" mask="url(#${uid}gk)" opacity="${k}"/><rect x="0" y="${y+st*.66}" width="400" height="${st*.26}" fill="url(#${uid}sky)" mask="url(#${uid}gm)"/>`}}}
+ else if(shiny)s+=`<ellipse cx="${sh.bx[0]+(sh.bx[1]-sh.bx[0])*.33}" cy="190" rx="26" ry="140" fill="url(#${uid}ln)" opacity=".9"/><ellipse cx="${sh.bx[0]+(sh.bx[1]-sh.bx[0])*.07}" cy="180" rx="12" ry="110" fill="url(#${uid}ln)" opacity=".7"/>`;
+ s+=`<rect width="400" height="440" fill="url(#${uid}sd)"/>${sh.puff&&shiny?'':`<rect width="400" height="440" fill="url(#${uid}lt)"/>`}`;
  s+=sh.fade.map(f=>`<ellipse cx="${f[0]}" cy="${f[1]}" rx="${f[2]}" ry="${f[3]}" fill="url(#${uid}fd)"/>`).join('');
  if(fab==='nylon')s+=`<ellipse cx="150" cy="150" rx="60" ry="90" fill="url(#${uid}ln)"/>`;
  s+=`<g fill="none" stroke-linecap="round" filter="url(#${uid}b)"><g stroke="#000" stroke-opacity=".32" stroke-width="7">${sh.folds.map(f=>`<path d="${f}"/>`).join('')}</g><g stroke="#fff" stroke-opacity="${fab==='denim'?.32:.15}" stroke-width="${fab==='denim'?4:5}">${sh.hl.map(f=>`<path d="${f}"/>`).join('')}</g></g>`;
  if(fab==='denim'||fab==='twill')s+=`<rect width="400" height="440" fill="url(#${uid}tw)"/>`;
  if(fab==='knit')s+=`<rect width="400" height="440" fill="url(#${uid}rib)"/>`;
- if(!lite)s+=`<rect width="400" height="440" filter="url(#${uid}tx)" opacity="${fab==='nylon'?.18:.42}" style="mix-blend-mode:multiply"/>`;
+ if(!lite)s+=`<rect width="400" height="440" filter="url(#${uid}tx)" opacity="${fab==='nylon'?(shiny?.03:.18):.42}" style="mix-blend-mode:multiply"/>`;
  s+='</g>';
- if(sh.puff){let ps='';for(let y=sh.puff.y0+sh.puff.step;y<sh.puff.y1-4;y+=sh.puff.step)ps+=`M0 ${y}H400`;s+=`<g clip-path="url(#${uid}c)"><path d="${ps}" stroke="${shade(c,-.45)}" stroke-width="1.6"/></g>`}
+ if(sh.puff){let ps='';for(let y=sh.puff.y0+sh.puff.step;y<sh.puff.y1-4;y+=sh.puff.step)ps+=`M0 ${y}H400`;s+=`<g clip-path="url(#${uid}c)"><path d="${ps}" stroke="${shiny?'#000':shade(c,-.45)}" stroke-width="${shiny?2.4:1.6}"/>${shiny?`<path d="${ps}" stroke="#fff" stroke-opacity=".09" stroke-width="1" transform="translate(0 2.4)"/>`:''}</g>`}
+ if(d.rips&&d.rips.length&&ripsOK(d))s+=`<g clip-path="url(#${uid}c)">${ripSVG(d,uid,o.edit)}</g>`;
  s+=`<g fill="none" stroke="${stitch}" stroke-width="1.3" stroke-dasharray="4 3" opacity=".9">${sh.seams.map(p=>`<path d="${p}"/>`).join('')}</g>`;
  s+=sh.extras;
  if(logoTop)s+=`<g clip-path="url(#${uid}c)">${logoTop}</g>`;
@@ -662,7 +702,7 @@ function garmentSVG(d,o={}){
 function quality(d){let q=2+d.fab*1.6;for(const e of EQ)if(e.q&&has(e.id)&&!(e.id==='print'||e.id==='embroid'||e.id==='puff'))q+=e.q;
  if(d.logoOn){const st=d.logo.style;q+=st==='print'?(has('print')?.6:-.3):st==='embroid'?1.2:1.1}
  if(S.mess.length===0)q+=.3;if(has('embroid'))q+=.2;return clamp(q,1,10)}
-const unitCost=d=>Math.round((G[d.garment].cost*FABM[d.fab]+(d.logoOn?({print:1,embroid:3,puff:4}[d.logo.style]):0))*100)/100;
+const unitCost=d=>Math.round((G[d.garment].cost*FABM[d.fab]+(d.logoOn?({print:1,embroid:3,puff:4}[d.logo.style]):0)+(d.stk?.length||0)*.3+(ripsOK(d)?(d.rips?.length||0)*.5:0))*100)/100;
 const unitTime=d=>G[d.garment].t*(1+d.fab*.25)*(d.logoOn&&d.logo.style!=='print'?1.25:1);
 function speed(){let s=1;for(const e of EQ)if(e.spd&&has(e.id))s*=1+e.spd;s*=1+(MESS.length-S.mess.length)*.04;return s}
 const workers=()=>1+S.helpers;
@@ -687,7 +727,7 @@ function spend(n){if(S.cash<n){toast(`Not enough cash. You need ${money(n)}.`);r
 
 /* ================= DRAFT ================= */
 function newDraft(gk){const g=gk||'tee';const d={garment:g,fit:G[g].fits?G[g].fits[0]:'',fab:0,color:'#1d1d1f',accent:'#f3f1ec',logoOn:true,place:'',size:1,logo:{text:S.brand||'BRAND',font:'Anton',icon:'star',layout:'stacked',tc:'#f3f1ec',ic:'#f3f1ec',style:'print',path:''},name:''};
- if(S.brandLogo)d.logo={...S.brandLogo,style:'print'};if(G[g].fab==='denim')d.color=DENIM[1][1];d.place=shapeOf(d).places[0][0];return d}
+ if(S.brandLogo)d.logo={...S.brandLogo,style:'print'};if(G[g].fab==='denim')d.color=DENIM[1][1];if(g==='puffer'||g==='vest')d.color='#050506';d.place=shapeOf(d).places[0][0];return d}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ================= UI: HUD ================= */
@@ -1050,7 +1090,7 @@ function pDesign(p){
  const sw=(act,cur,free)=>pal.map(([n,c])=>`<button data-a="${act}" data-v="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')+(has('lab')||free?`<label class="cpick" title="Pick any color"><input type="color" data-i="${act}" value="${cur}" aria-label="Pick any color"> Any color</label>`:'');
  const L=d.logo;
  p.innerHTML=`<div class="dz">
- <div class="pv"><div id="pv" class="${d.logoOn&&d.place==='free'?'free':''}">${garmentSVG(d)}</div>${d.logoOn&&d.place==='free'?'<p class="mut" style="text-align:center;margin:0">Drag the text and the graphic on the piece.</p>':''}<div class="pvi" id="pvi"></div></div>
+ <div class="pv"><div id="pv" class="${d.logoOn&&d.place==='free'?'free':''}${(d.stk?.length||(d.rips?.length&&ripsOK(d)))?' hasdrag':''}">${garmentSVG(d,{edit:1})}</div>${d.logoOn&&d.place==='free'?'<p class="mut" style="text-align:center;margin:0">Drag the text and the graphic on the piece.</p>':''}<div class="pvi" id="pvi"></div></div>
  <div>
   <h2 style="font-size:40px">${editId?'Edit design':'Design studio'}</h2>
   <p class="mut" style="margin:4px 0 0">Pick a piece, give it your colors and logo, then save it to your collection.</p>
@@ -1059,6 +1099,8 @@ function pDesign(p){
   <div class="lbl">Fabric <span>${FABN[fabOf(d)][d.fab]}</span></div><div class="seg">${FABN[fabOf(d)].map((n,i)=>{const lk=(i===1&&!has('premium'))||(i===2&&!has('luxury'));return `<button data-a="fab" data-v="${i}" aria-pressed="${d.fab===i}" class="${lk?'lock':''}">${['Basic','Premium','Luxury'][i]}${lk?' (locked)':''}</button>`}).join('')}</div>
   <div class="lbl">Main color <span>${has('lab')?'Color Lab: any color':has('dye')?'Dye kit colors':'Buy the Dye Kit for more colors'}</span></div><div class="sw">${sw('col',d.color)}</div>
   <div class="lbl">Trim color <span>${has('dye')?'cuffs, cords, ribs and patches':'needs the Dye Kit'}</span></div><div class="sw">${has('dye')?sw('acc',d.accent):BASIC.map(([n,c])=>`<button data-a="acc" data-v="${c}" aria-label="${n}" aria-pressed="${d.accent===c}" style="background:${c}"></button>`).join('')}</div>
+  ${fabOf(d)==='nylon'?`<div class="lbl">Finish <span>${d.finish==='matte'?'soft matte':'wet-look gloss'}</span></div><div class="seg"><button data-a="finish" data-v="shiny" aria-pressed="${d.finish!=='matte'}">Shiny</button><button data-a="finish" data-v="matte" aria-pressed="${d.finish==='matte'}">Matte</button></div>`:''}
+  ${extrasHTML(d)}
   <div class="lbl">Logo</div>
   <div class="row"><label class="toggle"><input type="checkbox" data-i="logoOn" ${d.logoOn?'checked':''}> Put a logo on it</label></div>
   ${d.logoOn?`<div class="lbl">Placement</div><div class="seg">${[...sh.places,['free','Anywhere (drag it)']].map(([k,n])=>`<button data-a="place" data-v="${k}" aria-pressed="${(d.place==='free'||sh.boxes[d.place]?d.place:sh.places[0][0])===k}">${n}</button>`).join('')}</div>
@@ -1083,6 +1125,27 @@ function pDesign(p){
  pvInfo();
  const ph=$('padHost');if(ph){ph.appendChild(pad);if((d.logo.img||'')!==padSrc)loadPad(d.logo.img)}
 }
+function extrasHTML(d){const stk=d.stk||[],rips=d.rips||[];selStk=clamp(selStk,0,Math.max(0,stk.length-1));selRip=clamp(selRip,0,Math.max(0,rips.length-1));
+ const ic=k=>k==='logo'?'<b style="font-size:11px">LOGO</b>':k==='image'?'<b style="font-size:11px">PIC</b>':`<svg viewBox="0 0 100 100"><path d="${ICONS[k]}" fill="currentColor" fill-rule="evenodd"/></svg>`;
+ const keys=['logo',...(d.logo&&imgOf(d.logo)?['image']:[]),...Object.keys(ICONS)];
+ const pal=[['Thread white','#f1ede2'],...palette(d).filter(x=>x[1]!=='#f1ede2')];
+ const sw=(act,cur)=>pal.map(([n,c])=>`<button data-a="${act}" data-v="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')+`<label class="cpick"><input type="color" data-i="${act}" value="${okHex(cur)?cur:'#f1ede2'}"> Any color</label>`;
+ let h=`<div class="lbl">Extra graphics <span>${stk.length}/12 · tap to add, then drag on the piece</span></div><div class="seg icons">${keys.map(k=>`<button data-a="stkAdd" data-v="${k}" aria-label="Add ${k}" title="Add ${k}">${ic(k)}</button>`).join('')}</div>`;
+ if(stk.length){const k=stk[selStk];h+=`<div class="seg chips" style="margin-top:8px">${stk.map((x,i)=>`<button data-a="stkSel" data-v="${i}" aria-pressed="${i===selStk}" aria-label="Graphic ${i+1}">${ic(x.i)}</button>`).join('')}</div>
+  <div class="edbox">${k.i==='logo'||k.i==='image'?'':`<div class="lbl" style="margin-top:0">Color</div><div class="sw">${sw('stc',k.c)}</div>`}
+  <div class="lbl">Size</div><input type="range" min="0.25" max="3" step="0.05" value="${k.s||1}" data-i="stks" aria-label="Graphic size">
+  <div class="lbl">Angle</div><input type="range" min="-180" max="180" step="1" value="${k.r||0}" data-i="stkr" aria-label="Graphic angle">
+  <div class="row" style="margin-top:8px"><button class="btn ghost" data-a="stkDup">Copy it</button><button class="btn ghost" data-a="stkDel">Remove</button></div></div>`}
+ if(ripsOK(d)){h+=`<div class="lbl">Rips and threads <span>${rips.length}/10 · drag them where you want</span></div><div class="row"><button class="btn ghost" data-a="ripAdd" data-v="threads">+ Rip with threads</button><button class="btn ghost" data-a="ripAdd" data-v="hole">+ Open hole</button><button class="btn ghost" data-a="ripAdd" data-v="scuff">+ Scuff</button></div>`;
+  if(rips.length){const r=rips[selRip];h+=`<div class="seg chips" style="margin-top:8px">${rips.map((x,i)=>`<button data-a="ripSel" data-v="${i}" aria-pressed="${i===selRip}">Rip ${i+1}</button>`).join('')}</div>
+  <div class="edbox"><div class="lbl" style="margin-top:0">Type</div><div class="seg">${[['threads','Threads'],['hole','Open hole'],['scuff','Scuff']].map(([v,n])=>`<button data-a="ripT" data-v="${v}" aria-pressed="${r.t===v}">${n}</button>`).join('')}</div>
+  ${r.t==='threads'?`<div class="lbl">Strings <span id="ripnv">${r.n}</span></div><input type="range" min="1" max="14" step="1" value="${r.n}" data-i="ripn" aria-label="Number of strings">`:''}
+  <div class="lbl">${r.t==='scuff'?'Fray color':'String color'}</div><div class="sw">${sw('ripc',r.c)}</div>
+  <div class="lbl">Size</div><input type="range" min="0.4" max="2.5" step="0.05" value="${r.s||1}" data-i="rips" aria-label="Rip size">
+  <div class="lbl">Angle</div><input type="range" min="-60" max="60" step="1" value="${r.r||0}" data-i="ripr" aria-label="Rip angle">
+  <div class="row" style="margin-top:8px"><button class="btn ghost" data-a="ripDup">Copy it</button><button class="btn ghost" data-a="ripDel">Remove</button></div></div>`}}
+ return h}
+const RIPSPOT={pants:[[150,262],[252,292],[146,186],[256,206],[152,340],[248,352],[160,130],[240,140],[150,400],[250,400]],top:[[150,260],[252,220],[200,300],[140,180],[262,300],[200,200],[150,320],[250,330],[180,240],[230,260]]};
 const defName=d=>`${(S.brand||'Brand').slice(0,20)} ${d.fit&&!['Regular'].includes(d.fit)?d.fit+' ':''}${G[d.garment].n}`;
 const pad=document.createElement('canvas');pad.width=pad.height=240;pad.className='pad';const pctx=pad.getContext('2d');
 let padUndo=[],padSrc='',penCol='#ff4a1c',penSz=8,tool='pen',drawing=null;
@@ -1103,7 +1166,7 @@ pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',pa
 async function insertPhoto(f){if(!f||!/^image\//.test(f.type)){toast('Pick an image file.');return}const o=await cropImage(f);if(!o)return;padSnap();pctx.clearRect(0,0,240,240);pctx.drawImage(o,0,0);commitPad();toast('Photo added. Draw over it, erase parts, or remove the white background.')}
 function padWhite(){padSnap();const id=pctx.getImageData(0,0,240,240),a=id.data;for(let i=0;i<a.length;i+=4){const m=Math.min(a[i],a[i+1],a[i+2]);if(m>235)a[i+3]=0;else if(m>205)a[i+3]=Math.min(a[i+3],Math.round((235-m)/30*255))}pctx.putImageData(id,0,0);commitPad()}
 function pvInfo(){const d=draft,el=$('pvi');if(!el)return;el.innerHTML=`<h3>${esc(d.name||defName(d))}</h3><div>Quality<br><span class="stars">${stars(quality(d))}</span></div><div>Cost to make<br><b>${money(unitCost(d))}</b></div><div>Est. price<br><b>${money(fair(d))}</b></div><div>Sew time<br><b>${Math.round(unitTime(d)/speed()*10)/10}s</b></div>`}
-function pvRefresh(){const el=$('pv');if(el)el.innerHTML=garmentSVG(draft);pvInfo();sceneDirty=!S.designs.length}
+function pvRefresh(){const el=$('pv');if(el)el.innerHTML=garmentSVG(draft,{edit:1});pvInfo();sceneDirty=!S.designs.length}
 
 function pWork(p){
  const ds=S.designs;if(!selMake||!designById(selMake))selMake=ds[0]?.id||null;const sd=designById(selMake);
@@ -1186,6 +1249,18 @@ function act(a,v,el){
  case 'fab':{const i=+v;if(i===1&&!has('premium')){toast('Buy the Premium Fabric Supplier in Upgrades.');return}if(i===2&&!has('luxury')){toast('Buy the Luxury Mill Contract in Upgrades.');return}draft.fab=i;break}
  case 'col':draft.color=v;break;
  case 'acc':draft.accent=v;break;
+case 'finish':draft.finish=v==='matte'?'matte':'shiny';break;
+ case 'stkAdd':{draft.stk=draft.stk||[];if(draft.stk.length>=12){toast('That is the most extra graphics one piece can have.');return}const n=draft.stk.length;draft.stk.push({i:v,c:draft.logo?.ic||'#f3f1ec',x:150+(n%4)*34,y:130+Math.floor(n/4)*40,s:.6,r:0});selStk=n;selKind='s';break}
+ case 'stkSel':selStk=+v;selKind='s';break;
+ case 'stkDel':draft.stk.splice(selStk,1);selStk=Math.max(0,selStk-1);break;
+ case 'stkDup':{if(draft.stk.length>=12){toast('That is the most extra graphics one piece can have.');return}const k={...draft.stk[selStk]};k.x=clamp(k.x+26,10,390);k.y=clamp(k.y+20,10,430);draft.stk.push(k);selStk=draft.stk.length-1;selKind='s';break}
+ case 'stc':if(draft.stk?.[selStk])draft.stk[selStk].c=v;break;
+ case 'ripAdd':{draft.rips=draft.rips||[];if(draft.rips.length>=10){toast('That is the most rips one piece can have.');return}const n=draft.rips.length,sp=RIPSPOT[G[draft.garment].k]||RIPSPOT.top,[x,y]=sp[n%sp.length];draft.rips.push({t:v,x,y,s:1,r:(n%2?-6:5),n:5,c:'#f1ede2'});selRip=n;selKind='r';break}
+ case 'ripSel':selRip=+v;selKind='r';break;
+ case 'ripDel':draft.rips.splice(selRip,1);selRip=Math.max(0,selRip-1);break;
+ case 'ripDup':{if(draft.rips.length>=10){toast('That is the most rips one piece can have.');return}const k={...draft.rips[selRip]};k.x=clamp(k.x+20,10,390);k.y=clamp(k.y+40,10,430);draft.rips.push(k);selRip=draft.rips.length-1;selKind='r';break}
+ case 'ripT':if(draft.rips?.[selRip])draft.rips[selRip].t=v;break;
+ case 'ripc':if(draft.rips?.[selRip])draft.rips[selRip].c=v;break;
  case 'place':if(v==='free'&&draft.place!=='free'){const sh=shapeOf(draft),b=sh.boxes[sh.boxes[draft.place]?draft.place:sh.places[0][0]],k=clamp(b.w/104*(draft.size||1),.7,1.6);draft.la={x:b.x+b.w/2,y:b.y+b.h*.32,s:k};draft.lt={x:b.x+b.w/2,y:b.y+b.h*.82,s:k*.9,r:0}}draft.place=v;break;
  case 'font':draft.logo.font=v;break;
  case 'icon':draft.logo.icon=v;if(v==='image'&&!okImg(draft.logo.img))loadPad('');break;
@@ -1397,6 +1472,13 @@ $('panel').addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(!i)ret
  case 'asz':draft.la=draft.la||{x:200,y:150,s:1};draft.la.s=+t.value;pvRefresh();break;
  case 'tsz':draft.lt=draft.lt||{x:200,y:215,s:1,r:0};draft.lt.s=+t.value;pvRefresh();break;
  case 'trot':draft.lt=draft.lt||{x:200,y:215,s:1,r:0};draft.lt.r=+t.value;pvRefresh();break;
+ case 'stks':if(draft.stk?.[selStk]){draft.stk[selStk].s=+t.value;pvRefresh()}break;
+ case 'stkr':if(draft.stk?.[selStk]){draft.stk[selStk].r=+t.value;pvRefresh()}break;
+ case 'stc':if(draft.stk?.[selStk]){draft.stk[selStk].c=t.value;pvRefresh()}break;
+ case 'ripn':if(draft.rips?.[selRip]){draft.rips[selRip].n=+t.value;$('ripnv').textContent=t.value;pvRefresh()}break;
+ case 'rips':if(draft.rips?.[selRip]){draft.rips[selRip].s=+t.value;pvRefresh()}break;
+ case 'ripr':if(draft.rips?.[selRip]){draft.rips[selRip].r=+t.value;pvRefresh()}break;
+ case 'ripc':if(draft.rips?.[selRip]){draft.rips[selRip].c=t.value;pvRefresh()}break;
  case 'pen':penCol=t.value;tool='pen';break;
  case 'pensz':penSz=+t.value;$('pszv').textContent=penSz;break}});
 $('panel').addEventListener('change',e=>{const t=e.target,i=t.dataset.i;if(t.id==='photoIn'){insertPhoto(t.files[0]);t.value='';return}if(!i)return;
@@ -1404,13 +1486,16 @@ $('panel').addEventListener('change',e=>{const t=e.target,i=t.dataset.i;if(t.id=
  if(i==='price'){const v=Math.max(1,Math.round(+t.value||1));S.price[t.dataset.v]=v;t.value=v;updShop();save()}
  if(i==='listed'){S.listed[t.dataset.v]=t.checked;save()}
  if(i==='auto'){S.auto=t.checked;save()}
- if(['col','acc','tc','ic','pen'].includes(i))render();
+ if(['col','acc','tc','ic','pen','stc','ripc'].includes(i))render();
  if(i==='brand'&&!S.brandLogo){draft.logo.text=S.brand;render()}});
 let drag=null;
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
-$('panel').addEventListener('pointerdown',e=>{const g=e.target.closest('#pv [data-drag]');if(!g||!draft||draft.place!=='free')return;const svg=$('pv').querySelector('svg');const k=g.dataset.drag,o=k==='text'?(draft.lt=draft.lt||{x:200,y:215,s:1,r:0}):(draft.la=draft.la||{x:200,y:150,s:1});const p=svgPt(svg,e);drag={k,o,svg,dx:p.x-o.x,dy:p.y-o.y};e.preventDefault();$('pv').classList.add('dragging')});
-addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(drag.svg,e);drag.o.x=Math.round(clamp(p.x-drag.dx,10,390));drag.o.y=Math.round(clamp(p.y-drag.dy,10,430));drag.svg.querySelectorAll(`[data-drag="${drag.k}"]`).forEach(el=>el.setAttribute('transform',tf(drag.o)))});
-addEventListener('pointerup',()=>{if(!drag)return;drag=null;$('pv')?.classList.remove('dragging');pvRefresh()});
+$('panel').addEventListener('pointerdown',e=>{const g=e.target.closest('#pv [data-drag]');if(!g||!draft)return;const svg=$('pv').querySelector('svg');const k=g.dataset.drag;let o,pick=null;
+ if(/^[sr]\d+$/.test(k)){const arr=k[0]==='s'?draft.stk:draft.rips;o=arr&&arr[+k.slice(1)];if(!o)return;pick=[k[0],+k.slice(1)]}
+ else{if(draft.place!=='free')return;o=k==='text'?(draft.lt=draft.lt||{x:200,y:215,s:1,r:0}):(draft.la=draft.la||{x:200,y:150,s:1})}
+ if(pick){const ch=selKind!==pick[0]||(pick[0]==='s'?selStk:selRip)!==pick[1];selKind=pick[0];if(pick[0]==='s')selStk=pick[1];else selRip=pick[1];if(ch)window._selCh=1}const p=svgPt(svg,e);drag={k,o,svg,dx:p.x-o.x,dy:p.y-o.y};e.preventDefault();$('pv').classList.add('dragging')});
+addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(drag.svg,e);drag.o.x=Math.round(clamp(p.x-drag.dx,10,390));drag.o.y=Math.round(clamp(p.y-drag.dy,10,430));drag.svg.querySelectorAll(`[data-drag="${drag.k}"]`).forEach(el=>{if(drag.k[0]==='r'&&/^r\d/.test(drag.k))el.setAttribute('transform',`translate(${drag.o.x} ${drag.o.y}) rotate(${+drag.o.r||0}) scale(${clamp(+drag.o.s||1,.4,2.5)})`);else el.setAttribute('transform',tf(drag.o))})});
+addEventListener('pointerup',()=>{if(!drag)return;drag=null;$('pv')?.classList.remove('dragging');if(window._selCh){window._selCh=0;render()}else pvRefresh()});
 $('scene').addEventListener('click',e=>{
  const m=e.target.closest('.mess');if(m){S.mess=S.mess.filter(x=>x!==m.dataset.m);m.remove();toast(S.mess.length?`Cleaned up. ${S.mess.length} more to go. Work goes faster in a clean room.`:'Your room is spotless. You work faster now.');save();hud();return}
  const a=e.target.closest('[data-act]');if(a)go(a.dataset.act)});
