@@ -50,11 +50,11 @@ TESTER = r'''
 /* ================= TESTER BUILD ================= */
 function unlockAll(){S.unl=Object.keys(G);for(const e of EQ)if(!S.owned.includes(e.id))S.owned.push(e.id);S.ch=CH.map(c=>c.id)}
 setInterval(()=>{if(!S.started)return;let ch=false;
- if(!S.testerReady){S.testerReady=true;unlockAll();ch=true;toast('Tester: everything unlocked, unlimited cash and gems.')}
- if(S.cash<1e9){S.cash=1e9;ch=true}if((S.gems||0)<999999){S.gems=999999;ch=true}
+ if(!S.testerReady){S.testerReady=true;unlockAll();ch=true;toast('Tester: everything unlocked, unlimited cash.')}
+ if(S.cash<1e9){S.cash=1e9;ch=true}
  if(ch){sceneDirty=true;hud();if(sheetOpen)render()}},400);
 function pTester(p){p.innerHTML=`<div class="tst">
- <section class="card"><h3>Tester copy</h3><p class="mut">Everything is unlocked and cash and gems never run out. This copy has its own save and is not on the website.</p></section>
+ <section class="card"><h3>Tester copy</h3><p class="mut">Everything is unlocked and cash never runs out. This copy has its own save and is not on the website.</p></section>
  <section class="card"><h3>Go to a room</h3><p class="mut">Jump straight to any location.</p><div class="rooms">${LOC.map((l,i)=>`<button class="btn ghost" data-t="room" data-v="${i}" aria-pressed="${S.loc===i}">${l.n}</button>`).join('')}</div></section>
  <section class="card"><h3>Shortcuts</h3><div class="row">
   <button class="btn ghost" data-t="team">Fill the team</button>

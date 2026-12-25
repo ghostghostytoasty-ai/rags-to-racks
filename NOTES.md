@@ -27,27 +27,28 @@ A clothing-brand tycoon game, currently a single self-contained HTML file (`rags
 - Custom logos: draw, insert a photo (with white-background removal), and drag the text and graphic anywhere on the garment.
 - The player wants to handle graphics themselves, so keep the focus on gameplay.
 
-## Selling gems for real money (in-app purchases)
+## Selling cash for real money (in-app purchases)
 
-The gem shop uses the official App Store / Google Play payment systems through the
-`@capgo/native-purchases` plugin. Players pay with the card or Apple Pay / Google Pay
-saved in their store account; the game never sees card details (Apple and Google
-require this for in-game items).
+Gems were removed. The Cash Shop (top-right button) sells in-game cash through the official
+App Store / Google Play payment systems via the `@capgo/native-purchases` plugin. Players pay
+with what is saved in their store account; the game never sees card details.
 
-Before purchases work in the apps, create these **consumable** products, with these
-exact IDs, in App Store Connect (In-App Purchases) and Google Play Console (In-app products):
+Create these **consumable** products, with these exact IDs, in App Store Connect and Google
+Play Console:
 
-| Product ID | Gems | Base price (USD) |
+| Product ID | Cash | Price (USD) |
 |---|---|---|
-| com.ragstoracks.game.gems80 | 80 | 0.99 |
-| com.ragstoracks.game.gems500 | 500 | 4.99 |
-| com.ragstoracks.game.gems1200 | 1,200 | 9.99 |
-| com.ragstoracks.game.gems2500 | 2,500 | 19.99 |
-| com.ragstoracks.game.gems6500 | 6,500 | 49.99 |
-| com.ragstoracks.game.gems14000 | 14,000 | 99.99 |
+| com.ragstoracks.game.cash1000 | $1,000 | 1.99 |
+| com.ragstoracks.game.cash3500 | $3,500 | 5.99 |
+| com.ragstoracks.game.cash6500 | $6,500 | 9.99 |
+| com.ragstoracks.game.cash15000 | $15,000 | 19.99 |
+| com.ragstoracks.game.cash40000 | $40,000 | 49.99 |
+| com.ragstoracks.game.cash90000 | $90,000 | 99.99 |
+
+The game shows the same US-dollar price in every country (the owner's choice). Apple and
+Google still charge in each store's local currency, so when setting prices pick the USD
+price and keep every country at its equivalent instead of using regional price changes.
 
 Also needed: a paid-apps agreement plus bank and tax details in both consoles, and the
 real app ID (change `com.ragstoracks.game` in `capacitor.config.json` and the IDs above
-together). In the apps, prices come from the store in the player's store currency. On
-the website, prices are estimated in the currency of the country picked in Settings,
-and packs can only be tried for free.
+together). On the website, packs can only be tried for free.
