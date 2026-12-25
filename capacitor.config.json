@@ -1,0 +1,8 @@
+{
+  "appId": "com.ragstoracks.game",
+  "appName": "Rags to Racks",
+  "webDir": "www",
+  "backgroundColor": "#121212",
+  "ios": { "contentInset": "never" },
+  "android": { "backgroundColor": "#121212" }
+}
