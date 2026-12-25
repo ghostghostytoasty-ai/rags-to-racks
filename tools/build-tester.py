@@ -32,13 +32,14 @@ rep('<link rel="stylesheet" href="fonts/fonts.css">', '<style>' + css + '</style
 # Own save, separate from the real game.
 rep("const KEY='rags-to-racks-v1';", "const KEY='rags-to-racks-tester-v1';")
 rep("const CFGKEY='rags-to-racks-settings';", "const CFGKEY='rags-to-racks-tester-settings';")
+rep("const FONTKEY='rags-to-racks-fonts';", "const FONTKEY='rags-to-racks-tester-fonts';")
 rep('<title>Rags to Racks</title>', '<title>Rags to Racks (Tester)</title>')
 
 # Tester button in the top-right corner.
 rep('<div id="corner"><button id="gemBtn"',
-    '<div id="corner"><button id="testBtn" aria-label="Tester menu">TESTER</button><button id="gemBtn"')
+    '<div id="corner"><button id="testBtn" aria-label="Tester menu">TEST</button><button id="gemBtn"')
 rep("#modal .csel{margin-top:6px}",
-    "#modal .csel{margin-top:6px}\n#testBtn{background:linear-gradient(180deg,#ff7a2e,#e2400f);color:#fff;border:0;border-radius:999px;padding:0 12px;min-height:40px;font:900 12px/1 Archivo,sans-serif;letter-spacing:.06em;box-shadow:0 6px 16px rgba(0,0,0,.35)}"
+    "#modal .csel{margin-top:6px}\n#testBtn{background:linear-gradient(180deg,#ff7a2e,#e2400f);color:#fff;border:0;border-radius:999px;padding:0 12px;min-height:40px;font:900 12px/1 Archivo,sans-serif;letter-spacing:.06em;box-shadow:0 6px 16px rgba(0,0,0,.35)}#stage #trend{max-width:calc(100% - 300px)}"
     "\n.tst .card{margin-bottom:12px}.tst h3{margin:0 0 4px;font-size:18px}.tst .mut{margin:0 0 10px;font-size:14px}.tst .rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tst .rooms button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.tst .row{display:flex;flex-wrap:wrap;gap:8px}")
 
 # Tester menu as a popup sheet.
