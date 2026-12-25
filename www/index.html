@@ -651,7 +651,7 @@ function garmentSVG(d,o={}){
 <filter id="${uid}ds" x="-15%" y="-10%" width="130%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-opacity=".3"/></filter>
 <pattern id="${uid}rib" width="5" height="10" patternUnits="userSpaceOnUse"><rect width="2.2" height="10" fill="#000" opacity=".22"/><rect x="2.6" width="1" height="10" fill="#fff" opacity=".08"/></pattern>
 <pattern id="${uid}tw" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="5" height="1.6" fill="#fff" opacity="${fab==='denim'?.14:.06}"/></pattern>
-${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-opacity=".95"/><stop offset=".12" stop-opacity=".35"/><stop offset=".3" stop-opacity="0"/><stop offset=".72" stop-opacity=".12"/><stop offset=".9" stop-opacity=".6"/><stop offset="1" stop-opacity=".97"/></linearGradient>
+${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,-.6)}" stop-opacity="${lum(c)<.1?.95:.5}"/><stop offset=".14" stop-color="${shade(c,-.6)}" stop-opacity="${lum(c)<.1?.35:.12}"/><stop offset=".3" stop-opacity="0"/><stop offset=".72" stop-opacity="0"/><stop offset=".9" stop-color="${shade(c,-.6)}" stop-opacity="${lum(c)<.1?.6:.22}"/><stop offset="1" stop-color="${shade(c,-.6)}" stop-opacity="${lum(c)<.1?.97:.5}"/></linearGradient>
 <linearGradient id="${uid}gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".46" stop-color="#fff" stop-opacity=".34"/><stop offset=".54" stop-color="#fff" stop-opacity=".12"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="${uid}gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity="1"/><stop offset=".6" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c3ff" stop-opacity="0"/><stop offset=".6" stop-color="#a9c3ff" stop-opacity=".16"/><stop offset="1" stop-color="#a9c3ff" stop-opacity="0"/></linearGradient>
@@ -691,7 +691,7 @@ ${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0
  if(fab==='knit')s+=`<rect width="400" height="440" fill="url(#${uid}rib)"/>`;
  if(!lite)s+=`<rect width="400" height="440" filter="url(#${uid}tx)" opacity="${fab==='nylon'?(shiny?.03:.18):.42}" style="mix-blend-mode:multiply"/>`;
  s+='</g>';
- if(sh.puff){let ps='';for(let y=sh.puff.y0+sh.puff.step;y<sh.puff.y1-4;y+=sh.puff.step)ps+=`M0 ${y}H400`;s+=`<g clip-path="url(#${uid}c)"><path d="${ps}" stroke="${shiny?'#000':shade(c,-.45)}" stroke-width="${shiny?2.4:1.6}"/>${shiny?`<path d="${ps}" stroke="#fff" stroke-opacity=".09" stroke-width="1" transform="translate(0 2.4)"/>`:''}</g>`}
+ if(sh.puff){let ps='';for(let y=sh.puff.y0+sh.puff.step;y<sh.puff.y1-4;y+=sh.puff.step)ps+=`M0 ${y}H400`;s+=`<g clip-path="url(#${uid}c)"><path d="${ps}" stroke="${shade(c,lum(c)<.1?-.9:-.28)}" stroke-width="${shiny&&lum(c)<.1?2.4:1.2}" stroke-opacity="${lum(c)<.1?1:.7}"/>${shiny?`<path d="${ps}" stroke="#fff" stroke-opacity=".09" stroke-width="1" transform="translate(0 2.4)"/>`:''}</g>`}
  if(d.rips&&d.rips.length&&ripsOK(d))s+=`<g clip-path="url(#${uid}c)">${ripSVG(d,uid,o.edit)}</g>`;
  s+=`<g fill="none" stroke="${stitch}" stroke-width="1.3" stroke-dasharray="4 3" opacity=".9">${sh.seams.map(p=>`<path d="${p}"/>`).join('')}</g>`;
  s+=sh.extras;
@@ -1012,7 +1012,7 @@ function robots(){let s='';const pos=[70,200,320];for(let x=-70;x>XL+50;x-=130)p
  const n=Math.min(S.helpers,pos.length);for(let i=0;i<n;i++)s+=robotArm(pos[i],912,i);
  if(S.helpers>n)s+=`<g><rect x="322" y="790" width="70" height="30" rx="15" fill="#111" opacity=".8"/><text x="357" y="806" fill="#fff" font-family="Anton" font-size="18" text-anchor="middle" dominant-baseline="central">+${S.helpers-n}</text></g>`;
  return s}
-function helpers(){if(S.loc===4)return robots();let s='';const pos=(S.loc===0?[[330,968],[416,968],[502,968],[244,968]]:[]).concat([[54,872],[140,872],[226,872],[312,872],[54,960],[140,960],[226,960],[312,960]]);
+function helpers(){if(S.loc===4)return '';let s='';const pos=(S.loc===0?[[330,968],[416,968],[502,968],[244,968]]:[]).concat([[54,872],[140,872],[226,872],[312,872],[54,960],[140,960],[226,960],[312,960]]);
  for(let x=-44;x>XL+60;x-=86)pos.push([x,872],[x,960]);for(let x=S.loc===4?664:650;x<XR-60;x+=86)pos.push([x,872],[x,960]);
  const vis=S.loc===0?Math.min(S.helpers,4):Math.min(S.helpers,pos.length);const n=vis;
  for(let i=0;i<n;i++){const dd=S.designs[i%Math.max(1,S.designs.length)];s+=person(pos[i][0],pos[i][1],dd?dd.color:'#ff4a1c',1.08)}
