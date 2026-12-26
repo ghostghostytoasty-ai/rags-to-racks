@@ -13,18 +13,21 @@ def uri(path, mime):
 
 
 def inline_game(html):
-    css = (WWW / 'mobile.css').read_text()
+    css = (WWW / 'mobile.css').read_text() + (WWW / 'drop.css').read_text()
     css = (WWW / 'fonts/fonts.css').read_text().replace('url(', 'url(fonts/') + css
     css = re.sub(r'url\((fonts/[^)]+\.woff2)\)',
                  lambda m: 'url(' + uri(WWW / m[1], 'font/woff2') + ')', css)
     html = html.replace('<link rel="stylesheet" href="fonts/fonts.css">', '')
-    html = html.replace('<link rel="stylesheet" href="mobile.css">', '<style>' + css + '</style>')
+    html = re.sub(r'<link rel="stylesheet" href="mobile\.css[^"]*">', lambda m: '<style>' + css + '</style>', html)
+    html = re.sub(r'<link rel="stylesheet" href="drop\.css[^"]*">', '', html)
     html = re.sub(r'<script src="([\w-]+\.js)(?:\?v=\d+)?"></script>',
                   lambda m: '<script>\n' + (WWW / m[1]).read_text() + '\n</script>', html)
     images = {p.stem: uri(p, 'image/webp') for p in (WWW/'art').glob('*.webp')}
     html = html.replace('<link rel="preload" as="image" href="art/bedroom.webp">', '')
     html = html.replace('art/icon.png?v=14', uri(WWW/'art/icon.png', 'image/png'))
     html = html.replace('art/bedroom.webp', images['bedroom'])
+    css_left = re.search(r'href="[\w-]+\.css', html)
+    assert not css_left
     source = 'const plate=()=>`art/${ROOMS[S.loc]}.webp`;'
     assert source in html
     return html.replace(source, 'const plates=' + json.dumps(images) +

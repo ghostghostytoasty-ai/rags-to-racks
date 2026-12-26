@@ -1,12 +1,22 @@
-# Mobile edition 1.3
+# Version 2.0
 
-The current game ships directly from www. See README.md for testing and release tasks.
+The game ships directly from www. See README.md for the loop, testing and release tasks. Scripts are plain globals loaded in this order.
 
-- index.html retains the clothing engine, design tools, economy, panel rendering, input handlers, purchases and offline simulation.
-- character.js draws the customizable avatar and its poses. room.js composes the player, workbench, production line and interactive props over five local backgrounds.
-- studio.js controls the intro, tutorial, orders, HUD, context actions, timing challenge and synthesized effects. mobile.css supplies the responsive theme.
-- Normal sewing and sale timers are still passive. Stitch advances only the current unit. The first fairly priced listing takes 12 seconds. Regular listings start at 30–90 seconds. The game day runs for 90 seconds. Orders credit completed sales. Collecting a bonus rolls the next brief.
-- The v1 save remains compatible. The standalone preview and tester use different save keys. Outside the original host, logo suggestions use the bundled local idea generator.
+- character.js draws the player. room.js composes the home room. studio.js holds the wordmark, title, HUD and customer orders.
+- sound.js synthesizes all music and effects (`SFX`). No audio files.
+- story.js is pure data: cast, drop dialogue, 70 story events, bosses, headlines and the opening. Money in events is in "sale units" so it scales. Add an event by copying one; `need` and `not` read flags set by earlier choices.
+- people.js draws characters and random passers-by with five faces. venue.js draws the five drop venues and stalls.
+- craft.js is sewing. `batchPower` decides batch size from machines, helpers and rooms.
+- drop.js is the live sale. `KIND` sets how each character pays, `dropDown` works out the hidden limit, `priceStep` maps price to face.
+- season.js is the calendar: home bar, night report, perk cards (`PERKS`), new day, bosses, story cards and `resume`.
+- index.html keeps the clothing engine, design studio, economy, team, online sales, storage, upgrades, purchases and offline progress.
+
+Rules worth knowing
+
+- A day only ends when a drop ends. Rent and wages are paid in the night report. Helpers and online sales keep running in real time and while the app is closed.
+- During a drop the stock lives in `S.rack`. It returns to `S.inv` at the end, or on the next load if the app was closed.
+- `S.gold` counts gold pieces that are part of the normal stock of that design.
+- Saves from 1.x load with `S.legacy` set: all tabs open, no first rent, calendar starts at day 6.
 
 ## Selling cash for real money (in-app purchases)
 

@@ -6,80 +6,99 @@ const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const game = pathToFileURL(path.join(__dirname, '../www/index.html'));
 
-test('mobile layouts, first sale, storage, orders and migration', async () => {
-  const browser = await chromium.launch({ channel: 'chrome' });
+test('opening, sewing, drop, night, perks, story, migration', async () => {
+  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
   const problems = [];
   try {
-    for (const [width,height,sat,sab] of [[320,568,20,0],[375,667,20,0],[402,874,62,34],[440,956,62,34]]) {
-      const page = await browser.newPage({ viewport:{width,height}, isMobile:true, hasTouch:true });
-      page.setDefaultTimeout(5000);
-      page.on('pageerror',e=>problems.push(e.message));
-      page.on('requestfailed',r=>problems.push(r.url()));
-      const tap = sel => page.locator(sel).first().tap();
-      const state = () => page.evaluate(()=>window.__dev.S);
-      const set = data => page.evaluate(o=>window.__dev.set(o),data);
-      await page.goto(game+'?dev&sat='+sat+'&sab='+sab);
-      await page.fill('#bn','Night Shift');
-      if(width===375)await tap('#skipStart');
-      await tap('[type=submit]');
-      assert.equal((await state()).guide,width!==375);
-      for(let n=0;n<6;n++)await tap('#scene .mess');
-      await page.waitForFunction(()=>__dev.S.cash===80);
-      await tap('#ready [data-a=designNow]');
-      await tap('#panel [data-a=save]');
-      await tap('#panel [data-a=produce]');
-      await page.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#needle')?.style.left)-50)<4);
-      await tap('#ready .stitchBtn');
-      assert((await state()).queue[0].prog>.085,'timed stitch advances the queue');
-      const id=(await state()).designs[0].id;
-      await set({queue:[{id,qty:1,prog:.999,done:0}]});
-      await tap('#ready [data-a=putAway]');
-      assert.equal((await state()).inv[id],1);
-      await tap('#ready [data-a=fillSpots]');
-      assert.equal((await state()).selling[0].T,12);
-      await tap('#ready [data-a=promo]');
-      await tap('#postBtn');
-      assert((await state()).selling[0].promoted);
-      await set({selling:[{id,ch:'friends',T:12,t:11.99,miss:0}]});
-      await page.waitForFunction(()=>__dev.S.stats.sold===1);
-      await set({order:{garment:'tee',made:1,count:1,customer:'Sam',bonus:12}});
-      const oldCash=(await state()).cash;
-      await tap('#ready [data-a=order]');
-      assert.equal((await state()).cash,oldCash+12);
+    for (const [width, height, sat, sab] of [[320,568,20,0],[375,667,20,0],[402,874,62,34],[440,956,62,34]]) {
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
+      page.setDefaultTimeout(12000);
+      page.on('pageerror', e => problems.push(width + ': ' + e.message));
+      const click = async sel => { await page.waitForSelector(sel); await page.waitForTimeout(330); await page.locator(sel).first().click({ force: true }); }; // the game ignores a second tap within 300 ms
+      const state = () => page.evaluate(() => window.__dev.S);
+      const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+      await page.goto(game + '?dev&sat=' + sat + '&sab=' + sab);
+
+      // Opening, first shirt
+      await click(width === 375 ? '[data-p=skip]' : '[data-p=begin]');
+      while (await page.locator('.cp').count()) { await click('.cp'); await page.waitForTimeout(60); }
+      await page.fill('#qN', 'Night Shift');
+      await fits();
+      await click('[data-p=made]');
+
+      // Trace the seam, stamp the logo
+      const seam = async () => {
+        await page.waitForSelector('#cSvg');
+        await page.waitForTimeout(250);
+        const pts = await page.evaluate(() => { const m = document.querySelector('#cSvg').getScreenCTM(); return __dev.seam.pts.map(p => [p[0]*m.a + m.e, p[1]*m.d + m.f]); });
+        await page.mouse.move(...pts[0]); await page.mouse.down();
+        for (let i = 0; i < pts.length; i += 3) await page.mouse.move(...pts[i]);
+        await page.mouse.move(...pts.at(-1)); await page.mouse.up();
+        await page.waitForFunction(() => __dev.seam?.stamp && Math.abs(__dev.seam.stamp.v - 1) < .15);
+        await page.mouse.click(width / 2, height / 2);
+        await page.waitForSelector('#play.sewDone');
+      };
+      await seam();
+      const made = (await state()).stats.made;
+      assert(made >= 5);
+      await fits();
+
+      // The first drop: hold a piece, let go, get paid
+      await click('[data-p=openDrop]');
+      await page.waitForFunction(() => __dev.D?.phase === 'ready');
+      const card = await page.locator('#dRack button').first().boundingBox();
+      await page.mouse.move(card.x + card.width / 2, card.y + card.height / 2);
+      await page.mouse.down();
+      await page.waitForFunction(() => __dev.D.hold && __dev.D.price / __dev.D.cust.L > .6);
+      await page.mouse.up();
+      assert.equal((await state()).stats.sold, 1);
+      await fits();
+
+      // Closing the app in the middle of a drop never loses stock
       await page.reload();
-      assert.equal((await state()).orders,1);
-      assert.equal((await state()).brand,'Night Shift');
-      await page.evaluate(()=>{
-        const old=__dev.S;
-        delete old.guide;delete old.order;delete old.orders;
-        localStorage.setItem('rags-to-racks-v1',JSON.stringify(old));
+      const kept = await state();
+      assert.equal(Object.values(kept.inv).reduce((a, b) => a + b, 0) + kept.stats.sold, made);
+      assert.equal(kept.rack, null);
+
+      // Night report, a card, a new day
+      await page.evaluate(() => __dev.openDrop());
+      await page.waitForFunction(() => __dev.D?.run);
+      await page.evaluate(() => { __dev.D.tut = false; __dev.D.t = 0; });
+      await page.waitForSelector('#play.night');
+      await fits();
+      await click('[data-p=perks]');
+      await page.waitForTimeout(1200);
+      await click('.pc');
+      await page.waitForFunction(() => __dev.S.day === 2);
+      assert.equal(Object.values((await state()).perks).reduce((a, b) => a + b, 0), 1);
+      await page.waitForSelector('#play.story');
+      await click('.opts button');
+      await click('[data-p=morning]');
+
+      // Every room still renders
+      for (let loc = 0; loc < 5; loc++) {
+        await page.evaluate(loc => __dev.set({ loc, rm: 4, cash: 980000, helpers: 2, owned: ['sew1'] }), loc);
+        await page.waitForFunction(() => document.querySelector('.plate').naturalWidth > 0);
+        await fits();
+      }
+
+      // A save from the previous version
+      await page.evaluate(() => {
+        const old = JSON.parse(JSON.stringify(__dev.S));
+        for (const k of ['perks','flags','seen','dropN','gold','mod','trophies','rent','craft','rack','night','today','recent','bestDrop','legacy','grades']) delete old[k];
+        old.day = 121; old.loc = 2;
+        localStorage.clear(); localStorage.setItem('rags-to-racks-v1', JSON.stringify(old));
+        Storage.prototype.setItem = () => {};
       });
       await page.reload();
-      assert.equal((await state()).designs[0].id,id);
-      assert((await state()).order);
-      assert.equal((await state()).guide,false);
-      if(width===402){
-        await set({cash:50000});
-        await tap('#scene .player');
-        const looks=new Set();
-        for(let lv=0;lv<=4;lv++){
-          if(lv)await tap('#panel [data-a=upMe]');
-          assert.equal((await state()).me,lv);
-          looks.add(await page.locator('.mehero .avsvg').innerHTML());
-        }
-        assert.equal(looks.size,5);
-        await tap('#sheetX');
-        await page.reload();
-        assert.equal((await state()).me,4);
-      }
-      for(let loc=0;loc<5;loc++){
-        await set({loc,rm:4,cash:980000,helpers:2,owned:['sew1']});
-        await page.waitForFunction(()=>document.querySelector('.plate').naturalWidth>0);
-        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      }
+      const moved = await state();
+      assert.equal(moved.legacy, true);
+      assert.equal(moved.loc, 2);
+      assert.equal(moved.brand, 'Night Shift');
+      assert.equal(await page.locator('#tabs .locked').count(), 0);
       await page.close();
     }
-    assert.deepEqual(problems,[]);
+    assert.deepEqual(problems, []);
   } finally {
     await browser.close();
   }

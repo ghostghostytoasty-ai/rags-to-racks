@@ -14,7 +14,7 @@ const hairstyles = {
 
 // The same face is used for the launcher portrait and on the full-body rig.
 function cartoonHead(a,lv,mood,hat) {
-  const {skin:s,hc:h,hair}=a, shadow=shade(s,-.22), busy=mood==='busy', sad=mood==='sad';
+  const {skin:s,hc:h,hair}=a, shadow=shade(s,-.22), busy=mood==='busy', sad=mood==='sad', glad=mood==='glad';
   const tired=!lv, cap=hat&&hat.garment==='cap';
   const haircut=hat?'M82 197 Q56 124 104 66 L293 60 L328 152 L311 119 Q256 135 226 112 Q192 143 143 124 L147 111 L108 151 L105 200Z':hairstyles[hair];
   const eye=(x,r)=>`<g transform="translate(${x} 178) scale(${r} 1)">
@@ -25,7 +25,7 @@ function cartoonHead(a,lv,mood,hat) {
     <ellipse cx="${busy?0:8}" cy="${busy?17:tired?8:4}" rx="11" ry="13" fill="${INK}" stroke="none"/>
     <circle cx="${busy?3:11}" cy="${busy?13:tired?4:0}" r="3" fill="white" stroke="none"/>
     </g></g>`;
-  const brows=busy?'M137 136L206 155 M244 155L304 136':sad||tired?'M134 152L201 139 M247 140L305 151':'M135 142Q164 126 199 141 M244 146L302 134';
+  const brows=busy?'M137 136L206 155 M244 155L304 136':glad?'M135 138Q164 118 199 134 M244 139Q276 116 304 133':sad||tired?'M134 152L201 139 M247 140L305 151':'M135 142Q164 126 199 141 M244 146L302 134';
   return `<g class="avhead" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round" stroke-width="8">
     ${hair==='bun'&&!hat?`<path d="M101 73 C17 28 82 -14 124 3 Q177 -14 173 54" fill="${h}"/>`:''}
     ${hair==='long'?`<path d="M60 133 Q54 277 21 307 Q82 339 173 300 L360 312 Q331 251 335 138" fill="${shade(h,-.22)}"/>`:''}
@@ -45,7 +45,7 @@ function cartoonHead(a,lv,mood,hat) {
     <path d="M127 224 l19 10 M280 224 l-9 6" stroke="${shadow}" stroke-width="6"/>
     ${tired?`<path d="M119 238L160 263L194 237L253 236L284 253L303 230L298 265Q251 341 199 318L127 273Z" fill="#422039" opacity=".22" stroke="none"/>
     <path d="M136 253l-4 10 M149 265l-4 10 M164 279l-3 9 M182 281l-2 10 M193 295v9 M210 300v10 M225 295v12 M242 298l2 8 M259 281l4 10 M276 272l5 7 M285 256l5 7 M192 243l7 -6 M207 241l4 -5 M252 241l-4 -5" stroke-width="4" stroke="${INK}" opacity=".83" fill="none"/>`:''}
-    <path d="${busy?'M191 254Q217 264 251 252':sad||tired?'M181 265Q202 248 252 257':lv<2?'M185 250Q220 269 261 243':'M177 245Q223 261 270 239Q224 297 177 245Z'}" fill="${lv>=2&&!busy&&!sad?'#fff9e9':'none'}" stroke-width="7"/>
+    <path d="${busy?'M191 254Q217 264 251 252':glad?'M174 243Q223 262 272 236Q226 306 174 243Z':sad||tired?'M181 265Q202 248 252 257':lv<2?'M185 250Q220 269 261 243':'M177 245Q223 261 270 239Q224 297 177 245Z'}" fill="${(lv>=2||glad)&&!busy&&!sad?'#fff9e9':'none'}" stroke-width="7"/>
     <path d="M211 277l17 1" stroke-width="5" stroke="${shadow}"/>
     ${lv>=2?'<circle cx="86" cy="228" r="10" fill="#ffd54c" stroke-width="5"/>':''}
   </g>`;

@@ -75,7 +75,7 @@ function roomLayers(preview=false){
     ${S.storage.box?`<button class="prop cartons" data-act="storage" aria-label="Storage">${eqArt('box')}</button>`:''}
     ${S.storage.rail||S.storage.shelf||S.storage.pallet?`<button class="prop shelfArt" data-act="storage" aria-label="Storage">${eqArt(S.storage.pallet?'pallet':S.storage.rail?'rail':'shelf')}</button>`:''}
     ${d?`<button class="prop sample" data-act="${S.done.length?'finished':'design'}" aria-label="${S.done.length?'Finished pieces':'Design studio'}">${garmentSVG(d,{lite:true})}</button>`:''}
-    ${!sewing&&(has('sew1')||has('indus'))?`<button class="prop motor" data-act="workshop" aria-label="Sewing machine">${eqArt(has('indus')?'indus':'sew1')}</button>`:''}
+    ${!sewing&&!(S.loc===0&&S.mess.length)&&(has('sew1')||has('indus'))?`<button class="prop motor" data-act="workshop" aria-label="Sewing machine">${eqArt(has('indus')?'indus':'sew1')}</button>`:''}
     ${S.helpers?`<button class="crewCount" data-act="workshop">${S.helpers} ${FAC()?'bots':'crew'}</button>`:''}
     <div class="ground"></div>
     <button class="player ${sewing?'busy':''}" data-act="${sewing?'workshop':'me'}" aria-label="${sewing?'Sewing queue':'Change your look'}">
