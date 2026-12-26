@@ -15,8 +15,8 @@ addIdeas('puffer',[
  {n:'Oat Milk',v:'luxe',fit:'Oversized',col:'#ece2c6',finish:'matte',logo:{font:'Playfair Display',icon:'rose',tc:'#5b4031',ic:'#a32a3a'},place:'free',la:{x:146,y:178,s:1},lt:{x:254,y:138,s:.8,w:88}}
 ]);
 addIdeas('vest',[
- {n:'Boss Level',v:'thug',fit:'Oversized',col:'#050506',finish:'shiny',logo:{font:'UnifrakturMaguntia',icon:'crown',tc:'#f3f1ec',ic:'#f2b63c'},place:'free',la:{x:146,y:190,s:.95},lt:{x:253,y:248,s:1.5,w:170,r:90}},
- {n:'Night Moth',v:'dark',fit:'Regular',col:'#050506',finish:'shiny',logo:{font:'Rock Salt',icon:'butterfly',tc:'#c9bcf0',ic:'#a98bf0'},place:'free',la:{x:251,y:210,s:1.05},lt:{x:150,y:248,s:1.4,w:170,r:-90}},
+ {n:'Boss Level',v:'thug',fit:'Oversized',col:'#050506',finish:'shiny',logo:{font:'Anton',icon:'crown',tc:'#f3f1ec',ic:'#f2b63c'},place:'free',la:{x:146,y:190,s:.95},lt:{x:253,y:170,s:.95,w:88}},
+ {n:'Night Moth',v:'dark',fit:'Regular',col:'#050506',finish:'shiny',logo:{font:'Bebas Neue',icon:'butterfly',tc:'#c9bcf0',ic:'#a98bf0'},place:'free',la:{x:251,y:210,s:1.05},lt:{x:150,y:170,s:1.1,w:86}},
  {n:'Fresh Tracks',v:'clean',fit:'Regular',col:'#f3f1ec',finish:'matte',logo:{font:'Bebas Neue',icon:'storm',tc:'#1f2a44',ic:'#5f86c4'},place:'free',la:{x:251,y:172,s:.55},lt:{x:251,y:330,s:1,w:84}},
  {n:'Safety First',v:'sport',fit:'Oversized',col:'#e2631f',finish:'matte',logo:{font:'Archivo Black',icon:'nautical',tc:'#f3f1ec',ic:'#2747a8'},place:'free',la:{x:254,y:172,s:.7},lt:{x:146,y:248,s:1.25,w:180,r:-90}},
  {n:'Old Money',v:'luxe',fit:'Regular',col:'#24402f',finish:'matte',logo:{font:'Playfair Display',icon:'padlock',tc:'#f0d894',ic:'#e6b94a'},place:'free',la:{x:251,y:168,s:.55},lt:{x:251,y:210,s:.8,w:84}},

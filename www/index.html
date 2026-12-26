@@ -410,34 +410,34 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0
 .stitch{animation:st 1.300s ease-in-out infinite}@keyframes st{50%{transform:translate(9px,-15px)}}.avp-b{transition:width .25s linear}
 @media(max-width:600px){.gg button{font-size:13px}.kpis{gap:8px}}
 </style>
-<link rel="stylesheet" href="mobile.css?v=30">
-<link rel="stylesheet" href="drop.css?v=30">
-<link rel="stylesheet" href="brand.css?v=30">
-<link rel="stylesheet" href="surprise.css?v=30">
+<link rel="stylesheet" href="mobile.css?v=31">
+<link rel="stylesheet" href="drop.css?v=31">
+<link rel="stylesheet" href="brand.css?v=31">
+<link rel="stylesheet" href="surprise.css?v=31">
 <div id="toasts" role="status"></div>
 <div id="play"></div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 
-<script src="character.js?v=30"></script>
-<script src="room.js?v=30"></script>
-<script src="studio.js?v=30"></script>
-<script src="sound.js?v=30"></script>
-<script src="story.js?v=30"></script>
-<script src="people.js?v=30"></script>
-<script src="venue.js?v=30"></script>
-<script src="craft.js?v=30"></script>
-<script src="drop.js?v=30"></script>
-<script src="season.js?v=30"></script>
-<script src="icons.js?v=30"></script>
-<script src="icons-marks.js?v=30"></script>
-<script src="icons-street.js?v=30"></script>
-<script src="icons-wild.js?v=30"></script>
-<script src="ideas.js?v=30"></script>
-<script src="ideas-tops.js?v=30"></script>
-<script src="ideas-outer.js?v=30"></script>
-<script src="ideas-bottoms.js?v=30"></script>
-<script src="brand.js?v=30"></script>
-<script src="surprise.js?v=30"></script>
+<script src="character.js?v=31"></script>
+<script src="room.js?v=31"></script>
+<script src="studio.js?v=31"></script>
+<script src="sound.js?v=31"></script>
+<script src="story.js?v=31"></script>
+<script src="people.js?v=31"></script>
+<script src="venue.js?v=31"></script>
+<script src="craft.js?v=31"></script>
+<script src="drop.js?v=31"></script>
+<script src="season.js?v=31"></script>
+<script src="icons.js?v=31"></script>
+<script src="icons-marks.js?v=31"></script>
+<script src="icons-street.js?v=31"></script>
+<script src="icons-wild.js?v=31"></script>
+<script src="ideas.js?v=31"></script>
+<script src="ideas-tops.js?v=31"></script>
+<script src="ideas-outer.js?v=31"></script>
+<script src="ideas-bottoms.js?v=31"></script>
+<script src="brand.js?v=31"></script>
+<script src="surprise.js?v=31"></script>
 <script>
 /* ================= DATA ================= */
 const G={
@@ -1754,6 +1754,8 @@ function start(data){
  if(!ok){try{const raw=localStorage.getItem(KEY);if(raw)ok=loadState(JSON.parse(raw))}catch(e){}}
  draft=data&&data.draft&&ok?data.draft:newDraft();if(data&&data.editId&&ok)editId=data.editId;
  hudLogo();scene();render();hud();
+ // names are measured to fit, so have the logo fonts ready early
+ Promise.all(FONTS.map(f=>document.fonts.load(`30px '${f[0]}'`))).then(()=>{hudLogo();if(sheetOpen&&S.tab==='design')pvRefresh()}).catch(()=>{});
  if(!S.started)intro();
  else if(!CFG.country)askCountry();
  IAP.load();
