@@ -410,13 +410,22 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0
 .stitch{animation:st 1.300s ease-in-out infinite}@keyframes st{50%{transform:translate(9px,-15px)}}.avp-b{transition:width .25s linear}
 @media(max-width:600px){.gg button{font-size:13px}.kpis{gap:8px}}
 </style>
-<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="mobile.css?v=21">
+<link rel="stylesheet" href="drop.css?v=21">
 <div id="toasts" role="status"></div>
+<div id="play"></div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 
-<script src="character.js?v=14"></script>
-<script src="room.js?v=14"></script>
-<script src="studio.js"></script>
+<script src="character.js?v=21"></script>
+<script src="room.js?v=21"></script>
+<script src="studio.js?v=21"></script>
+<script src="sound.js?v=21"></script>
+<script src="story.js?v=21"></script>
+<script src="people.js?v=21"></script>
+<script src="venue.js?v=21"></script>
+<script src="craft.js?v=21"></script>
+<script src="drop.js?v=21"></script>
+<script src="season.js?v=21"></script>
 <script>
 /* ================= DATA ================= */
 const G={
@@ -474,7 +483,7 @@ const EQ=[
  {id:'line',n:'Automated Production Line',p:150000,d:'Robots and conveyors. +300% speed.',spd:3,l:4}
  ];
 const LOC=[
- {n:'Messy Bedroom',p:0,cap:4,rent:0,st:6,tb:3,base:'your bed'},
+ {n:'Messy Bedroom',p:0,cap:4,rent:0,st:15,tb:3,base:'your bed'},
  {n:'Garage Workshop',p:2000,cap:10,rent:25,st:20,tb:6,base:'the garage floor'},
  {n:'Studio Loft',p:15000,cap:15,rent:150,st:40,tb:10,base:'the loft corner'},
  {n:'Warehouse',p:90000,cap:20,rent:700,st:120,tb:25,base:'the warehouse floor'},
@@ -558,7 +567,7 @@ const FLY_NAME='Fitly';
 const KEY='rags-to-racks-v1';
 const DAY=90;
 let designPage='piece';
-const fresh=()=>({v:1,started:false,brand:'',cash:60,fol:0,day:1,dayT:0,loc:0,mess:[...MESS],owned:[],unl:['tee','beanie'],ch:['friends'],mk:[],helpers:0,designs:[],inv:{},price:{},listed:{},queue:[],stats:{made:0,sold:0,rev:0,best:{}},goal:0,trend:null,postCD:0,auto:true,brandLogo:null,tab:'design',savedAt:0,done:[],selling:[],storage:{},autoList:true,gems:30,rm:0,eqv:{},me:0,av:{skin:'#f3aa74',hair:'messy',hc:'#46243a',top:null,pants:null,hat:null},posts:[],postN:0,guide:false,orders:0,order:null});
+const fresh=()=>({v:1,started:false,brand:'',cash:60,fol:0,day:1,dayT:0,loc:0,mess:[...MESS],owned:[],unl:['tee','beanie'],ch:['friends'],mk:[],helpers:0,designs:[],inv:{},price:{},listed:{},queue:[],stats:{made:0,sold:0,rev:0,best:{}},goal:0,trend:null,postCD:0,auto:true,brandLogo:null,tab:'design',savedAt:0,done:[],selling:[],storage:{},autoList:true,gems:30,rm:0,eqv:{},me:0,av:{skin:'#f3aa74',hair:'messy',hc:'#46243a',top:null,pants:null,hat:null},posts:[],postN:0,guide:false,orders:0,order:null,perks:{},flags:[],seen:[],dropN:0,gold:{},mod:null,trophies:[],rent:150,craft:1,rack:null,night:false,today:null,recent:[],bestDrop:0,legacy:false,grades:{}});
 let S=fresh();
 let paused=false,draft=null, editId=null, selMake=null, makeQty=1, feed=[], AI=null, aiBusy=false, sceneDirty=true, panelDirty=false, cloud=null, cloudBusy=false, cloudDirty=false, confirmReset=false, UID=0;
 const has=id=>S.owned.includes(id);
@@ -865,10 +874,13 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 /* ================= UI: HUD ================= */
 let _lastCash=null;
-function hudLogo(){$('hLogo').innerHTML=S.brandLogo?logoInner(S.brandLogo,'hl'):'<path d="M103 15H172L110 86H161L43 190L76 113H28Z" fill="#ffca36"/>'}
+function hudLogo(){const L=S.brandLogo;$('hLogo').style.background=L&&Math.min(lum(L.tc||'#fff'),L.icon&&L.icon!=='none'?lum(L.ic||'#fff'):1)<.3?'#ffe6b5':'';$('hLogo').innerHTML=S.brandLogo?logoInner(S.brandLogo,'hl'):'<path d="M103 15H172L110 86H161L43 190L76 113H28Z" fill="#ffca36"/>'}
 
 /* ================= TABS & PANELS ================= */
-const TABS=[['design','Design'],['workshop','Sew'],['shop','Sell'],['storage','Stock'],['upgrades','Grow'],['brand','Brand']];
+const TABS=[['design','Design'],['workshop','Team'],['shop','Fitly'],['storage','Stock'],['upgrades','Grow'],['brand','Brand']];
+// New players meet one part of the shop at a time.
+const TABDAY={design:1,upgrades:1,storage:2,workshop:2,shop:3};
+const tabOpen=k=>S.legacy||S.dropN>=(TABDAY[k]||0);
 const TAB_IC={
  design:'<path d="M12 4a2 2 0 1 1 2 2c-1 .4-2 1-2 2v1"/><path d="M12 9 3 16.5c-.8.7-.3 2 .8 2h16.4c1.1 0 1.6-1.3.8-2Z"/>',
  workshop:'<path d="M19 4 6 17"/><ellipse cx="19.5" cy="3.8" rx="1" ry="2" transform="rotate(45 19.5 3.8)"/><path d="M6 17c-2 1-3 2.5-2 3.5s2.5 0 3.5-2"/><path d="M14 9c3 1 5 4 3 7"/>',
@@ -879,6 +891,7 @@ const TAB_IC={
 function tabs(){
   $('tabs').innerHTML=TABS.slice(0,5).map(([k,n])=>{
     const count=k==='workshop'?S.done.length:k==='shop'?S.selling.length:k==='storage'?stored():0;
+    if(!tabOpen(k))return `<button role="tab" class="locked" data-tab="${k}" aria-selected="false" aria-label="${n}, opens on day ${TABDAY[k]+1}">${symbol(k)}Day ${TABDAY[k]+1}</button>`;
     return `<button role="tab" data-tab="${k}" aria-selected="${sheetOpen&&S.tab===k}">${symbol(k)}${n}${count?`<span class="count">${num(count)}</span>`:''}</button>`;
   }).join('');
 }
@@ -886,8 +899,8 @@ let sheetOpen=false;
 function openSheet(t){$('stage').inert=$('ready').inert=true;if(t)S.tab=t;sheetOpen=true;document.body.classList.add('sheet-open');$('sheet').classList.add('open');$('sheetBg').classList.add('on');$('sheet').style.transform='';render();$('panel').scrollTop=0}
 function closeSheet(){if(!sheetOpen)return;$('stage').inert=$('ready').inert=false;sheetOpen=false;document.body.classList.remove('sheet-open');confirmReset=false;$('sheet').classList.remove('open');$('sheetBg').classList.remove('on');$('sheet').style.transform='';document.activeElement?.blur?.();tabs();updReady()}
 let _lastTab=null;
-function render(){tabs();$('sheet').dataset.view=S.tab;if(!sheetOpen){panelDirty=false;return}if(sceneDirty)scene();const sx=[...document.querySelectorAll('#panel .scrollx')].map(e=>e.scrollLeft),st=_lastTab===S.tab;$('sheetTitle').textContent=S.tab==='store'?'Cash Shop':S.tab==='settings'?'Settings':({design:'Design studio',workshop:'Sewing room',shop:'Sell',storage:'Storage',upgrades:'Upgrades',brand:'My brand'})[S.tab];$('sheet').classList.toggle('gemsheet',S.tab==='store');const p=$('panel');if(_lastTab!==S.tab){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter');_lastTab=S.tab;clearTimeout(render._t);render._t=setTimeout(()=>p.classList.remove('enter'),450)}({design:pDesign,workshop:pWork,shop:pShop,storage:pStore,upgrades:pUp,brand:pBrand,store:pStoreGems,settings:pSettings}[S.tab]||pDesign)(p);if(st)document.querySelectorAll('#panel .scrollx').forEach((e,i)=>e.scrollLeft=sx[i]||0);panelDirty=false;updReady()}
-function go(t){openSheet(t)}
+function render(){tabs();$('sheet').dataset.view=S.tab;if(!sheetOpen){panelDirty=false;return}if(sceneDirty)scene();const sx=[...document.querySelectorAll('#panel .scrollx')].map(e=>e.scrollLeft),st=_lastTab===S.tab;$('sheetTitle').textContent=S.tab==='store'?'Cash Shop':S.tab==='settings'?'Settings':({design:'Design studio',workshop:'Your team',shop:'Online',storage:'Storage',upgrades:'Upgrades',brand:'My brand'})[S.tab];$('sheet').classList.toggle('gemsheet',S.tab==='store');const p=$('panel');if(_lastTab!==S.tab){p.classList.remove('enter');void p.offsetWidth;p.classList.add('enter');_lastTab=S.tab;clearTimeout(render._t);render._t=setTimeout(()=>p.classList.remove('enter'),450)}({design:pDesign,workshop:pWork,shop:pShop,storage:pStore,upgrades:pUp,brand:pBrand,store:pStoreGems,settings:pSettings}[S.tab]||pDesign)(p);if(st)document.querySelectorAll('#panel .scrollx').forEach((e,i)=>e.scrollLeft=sx[i]||0);panelDirty=false;updReady()}
+function go(t){if(TABDAY[t]&&!tabOpen(t)&&S.designs.length)return toast(`Opens on day ${TABDAY[t]+1}.`);openSheet(t)}
 
 function stars(q){const n=Math.round(q/2);return '★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>'}
 function pDesign(p){
@@ -1037,18 +1050,18 @@ function pWork(p){
  const ds=S.designs;if(!selMake||!designById(selMake))selMake=ds[0]?.id||null;const sd=designById(selMake),cap=LOC[S.loc].cap,q=S.queue[0];
  const st=paused?'Table is full. Put pieces away to keep going.':q?`${FAC()?'Making':'Sewing'} ${esc(designById(q.id)?.name||'')}`:ds.length?'Ready when you are':'You need a design first';
  p.innerHTML=`<div class="hero work ${paused?'warn':''}">${roomView()}<div class="hcap"><b>${st}</b><span>${speed().toFixed(1)}x speed · ${workers()} ${workers()>1?'people':'person'}</span></div></div>
+ <div class="card team"><h3 class="h">${FAC()?'Robots':'Your team'} <span>${S.helpers}/${cap}</span></h3><div class="heads">${Array.from({length:Math.min(cap,20)},(_,i)=>`<i class="${i<S.helpers?'on':''}">${UI_IC.me}</i>`).join('')}</div>
+ <p class="mut">${FAC()?`Every robot makes your batches bigger and sews nonstop. Upkeep ${money(wage())} a day each.`:`Every helper makes your batches bigger and sews while you do other things. Pay is ${money(wage())} a day each.`}</p>
+ ${S.helpers>=cap?`<button class="btn" disabled>${FAC()?'Line is full':'Room is full'}</button>${LOC[S.loc+1]?'<p class="mut">Move to a bigger space in Grow to add more.</p>':''}`:buyBtn(hireCost(),'hire','',FAC()?'Add a robot':'Hire a helper')}</div>
  ${S.done.length?finishedHTML():''}
- <div class="card"><h3 class="h">Choose a design</h3>
+ <div class="card"><h3 class="h">${S.helpers?'Give the team a job':'Sew a batch'}</h3>
  ${ds.length?`<div class="pick scrollx">${ds.map(x=>`<button data-a="selMake" data-v="${x.id}" aria-pressed="${x.id===selMake}">${garmentSVG(x,{lite:true})}<span>${esc(x.name)}</span></button>`).join('')}</div>
  <div class="lbl">How many?</div><div class="seg six">${[1,5,10,25,50,100].map(n=>`<button data-a="qty" data-v="${n}" aria-pressed="${makeQty===n}">${n}</button>`).join('')}</div>
  <div class="facts"><div><b>${money(unitCost(sd)*makeQty)}</b>materials</div><div><b>${dur(Math.max(1,unitTime(sd)*makeQty/(speed()*workers())))}</b>to finish</div><div><b>${money((S.price[sd.id]||fair(sd))*makeQty)}</b>if all sell</div></div>
- <button class="btn go big" data-a="produce"><span>${FAC()?'Start making':'Start sewing'}</span><b>${money(unitCost(sd)*makeQty)}</b></button>`:`<p class="mut">Draw up your first piece, then come back here to sew it.</p><button class="btn go big" data-a="tab" data-v="design"><span>Go design</span></button>`}
+ ${S.helpers?`<button class="btn go big" data-a="produce"><span>${FAC()?'Start making':'Team, start sewing'}</span><b>${money(unitCost(sd)*makeQty)}</b></button>`:`<button class="btn go big" data-a="openSew" data-v="${sd.id}"><span>Sew it by hand</span></button><p class="mut">Hire a helper and they will sew for you, even while the app is closed.</p>`}`:`<p class="mut">Draw up your first piece, then come back here to sew it.</p><button class="btn go big" data-a="tab" data-v="design"><span>Go design</span></button>`}
  </div>
  <div class="card"><h3 class="h">${FAC()?'Production queue':'Up next'}</h3><div id="queue">${queueHTML()}</div>
- ${has('manager')?`<label class="toggle" style="margin-top:12px"><input type="checkbox" data-i="auto" ${S.auto?'checked':''}> Auto-restock low pieces</label>`:''}</div>
- <div class="card team"><h3 class="h">${FAC()?'Robots':'Your team'} <span>${S.helpers}/${cap}</span></h3><div class="heads">${Array.from({length:Math.min(cap,20)},(_,i)=>`<i class="${i<S.helpers?'on':''}">${UI_IC.me}</i>`).join('')}</div>
- <p class="mut">${FAC()?`Robots make clothes nonstop. Upkeep ${money(wage())} a day each.`:`Each helper sews at the same time as you. Pay is ${money(wage())} a day each.`}</p>
- ${S.helpers>=cap?`<button class="btn" disabled>${FAC()?'Line is full':'Room is full'}</button>${LOC[S.loc+1]?'<p class="mut">Move to a bigger space in Upgrades to add more.</p>':''}`:buyBtn(hireCost(),'hire','',FAC()?'Add a robot':'Hire a helper')}</div>`}
+ ${has('manager')?`<label class="toggle" style="margin-top:12px"><input type="checkbox" data-i="auto" ${S.auto?'checked':''}> Auto-restock low pieces</label>`:''}</div>`}
 function finishedHTML(){
  const cnt={};for(const id of S.done)cnt[id]=(cnt[id]||0)+1;const ids=Object.keys(cnt),full=stored()>=storageCap(),nosl=!chFree();
  return `<div class="card fin"><h3 class="h">Finished pieces <span>${S.done.length}/${tableCap()} on your table</span></h3>
@@ -1172,7 +1185,7 @@ function brandPicker(){const out=[],seen=new Set(),add=(L,grp)=>{const k=logoKey
 /* ================= BRAND ================= */
 function pBrand(p){
  const best=Object.entries(S.stats.best).sort((a,b)=>b[1]-a[1])[0],bd=best&&designById(best[0]),g=GOALS[S.goal],bc=S.brandLogo&&okHex(S.brandLogo.ic)&&lum(S.brandLogo.ic)<.85&&lum(S.brandLogo.ic)>.2?S.brandLogo.ic:'#ff4a1c';
- p.innerHTML=`${orderCard()}<div class="bhero" style="--c:${bc}"><div class="bav">${avatarSVG({vb:'0 -35 400 505'})}</div><div class="htag"><span class="hole"></span><svg viewBox="0 0 200 200">${S.brandLogo?logoInner(S.brandLogo,'bl'):`<text x="100" y="105" font-family="Anton" font-size="120" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc((S.brand||'B')[0].toUpperCase())}</text>`}</svg>${S.brandLogo?.text?'':`<b>${esc(S.brand||'Your brand')}</b>`}<small>Since day 1 · ${esc(roomName())}</small></div></div>
+ p.innerHTML=`${orderCard()}${collectionCard()}<div class="bhero" style="--c:${bc}"><div class="bav">${avatarSVG({vb:'0 -35 400 505'})}</div><div class="htag"><span class="hole"></span><svg viewBox="0 0 200 200">${S.brandLogo?logoInner(S.brandLogo,'bl'):`<text x="100" y="105" font-family="Anton" font-size="120" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc((S.brand||'B')[0].toUpperCase())}</text>`}</svg>${S.brandLogo?.text?'':`<b>${esc(S.brand||'Your brand')}</b>`}<small>Since day 1 · ${esc(roomName())}</small></div></div>
  <div class="bstats"><div class="c0"><b>${num(S.fol)}</b>followers</div><div class="c1"><b>${money(S.stats.rev)}</b>earned</div><div class="c2"><b>${num(S.stats.sold)}</b>sold</div><div class="c3"><b>${S.day}</b>days</div></div>
  ${bd?`<div class="card bests">${garmentSVG(bd,{lite:true})}<div><small>Best seller</small><h3 class="h">${esc(bd.name)}</h3><p class="mut">${num(best[1])} sold</p></div></div>`:''}
  <div class="card"><h3 class="h">Your journey</h3><div class="road">${LOC.map((l,i)=>`<div class="${i<S.loc?'on':i===S.loc?'cur':''}" style="--c:${LOC_COL[i]}"><i>${i<S.loc?UI_IC.check:i===S.loc?UI_IC.me:UI_IC.lock}</i><small>${l.n.replace(/^(Messy|Clothing|Studio) | Workshop$/g,'')}</small></div>`).join('')}</div>
@@ -1185,19 +1198,21 @@ function pBrand(p){
 function buyGarment(k){if(S.unl.includes(k))return true;const g=G[k];if(!spend(g.u))return false;S.unl.push(k);toast(`Pattern unlocked: ${g.n}`);return true}
 function act(a,v,el){
  switch(a){
+ case 'openSew':S.cash<Math.min(...S.designs.map(matCost))&&S.designs.length?(sewMix=[S.designs[0].id],startSeam('mend')):openSew(v);return;
+ case 'openDrop':openDrop();return;
+ case 'goalGo':return goalGo();
+ case 'buyBoxSew':act('buyBoxFill');closeModal();openSew();return;
  case 'page':designPage=v;$('panel').scrollTop=0;break;
  case 'patterns':upSub='clothes';go('upgrades');return;
  case 'brand':openBrand();return;
- case 'skipGuide':skipGuide();return;
  case 'order':doOrder();return;
  case 'designNow':designPage='piece';go('design');return;
- case 'again':makeQty=1;go('workshop');return;
+ case 'again':openSew();return;
  case 'tidy':clean(document.querySelector('#scene .mess'));return;
- case 'stitch':stitch();return;
  case 'promo':promo();return;
  case 'putAway':if(stored()>=storageCap()){go('storage');return}return act('storeAll');
  case 'mend':if(!S.queue.length&&!S.done.length&&!stored()&&!S.selling.length&&S.designs.length&&S.cash<Math.min(...S.designs.map(unitCost))){S.cash+=8;burst($('hCash'),'+$8');save(true);hud()}return;
- case 'help':tutorial();return;
+ case 'help':closeSheet();tutorial();return;
  case 'tab':closeModal();if(v==='shop')sellSub='shop';go(v);return;
  case 'upSub':upSub=v;$('panel').scrollTop=0;break;
  case 'sellSub':sellSub=v;$('panel').scrollTop=0;break;
@@ -1250,7 +1265,7 @@ case 'finish':draft.finish=v==='matte'?'matte':'shiny';break;
  case 'save':saveDesign();return;
  case 'newD':editId=null;designPage='piece';draft=newDraft(draft.garment);$('panel').scrollTop=0;break;
  case 'edit':{designPage='piece';const d=designById(v);editId=v;draft=clone(d);$('panel').scrollTo({top:0,behavior:'smooth'});break}
- case 'make':selMake=v;go('workshop');return;
+ case 'make':openSew(v);return;
  case 'brandlogo':{const d=designById(v);if(!d.logoOn){toast('That design has no logo.');return}S.brandLogo=clone(d.logo);hudLogo();sceneDirty=true;toast('Brand logo updated.');save();return}
  case 'selMake':selMake=v;break;
  case 'qty':makeQty=+v;break;
@@ -1277,7 +1292,7 @@ case 'finish':draft.finish=v==='matte'?'matte':'shiny';break;
  case 'buyMk':{const m=MK.find(x=>x.id===v);if(S.mk.includes(v))return;if(!spend(m.p))return;S.mk.push(v);if(m.f)S.fol+=m.f;toast(`${m.n} done.`);break}
  case 'reset':confirmReset=true;break;
  case 'resetNo':confirmReset=false;break;
- case 'resetYes':{const g=S.gems;S=fresh();S.gems=g;}paused=false;makeQty=1;designPage='piece';selMake=null;actionKey='';upSub='room';sellSub='shop';confirmReset=false;feed=[];editId=null;try{localStorage.removeItem(KEY)}catch(e){}draft=newDraft();hudLogo();sceneDirty=true;save(true);intro();break;
+ case 'resetYes':{const g=S.gems;S=fresh();S.gems=g;}paused=false;makeQty=1;designPage='piece';selMake=null;actionKey='';upSub='room';sellSub='shop';confirmReset=false;feed=[];editId=null;try{localStorage.removeItem(KEY)}catch(e){}draft=newDraft();hudLogo();sceneDirty=true;closeSheet();intro();return;
  }
   save();render();hud();if(document.querySelector('#modal.on .fin'))finishedPop();
 }
@@ -1287,7 +1302,7 @@ function saveDesign(){
  else{d.id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4);S.designs.push(d);S.listed[d.id]=true;S.price[d.id]=Math.round(fair(d));editId=d.id}
  if(!S.brandLogo&&d.logoOn){S.brandLogo=clone(d.logo);hudLogo()}
  selMake=d.id;sceneDirty=true;makeQty=1;save(true);
- if(isNew){go('workshop');cue('win')}else render();hud();
+ if(isNew){cue('win');closeSheet();openSew(d.id)}else render();hud();
 }
 function produce(id,n){const d=designById(id);if(!d)return;const c=unitCost(d)*n;if(!spend(c))return;S.queue.push({id,qty:n,done:0,prog:0,cost:unitCost(d)});sceneDirty=true;return true}
 
@@ -1345,8 +1360,6 @@ Make the text readable against the garment color. Prefer a custom icon when the 
 /* ================= LOOP ================= */
 function tick(dt){
  if(!S.started)return;
- // day
- S.dayT+=dt;if(S.dayT>=DAY){S.dayT-=DAY;S.day++;const ex=LOC[S.loc].rent+S.helpers*wage();if(ex>0&&away?.free){}else if(ex>0&&away){const pay=Math.min(ex,Math.max(0,S.cash));S.cash-=pay;away.rent+=pay}else if(ex>0){const pay=Math.min(ex,Math.max(0,S.cash));S.cash-=pay;toast(`Day ${S.day} · ${money(pay)} paid in rent and wages.`)}if(S.day%3===1||!S.trend)newTrend()}
  if(S.postCD>0)S.postCD=Math.max(0,S.postCD-dt);if(!quiet&&sheetOpen&&S.tab==='shop'&&sellSub==='social')cdTick();
  // production
  let pw=workers()*speed()*dt;let changed=false;if(S.done.length<tableCap()&&paused){paused=false;if(S.tab==='workshop')panelDirty=true}
@@ -1371,9 +1384,9 @@ function tick(dt){
  if(sheetOpen&&S.tab==='shop')updListings();
  if(changed){tabs();save();if(S.tab==='shop')updShop();if(S.tab==='workshop')updQueue()}else if(S.tab==='workshop')updQueue();
  // goals
- const g=GOALS[S.goal];if(g&&g.ok()){S.cash+=g.r;S.goal++;cue('win');burst($('hCash'),g.r?'+'+money(g.r):'Goal complete!');save(true);if(S.tab==='brand')panelDirty=true}
+ const g=GOALS[S.goal];if(g&&g.ok()){S.cash+=g.r;S.goal++;if(!playing)cue('win');if(!playing)burst($('hCash'),g.r?'+'+money(g.r):'Goal complete!');save(true);if(S.tab==='brand')panelDirty=true}
  if(poseKey()!==_pose&&performance.now()-lastScene>1200)sceneDirty=true;
- if(sceneDirty)scene();
+ if(sceneDirty&&!playing)scene();
  if(panelDirty&&!document.activeElement?.matches('#panel input,#panel textarea'))render();
  hud();
 }
@@ -1381,8 +1394,8 @@ function updListings(){S.selling.forEach((l,i)=>{const b=$('lb'+i);if(b)b.style.
 function updShop(){for(const d of S.designs){const e=$('st-'+d.id);if(e)e.textContent=S.inv[d.id]||0;const t=$('dm-'+d.id);if(t){const[c,x]=demandTag(d);t.className='tag '+c;t.textContent=x}}const f=$('feed');if(f)f.innerHTML=feedHTML()}
 function updQueue(){S.queue.forEach((q,i)=>{const b=$('qb'+i);if(b)b.style.width=((q.done+q.prog)/q.qty*100)+'%'});const el=$('queue');if(el&&el.querySelectorAll('.q').length!==S.queue.length)el.innerHTML=queueHTML();else S.queue.forEach((q,i)=>{const m=el?.querySelectorAll('.q .mut')[i];if(m)m.textContent=`${q.done}/${q.qty} done`})}
 function newTrend(){if(Math.random()<.6){const ks=S.unl.length>2?S.unl:Object.keys(G).slice(0,6);const k=rnd(ks);const f=G[k].fits&&Math.random()<.5?rnd(G[k].fits):null;S.trend={g:k,fit:f,label:`${f?f+' ':''}${G[k].n.toLowerCase().replace(/s$/,'')}s are hot right now`}}else{const c=rnd(has('dye')?BASIC.concat(DYE):BASIC.concat(DYE.slice(0,6)));S.trend={c:c[1],label:`${c[0].toLowerCase()} clothes are everywhere this week`}}toast('New trend: '+S.trend.label)}
-function ticker(f){if(quiet)return;const t=$('ticker');const d=document.createElement('div');d.innerHTML=`${esc(f.t)} <b>+${money(f.a)}</b>`;t.prepend(d);while(t.children.length>4)t.lastChild.remove();setTimeout(()=>d.remove(),6000);const h=$('hCash').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent='+'+money(f.a);p.style.left=h.left+'px';p.style.top=(h.top+10)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1200)}
-function toast(m){if(quiet)return;const t=$('toasts');const d=document.createElement('div');d.textContent=m;t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),CFG.calm?TOAST_MS[CFG.toast]||1800:(TOAST_MS[CFG.toast]||1800))}
+function ticker(f){if(quiet||playing)return;const t=$('ticker');const d=document.createElement('div');d.innerHTML=`${esc(f.t)} <b>+${money(f.a)}</b>`;t.prepend(d);while(t.children.length>4)t.lastChild.remove();setTimeout(()=>d.remove(),6000);const h=$('hCash').getBoundingClientRect();const p=document.createElement('div');p.className='pop';p.textContent='+'+money(f.a);p.style.left=h.left+'px';p.style.top=(h.top+10)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1200)}
+function toast(m){if(quiet||playing)return;const t=$('toasts');const d=document.createElement('div');d.textContent=m;t.appendChild(d);while(t.children.length>3)t.firstChild.remove();setTimeout(()=>d.remove(),CFG.calm?TOAST_MS[CFG.toast]||1800:(TOAST_MS[CFG.toast]||1800))}
 
 /* ================= OFFLINE PROGRESS ================= */
 // When the app was closed or in the background, fast-forward the time away (capped).
@@ -1398,11 +1411,11 @@ function catchUp(sec,skip){
  const rent=away.rent;away=null;
  sceneDirty=true;render();scene();hud();save(true);
  if(sec<60)return;
- const sold=S.stats.sold-b.sold,made=S.stats.made-b.made,earned=S.stats.rev-b.rev,fol=S.fol-b.fol,days=S.day-b.day;
+ const sold=S.stats.sold-b.sold,made=S.stats.made-b.made,earned=S.stats.rev-b.rev,fol=S.fol-b.fol;
  const row=(k,v)=>`<li><span>${k}</span><b>${v}</b></li>`;
  const m=$('modal');m.classList.add('on');
  m.innerHTML=`<div class="box"><h2>${skip?'Time skip':'Welcome back'}</h2><p>${skip?'Your team worked ahead':'You were away'} for <b>${dur(sec)}</b>.${!skip&&sec>MAX_AWAY?` Your team kept working for the first ${dur(MAX_AWAY)}.`:''}</p>
- <ul class="goals away">${row('Pieces sewn',num(made))}${row('Pieces sold',num(sold))}${row('Sales',money(earned))}${rent?row('Rent and wages',`-${money(rent)}`):''}${row('New followers',num(fol))}${row('Days passed',days)}${row('Cash now',money(S.cash))}</ul>
+ <ul class="goals away">${row('Pieces sewn',num(made))}${row('Pieces sold',num(sold))}${row('Sales',money(earned))}${rent?row('Rent and wages',`-${money(rent)}`):''}${row('New followers',num(fol))}${row('Cash now',money(S.cash))}</ul>
  ${!made&&!sold?'<p class="mut">Nothing happened while you were gone. Queue up sewing and list pieces so your shop works while you are away.</p>':''}
  <button class="btn acc" id="awayOk" style="margin-top:16px;width:100%">Back to work</button></div>`;
  $('awayOk').addEventListener('click',closeModal);
@@ -1414,7 +1427,9 @@ addEventListener('pagehide',()=>{if(S.started)save(true)});
 /* ================= SAVE ================= */
 let lastSave=0;
 function save(force){S.savedAt=Date.now();cloudDirty=true;const now=Date.now();if(!force&&now-lastSave<700)return;lastSave=now;try{localStorage.setItem(KEY,JSON.stringify(S));save.failed=false}catch(e){if(!save.failed)toast('Storage full. Your latest changes could not be saved.');save.failed=true}}
-function loadState(o){if(!o||typeof o!=='object'||!o.started)return false;S=Object.assign(fresh(),o);S.stats=Object.assign(fresh().stats,o.stats||{});S.av=Object.assign(fresh().av,o.av||{});if(!Object.hasOwn(hairstyles,S.av.hair))S.av.hair='messy';S.eqv=S.eqv||{};S.posts=Array.isArray(S.posts)?S.posts:[];S.rm=clamp(+S.rm||0,0,RMAX);S.me=clamp(+S.me||0,0,4);if(S.stats.sold&&!S.order)startOrder();return true}
+function loadState(o){if(!o||typeof o!=='object'||!o.started)return false;S=Object.assign(fresh(),o);S.stats=Object.assign(fresh().stats,o.stats||{});S.av=Object.assign(fresh().av,o.av||{});if(!Object.hasOwn(hairstyles,S.av.hair))S.av.hair='messy';S.eqv=S.eqv||{};S.posts=Array.isArray(S.posts)?S.posts:[];S.rm=clamp(+S.rm||0,0,RMAX);S.me=clamp(+S.me||0,0,4);if(S.stats.sold&&!S.order)startOrder();
+ if(o.dropN===undefined){S.legacy=true;S.rent=0;S.dropN=4;S.day=Math.min(S.day,6);S.guide=false}
+ return true}
 async function initCloud(){
  try{if(!window.claude?.use)return;const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
   const ref=db.doc('data/users/'+id+'/save');const snap=await ref.get();
@@ -1429,7 +1444,7 @@ setInterval(()=>{if(S.started)save(true)},5000);
 /* ================= INTRO ================= */
 function closeModal(){$('modal').classList.remove('on','launch');$('modal').innerHTML='';if(S.started&&!CFG.country)setTimeout(()=>{if(!CFG.country&&!$('modal').classList.contains('on'))askCountry()},60)}
 /* ================= EVENTS ================= */
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(sheetOpen&&S.tab===b.dataset.tab)closeSheet();else{confirmReset=false;openSheet(b.dataset.tab)}}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(!tabOpen(b.dataset.tab)){toast(S.dropN?'Finish today to unlock this.':'Run your first drop to unlock this.');return}if(b.dataset.tab==='shop'&&!sheetOpen)sellSub='social';if(sheetOpen&&S.tab===b.dataset.tab)closeSheet();else{confirmReset=false;openSheet(b.dataset.tab)}}});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v,b)});
 $('panel').addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(!i)return;
  switch(i){case 'ltext':draft.logo.text=t.value;pvRefresh();break;case 'pname':draft.name=t.value;pvInfo();break;case 'size':draft.size=+t.value;$('szv').textContent=Math.round(draft.size*100)+'%';pvRefresh();break;
@@ -1466,6 +1481,16 @@ $('scene').addEventListener('click',e=>{
  const m=e.target.closest('.mess');if(m)return clean(m);
  const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;if(k==='finished')return finishedPop();if(k==='me'){upSub='me';return go('upgrades')}if(k==='upgrades')upSub='room';if(k==='shop')sellSub='shop';if(k==='design')designPage='piece';go(k)});
 $('ready').addEventListener('click',e=>{if(e.detail&&e.target.closest('.stitchBtn'))return;const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v,b)});
+const pl=$('play');
+pl.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&!b.disabled)doPlay(b.dataset.p,b.dataset.v,b)});
+pl.addEventListener('pointerdown',e=>{SFX.unlock();if(e.button)return;if(e.target.closest('.dRow,[data-p]'))return;if(pl.classList.contains('drop'))dropDown(e);else if(pl.classList.contains('craft')){if(seam?.stamp)doStamp();else{e.preventDefault();seamDown(e)}}});
+addEventListener('pointermove',e=>{if(seam?.down)seamMove(e)});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{seamUp(e);dropUp(e)});
+document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-uiAt<300&&!e.target.closest('#modal')){e.stopPropagation();e.preventDefault()}},true);
+pl.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(e.repeat||!playing)return;if(D&&D.run&&!D.over&&/^[1-6]$/.test(e.key))document.querySelectorAll('#dRack button')[e.key-1]?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))});
+addEventListener('keyup',e=>{if(/^[1-6]$/.test(e.key))dropUp()});
+document.addEventListener('pointerdown',()=>{SFX.unlock();if(S.started&&!playing&&!homeBeat){homeBeat=true;SFX.beat.start('home');SFX.beat.level(0)}},true);
 $('modal').addEventListener('click',e=>{if(e.target.closest('[data-close]'))return closeModal();const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v,b)});
 
 addEventListener('resize',()=>{sceneDirty=true});
@@ -1669,13 +1694,13 @@ function spendGems(c){if((S.gems||0)<c){toast(`You need ${c-(S.gems||0)} more ge
 function pSettings(p){const seg=(x,cur,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button data-x="${x}" data-v="${v}" aria-pressed="${cur===v}">${n}</button>`).join('')}</div>`;
  p.innerHTML=`<div class="sets">
  <section class="card"><h3>How to play</h3>${$('fsBtn')?'<button class="btn ghost" data-x="screen">Full screen</button> ':''}<button class="btn ghost" data-a="help">Replay the basics</button>
- <label class="tg"><input type="checkbox" data-x2="sound" ${CFG.sound!==false?'checked':''}> Sound effects</label></section>
+ <label class="tg"><input type="checkbox" data-x2="sound" ${CFG.sound!==false?'checked':''}> Sound effects</label><label class="tg"><input type="checkbox" data-x2="music" ${CFG.music!==false?'checked':''}> Music</label><label class="tg"><input type="checkbox" data-x2="haptics" ${CFG.haptics!==false?'checked':''}> Vibration</label></section>
  <section class="card"><h3>Style</h3><p class="mut">How the menus look.</p>${seg('theme',CFG.theme,[['dark','Dark'],['light','Light'],['auto','Match phone']])}</section>
  <section class="card"><h3>Region</h3><p class="mut">Change your region. Your store determines purchase prices.</p>${countrySelect('setC',CFG.country)}</section>
  <section class="card"><h3>Pop-up messages</h3><p class="mut">How long messages stay on screen.</p>${seg('toast',CFG.toast,[['short','Short'],['normal','Normal'],['long','Long']])}<button class="btn ghost" data-x="ttest" style="margin-top:10px">Show a test message</button></section>
  <section class="card"><h3>Animations</h3><label class="tg"><input type="checkbox" data-x2="calm" ${CFG.calm?'checked':''}> Reduce animations</label></section>
  <section class="card"><h3>Game</h3><div class="row">${confirmReset?'<span>Start over from the messy bedroom?</span><button class="btn acc" data-a="resetYes">Yes, reset</button><button class="btn ghost" data-a="resetNo">Keep playing</button>':'<button class="btn ghost" data-a="reset">Reset game</button>'}</div></section>
- <p class="mut ver">Rags to Racks 1.3</p></div>`}
+ <p class="mut ver">Rags to Racks 2.0</p></div>`}
 function askCountry(after){const m=$('modal');m.classList.add('on');
  m.innerHTML=`<div class="box"><h2>Where are you from?</h2><p>Pick your country. It sets the currency for prices in the shop. You can change it any time in Settings.</p>${countrySelect('askC',CFG.country||guessCountry())}<button class="btn acc" id="askOk" style="margin-top:14px;width:100%">Continue</button></div>`;
  $('askOk').addEventListener('click',()=>{CFG.country=$('askC').value;saveCfg();closeModal();after&&after()})}
@@ -1698,7 +1723,7 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(
 $('panel').addEventListener('change',e=>{const t=e.target;
  if(t.id==='fontIn'){addFont(t.files[0]);t.value='';return}
  if(t.id==='setC'){CFG.country=t.value;saveCfg();render();toast(`Region set to ${cName(t.value)}.`)}
- if(['sound','calm'].includes(t.dataset.x2)){CFG[t.dataset.x2]=t.checked;saveCfg();applyCfg();hud()}});
+ if(['sound','calm','music','haptics'].includes(t.dataset.x2)){CFG[t.dataset.x2]=t.checked;saveCfg();applyCfg();hud();if(t.dataset.x2==='music')t.checked?SFX.beat.start('home'):SFX.beat.stop(.2)}});
 /* ================= BOOT ================= */
 function start(data){
  $('headTools').appendChild($('corner'));initHUD();
@@ -1709,13 +1734,15 @@ function start(data){
  if(!S.started)intro();
  else if(!CFG.country)askCountry();
  IAP.load();
+ if(ok&&S.rack){for(const[id,n]of Object.entries(S.rack))S.inv[id]=(S.inv[id]||0)+n;S.rack=null}
  if(ok&&S.savedAt)catchUp((Date.now()-S.savedAt)/1000);
- let last=Date.now();setInterval(()=>{const now=Date.now(),gap=(now-last)/1000;last=now;if(gap>5)catchUp(gap);else tick(Math.max(0,Math.min(1,gap)))},250);
+ let last=Date.now(),bank=0;setInterval(()=>{const now=Date.now(),gap=(now-last)/1000;last=now;if(D&&!D.over){if(gap>5)bank+=gap}else if(gap>5)catchUp(gap);else{if(bank){catchUp(Math.min(59,bank));bank=0}tick(Math.max(0,Math.min(1,gap)))}},250);
+ if(S.started)resume();
  initCloud();
  (async()=>{try{AI=window.claude?.use?await window.claude.use('sample'):null}catch(e){AI=null}})();
 }
 // Developer hook, only with ?dev in the address: lets tests jump between game states.
-if(new URLSearchParams(location.search).has('dev'))window.__dev={get S(){return S},set(o){Object.assign(S,o);sceneDirty=true;scene();render();hud()},scene,render};
+if(new URLSearchParams(location.search).has('dev'))window.__dev={get D(){return D},get seam(){return seam},openDrop,openSew,nextCustomer,newDay,showEvent,EVENTS,get S(){return S},set(o){Object.assign(S,o);sceneDirty=true;scene();render();hud()},scene,render};
 window.claude?.hot?.snapshot?.(()=>({S,draft,editId}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>

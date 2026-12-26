@@ -30,49 +30,11 @@ function wordmark() {
 const labels=['Loose Thread','Side Street','After Hours','Offcut','Good Chaos','Local Legend','High Voltage','Fresh Ink','Night Shift','Odd Stitch','Sun Damage','Wild Type'];
 function intro(){
   closeSheet();
-  const modal=$('modal');
-  modal.classList.add('on','launch');
-  modal.innerHTML=`<div class="titleScreen">
-    <div class="sky">${wordmark()}<div class="portrait">${avatarSVG()}</div></div>
-    <form id="introF">
-      <label for="bn">Name your brand</label>
-      <div class="nameInput"><input type="text" id="bn" maxlength="24" placeholder="Loose Thread" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
-       <button type="button" id="shuffle" aria-label="Suggest a brand name">${symbol('dice')}</button></div>
-      <button class="launchBtn" type="submit">Start my brand ${symbol('next')}</button>
-      <label class="skipStart"><input type="checkbox" id="skipStart"> Skip tutorial</label>
-    </form></div>`;
-  $('shuffle').onclick=()=>{$('bn').value=rnd(labels.filter(x=>x!==$('bn').value))};
-  $('introF').onsubmit=e=>{
-    e.preventDefault();
-    if(!CFG.country){CFG.country=guessCountry();saveCfg()}
-    S.brand=$('bn').value.trim()||'Loose Thread';
-    S.guide=!$('skipStart').checked;
-    S.started=true;
-    S.trend={g:'tee',label:'T-shirts are trending'};
-    draft=newDraft();
-    closeModal();scene();render();hud();save(true);
-    cue('start');
-  };
+  openPlay('title',`<div class="titleScreen"><div class="sky">${wordmark()}<div class="portrait">${avatarSVG({lv:0})}</div></div>
+    <div class="tBot"><button class="mega" data-p="begin">Play</button><button class="plain" data-p="skip">Skip the story</button></div></div>`);
 }
-
-// Short, non-musical UI effects. Only initialize audio in response to a gesture.
-let fxContext;
-function cue(type='tap') {
-  if(CFG.sound===false || quiet)return;
-  try{
-    fxContext??=new (window.AudioContext||window.webkitAudioContext)();
-    const c=fxContext, t=c.currentTime;
-    if(c.state==='suspended')c.resume().catch(()=>{});
-    const [f,end,duration,level]=({
-      tap:[390,190,.06,.044], clean:[460,1040,.12,.055], win:[530,1580,.26,.072],
-      start:[260,650,.19,.05], miss:[160,90,.12,.045], hit:[710,1110,.11,.06]
-    })[type];
-    const osc=c.createOscillator(), gain=c.createGain();
-    osc.type='triangle';osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);
-    gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level,t+.005);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    osc.connect(gain).connect(c.destination);osc.start(t);osc.stop(t+duration+.01);
-  }catch{}
-}
+// Old effect names used around the shop, played by sound.js.
+function cue(type='tap'){if(!quiet)SFX.play({clean:'whoosh',start:'levelup',miss:'angry',hit:'deal'}[type]||type)}
 document.addEventListener('click',e=>{
   if(e.target.closest('button:not(.mess,.stitchBtn,.launchBtn)'))cue();
 },true);
@@ -91,26 +53,18 @@ function clean(m){
   if(!m||!S.mess.includes(m.dataset.m))return;
   S.mess=S.mess.filter(x=>x!==m.dataset.m);
   cue(!S.mess.length?'win':'clean');
+  const f=S.mess.length===5||Math.random()<.75?rnd(FINDS):null;
+  if(f){const c=fxApply({cash:f.cash,fol:f.fol,stock:f.stock,gold:f.gold});toast(f.t)}
   burst(m,'+4% speed');
   m.remove(); _pose=poseKey(); save(true);hud();
 }
-function skipGuide(){
-  S.guide=false;save(true);hud();
-}
-function guideStep(){
-  if(S.stats.sold)return 5;
-  if(S.selling.length||S.done.length||stored())return 4;
-  if(S.queue.length||S.designs.length)return 3;
-  if(S.mess.length)return 1;
-  return 2;
-}
-function tutorial() {
-  popup(`<button class="px" data-close aria-label="Close">${UI_IC.x}</button><h2>First drop</h2>
-   <ol class="instructions"><li><b>Tidy up.</b> Tap the six sparkling items for faster sewing and a $20 reward.</li>
-    <li><b>Design.</b> Pick your colors and logo, then save the piece.</li>
-    <li><b>Sew.</b> Make one to start. Tap Stitch in the green zone to finish faster, or let the timer run.</li>
-    <li><b>Sell.</b> List your piece. Post it on Fitly to reach more buyers. High prices can slow sales.</li></ol>
-    <p>Tap your brand to see goals and customer orders. Tap your character to wear your designs.</p>
+function tutorial(){
+  popup(`<button class="px" data-close aria-label="Close">${UI_IC.x}</button><h2>How it works</h2>
+   <ol class="instructions"><li><b>Sew.</b> Trace the seam, then stamp the logo. Neat work makes buyers pay more.</li>
+    <li><b>Drop.</b> Give people what they ask for. Hold the piece to raise the price and let go before they walk away.</li>
+    <li><b>Read the face.</b> Sweating means the price is nearly too high. That is the best moment to sell.</li>
+    <li><b>Sell out</b> for a bonus, and pick a new card every night.</li>
+    <li><b>Every 5th day</b> somebody wants a fight. Be ready.</li></ol>
     <button class="btn go big" data-close>Got it</button>`);
 }
 
@@ -141,15 +95,14 @@ function orderCard(){
 function doOrder(){
   const o=S.order;if(!o)return;
   if(orderReady()){
-    S.cash+=o.bonus;S.fol+=o.count*3;S.orders++;
+    uiAt=performance.now()+300;S.cash+=o.bonus;S.fol+=o.count*3;S.orders++;
     cue('win');burst($('hCash'),'+'+money(o.bonus));startOrder();save(true);render();hud();
     return;
   }
   const d=S.designs.find(x=>x.garment===o.garment);
   if(d){
     selMake=d.id;makeQty=1;
-    if(S.done.includes(d.id)||S.inv[d.id]||S.selling.some(l=>l.id===d.id))return act('tab','shop');
-    return go('workshop');
+    return S.done.includes(d.id)||S.inv[d.id]?openDrop():openSew(d.id);
   }
   if(editId||draft.garment!==o.garment){editId=null;draft=newDraft(o.garment)}
   designPage='piece';go('design');
@@ -183,7 +136,7 @@ function hud(){
   $('hCash').classList.toggle('compact',balance.length>5);
   $('hFol').classList.toggle('compact',num(S.fol).length>4);
   $('hDay').textContent='Day '+S.day;
-  $('hDayBar').style.width=(S.dayT/DAY*100)+'%';
+  $('hDayBar').style.width=((S.day-1)%5+1)*20+'%';
   $('hBrand').textContent=S.brand||'Rags to Racks';$('hLoc').textContent=roomName();
   const g=GOALS[S.goal],goal=g?g.t+(g.r?' · +'+money(g.r):''):'All goals complete';
   if($('hGoal').textContent!==goal)$('hGoal').textContent=goal;
@@ -192,94 +145,3 @@ function hud(){
   if($('trend').title!==t){$('trend').title=t;$('trend').setAttribute('aria-label',t)}
   updReady();
 }
-
-// Only replace controls when the action changes. A running timer never swallows a tap.
-let actionKey='', stitchStart=0, streak=0, lastHit=-1000, lastQueue=null;
-const calmMode=()=>CFG.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
-function nextTask(){
-  const q=S.queue[0],l=S.selling[0],o=S.order;
-  if(S.done.length){
-    const free=chFree();
-    return ['finished',S.done.length+' ready',free?'List now or store for later.':'All spots busy. Store or manage.',free?'Sell':'Manage',free?'sellAll':'finished'];
-  }
-  if(q&&!paused)return ['stitch',FAC()?'Production':'Sewing','Tap when the needle hits green.','Stitch','stitch'];
-  if(orderReady())return ['bonus','Order complete!',`+${o.count*3} fans · ${o.customer} loves it.`,'+'+money(o.bonus),'order'];
-  if(l)return ['market','Finding a buyer',S.postCD||l.promoted?'Keep sewing while you wait.':'Post on Fitly to sell faster.',S.postCD||l.promoted?'Sew more':'Promote',S.postCD||l.promoted?'again':'promo'];
-  if(stored())return ['stored','In storage','Fill your available sale spots.','List now','fillSpots'];
-  if(S.guide&&S.stats.sold)return ['success','First sale!',`You earned ${money(S.stats.rev)}. New orders unlocked.`,'Let’s go','skipGuide'];
-  if(S.mess.length&&!S.stats.made&&!S.designs.length)return ['mess','Clean your room','Tap the sparkling items. +$20','Tidy '+(6-S.mess.length)+'/6','tidy'];
-  if(!S.designs.length)return ['design','Your first drop','Pick a style and save it.','Design','designNow'];
-  if(S.cash<Math.min(...S.designs.map(unitCost)))return ['help','Short on cash?','Mend a neighbor’s shirt for $8.','Mend','mend'];
-  if(o)return ['order',orderText(),`Order ${o.made}/${o.count} · ${money(o.bonus)} bonus`,'Make it','order'];
-  return ['sew','Ready to sew','Start with one piece.','Sew now','again'];
-}
-function updReady(){
-  if(!S.started)return;
-  const el=$('ready'),[key,title,desc,label,action]=nextTask(),step=guideStep(),q=S.queue[0];
-  const calm=calmMode(),showGuide=S.guide&&step<=4;
-  const signature=[key,title,desc,label,S.guide,step,calm,S.done.at(-1),q?.id,paused].join('|');
-  if(q!==lastQueue){lastQueue=q;streak=0;stitchStart=performance.now();lastHit=-1000}
-  if(actionKey!==signature){
-    actionKey=signature;
-    const isSew=key==='stitch',isFin=key==='finished';
-    const icon=({success:'goal',order:'shop',bonus:'cash',design:'design',stored:'storage',market:'shop',mess:'bolt'})[key]||'workshop';
-    el.dataset.task=key;
-    el.innerHTML=`${showGuide?`<div class="teach"><span>First drop &nbsp; ${step} / 4</span><div>${[1,2,3,4].map(i=>`<i class="${i<=step?'lit':''}"></i>`).join('')}</div><button data-a="skipGuide">Skip tutorial</button></div>`:''}
-      <div class="taskRow">
-       ${isSew?'':`<button class="taskIcon" aria-label="${isFin?'Finished pieces':'Brand and goals'}" data-a="${isFin?'finished':'brand'}">${isFin?garmentSVG(designById(S.done.at(-1)),{lite:true}):symbol(icon)}</button>`}
-       <div class="taskText"><strong>${esc(title)}<span id="timeLeft"></span></strong>
-        ${isSew?`<div class="gauge" aria-hidden="true"><i id="progressFill"></i></div>`:''}
-        <span id="advice">${calm&&isSew?'Tap Stitch for a boost.':desc}</span>
-        ${!calm&&isSew?'<div class="meterGame"><div></div><i id="needle"></i></div>':''}
-       </div>
-       <button data-a="${action}" class="taskBtn ${isSew?'stitchBtn':''}">${label}</button>
-       ${isFin&&action==='sellAll'?'<button class="hold" data-a="putAway">Store</button>':''}
-      </div>`;
-  }
-  if(key==='stitch'){
-    if(!needleFrame&&!sheetOpen&&!calm)needleFrame=requestAnimationFrame(moveNeedle);
-    const d=designById(q.id),remain=Math.ceil(unitTime(d)*(1-q.prog)/(speed()*workers()));
-    $('timeLeft').textContent=' · '+remain+'s'+(streak>1?' · ×'+streak:'');
-    $('progressFill').style.width=(q.prog*100)+'%';
-  }else if(key==='market'){
-    const remaining=Math.min(...S.selling.map(l=>l.T-l.t));
-    $('timeLeft').textContent=' · '+Math.ceil(remaining)+'s';
-  }
-}
-function needleAt(t){
-  const phase=(t-stitchStart)/1100%2;
-  return phase<=1?phase:2-phase;
-}
-let needleFrame=0;
-function moveNeedle(t){
-  const needle=$('needle');
-  if(!needle||sheetOpen||calmMode()){needleFrame=0;return}
-  needle.style.left=needleAt(t)*100+'%';
-  needleFrame=requestAnimationFrame(moveNeedle);
-}
-function stitch(){
-  const q=S.queue[0],now=performance.now();
-  if(!q||paused||now-lastHit<480)return;
-  // Sample the frame the player actually saw, even on a busy web view.
-  const visible=parseFloat($('needle')?.style.left);
-  const dist=Math.abs((Number.isFinite(visible)?visible/100:needleAt(now))-.5),calm=calmMode();
-  lastHit=now;
-  if(!calm&&dist>.19){
-    streak=0;cue('miss');burst($('needle'),'Try again');return;
-  }
-  const perfect=!calm&&dist<=.065;
-  streak=Math.min(5,streak+1);
-  const power=(perfect?6:3)+.5*(streak-1);
-  q.prog=Math.min(1,q.prog+power/unitTime(designById(q.id)));
-  cue(perfect?'win':'hit');burst(document.querySelector('.stitchBtn'),perfect?'Perfect! +'+power:'Nice! +'+power);
-  // Consume a completed unit through the same capacity, stats and auto-list checks.
-  tick(0);save(true);
-}
-
-
-// A touch click can arrive after the indicator has moved past the target.
-document.getElementById('ready').addEventListener('pointerdown',event=>{
-  if(event.isPrimary && event.button===0 && event.target.closest('.stitchBtn')){
-    event.preventDefault();stitch();
-  }
-});
