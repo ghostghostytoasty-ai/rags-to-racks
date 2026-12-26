@@ -343,20 +343,3 @@ body.sheet-open #toasts{top:calc(var(--sat) + 6px)}
 @media(prefers-reduced-motion:reduce){.reward i{display:none}}
 .calm .reward i{display:none}
 .dz .pv{grid-template-rows:minmax(0,1fr)}
-
-/* Surprise Me row and logo graphic picker */
-.surRow{flex:none;display:flex;gap:8px;padding:10px 0 2px}
-.surRow button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;border:3px solid var(--plum);font:400 19px/1 var(--face);color:var(--plum);cursor:pointer}
-.surRow button:active{transform:translateY(2px)}
-.surBtn{flex:1;background:linear-gradient(180deg,#ff9ac4,#ff6fa6);box-shadow:0 4px 0 var(--plum)}
-.surNext{padding:0 14px;background:#fff9dc;box-shadow:0 4px 0 var(--plum)}
-.surRow svg{width:26px;height:26px;display:block}
-#pv.dealt>svg{animation:dealt .38s cubic-bezier(.2,1.5,.4,1)}
-@keyframes dealt{from{transform:rotate(-7deg) scale(.82)}}
-.calm #pv.dealt>svg{animation:none}
-#sheet .seg.igroups{margin-top:8px;gap:6px}
-#sheet .seg.igroups button{min-height:40px;padding:6px 12px}
-#sheet .seg.icons.arts{margin-top:8px}
-#sheet .seg.icons.arts button{width:58px;height:58px;padding:5px;background:#fff9ee}
-#sheet .seg.icons.arts button[aria-pressed=true]{background:#ffdf79;border-color:var(--plum)}
-@media(max-height:620px){.surRow{padding-top:6px}.surRow button{min-height:40px;font-size:17px}}

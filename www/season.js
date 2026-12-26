@@ -250,8 +250,26 @@ function nextPanel(){
   const pr=playEl().querySelector('.person');if(pr)pr.dataset.mood=o.who==='grub'?'mad':'happy';
   SFX.play(o.who==='grub'?'knock':'flip');
 }
+const QCOL=['#1d1d1f','#f3f1ec','#c8262c','#e2631f','#f2c230','#3ca35a','#2747a8','#e8a7b8'],QIC=['bolt','skull','flame','heart','star','crown','smile','none'];
+let qName='';
+function quickDesign(){
+  editId=null;draft=newDraft('tee');draft.color='#c8262c';draft.place='big';qName=S.brand&&S.brand!=='BRAND'?S.brand:rnd(labels);setTeeName();drawQuick();
+}
+function setTeeName(){S.brand=qName.trim()||'Loose Thread';draft.logo.text=S.brand;const dk=lum(draft.color)<.55;draft.logo.tc=dk?'#fff3d9':'#23172c';draft.logo.ic=cdist(draft.color,'#ffb532')<110?'#23172c':'#ffb532'}
+function drawQuick(){
+  const ic=QIC.filter(k=>k==='none'||ICONS[k]);
+  openPlay('quick',`<h2>Your first shirt</h2><div class="qTee" id="qTee">${avatarSVG({lv:0,top:draft,vb:'40 120 320 330'})}</div>
+   <div class="qPan"><label for="qN">Brand name</label><div class="nameInput"><input id="qN" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(qName)}"><button class="dice" data-p="mix2" aria-label="Shuffle everything">${symbol('dice')}</button></div>
+    <div class="qRow">${QCOL.map(c=>`<button data-p="tee" data-v="c:${c}" aria-label="${colorName(c)}" aria-pressed="${draft.color===c}" style="background:${c}"></button>`).join('')}</div>
+    <div class="qRow ic">${ic.map(k=>`<button data-p="tee" data-v="i:${k}" aria-label="${k==='none'?'No graphic':k}" aria-pressed="${draft.logo.icon===k}">${k==='none'?'Aa':`<svg viewBox="0 0 100 100"><path d="${ICONS[k]}" fill="currentColor" fill-rule="evenodd"/></svg>`}</button>`).join('')}</div>
+    <button class="mega" data-p="made">Sew it ${symbol('next')}</button></div>`);
+  $('qN').oninput=e=>{qName=e.target.value;setTeeName();teeShow()};
+}
+const teeShow=()=>{$('qTee').innerHTML=avatarSVG({lv:0,top:draft,vb:'40 120 320 330'})};
+function qdSet(v){const[k,x]=[v[0],v.slice(2)];if(k==='c')draft.color=x;else draft.logo.icon=x;setTeeName();teeShow();document.querySelectorAll('.qRow button').forEach(b=>{const[t,y]=[b.dataset.v[0],b.dataset.v.slice(2)];b.setAttribute('aria-pressed',t==='c'?y===draft.color:y===draft.logo.icon)});SFX.play('pop')}
+function shuffleTee(){draft.color=rnd(QCOL.filter(c=>c!==draft.color));draft.logo.icon=rnd(QIC.filter(k=>ICONS[k]&&k!==draft.logo.icon));draft.logo.font=rnd(FONTS.slice(0,7))[0];draft.logo.layout=rnd(['stacked','badge','stacked']);qName=rnd(labels.filter(l=>l!==qName));setTeeName();drawQuick();$('qTee').classList.add('wob');SFX.play('card')}
 function firstTee(){
-  setTeeName();const d=clone(draft);d.name=defName(d);d.id='d'+Date.now().toString(36);S.designs.push(d);S.listed[d.id]=true;S.price[d.id]=Math.round(fair(d));S.brandLogo=logoOf(d);S.av.top=d.id;hudLogo();selMake=d.id;
+  setTeeName();const d=clone(draft);d.name=defName(d);d.id='d'+Date.now().toString(36);S.designs.push(d);S.listed[d.id]=true;S.price[d.id]=Math.round(fair(d));S.brandLogo=clone(d.logo);S.av.top=d.id;hudLogo();selMake=d.id;
   if(!CFG.country){CFG.country=guessCountry();saveCfg()}
   S.started=true;S.trend=S.trend||{g:'tee',label:'T-shirts are hot right now'};S.rent=RENT;save(true);sceneDirty=true;
   sewMix=[d.id];sewQty=5;startSeam();

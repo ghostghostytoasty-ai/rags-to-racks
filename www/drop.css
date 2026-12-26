@@ -78,8 +78,8 @@
 #play.craft .pTop{background:#25192e;padding-bottom:12px}
 .mat{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:8px}
 #cSvg{width:100%;height:100%;max-height:min(100%,118vw);overflow:visible;touch-action:none}
-#cSvg .ghost{opacity:.5;filter:grayscale(.65) brightness(1.25);transition:.35s}
-#cSvg.sewn .ghost{opacity:1;filter:none}
+.ghost{opacity:.5;filter:grayscale(.65) brightness(1.25);transition:.35s}
+.sewn .ghost{opacity:1;filter:none}
 .sewn{animation:thump .5s}@keyframes thump{35%{scale:1.07}}
 #cGuide{fill:none;stroke:#fff6dc;stroke-width:7;stroke-dasharray:3 17;stroke-linecap:round}
 #cDone{fill:none;stroke:#ffca3c;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 #23172c)}
