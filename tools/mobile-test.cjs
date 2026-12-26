@@ -58,6 +58,20 @@ test('mobile layouts, first sale, storage, orders and migration', async () => {
       assert.equal((await state()).designs[0].id,id);
       assert((await state()).order);
       assert.equal((await state()).guide,false);
+      if(width===402){
+        await set({cash:50000});
+        await tap('#scene .player');
+        const looks=new Set();
+        for(let lv=0;lv<=4;lv++){
+          if(lv)await tap('#panel [data-a=upMe]');
+          assert.equal((await state()).me,lv);
+          looks.add(await page.locator('.mehero .avsvg').innerHTML());
+        }
+        assert.equal(looks.size,5);
+        await tap('#sheetX');
+        await page.reload();
+        assert.equal((await state()).me,4);
+      }
       for(let loc=0;loc<5;loc++){
         await set({loc,rm:4,cash:980000,helpers:2,owned:['sew1']});
         await page.waitForFunction(()=>document.querySelector('.plate').naturalWidth>0);

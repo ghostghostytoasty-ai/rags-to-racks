@@ -37,8 +37,8 @@ function workPose(d) {
      <path d="M-45 515H102M160 515H392" stroke="#db864b" stroke-width="5"/>
      <g class="cloth"><path d="M83 468Q120 445 288 467L322 501L313 599L255 572L149 592L124 504Z" fill="${d.color}"/><path d="M120 475L275 481L308 504L299 565" fill="none" stroke="${lum(d.color)<.5?'#ffefd3':'#241633'}" stroke-width="4" stroke-dasharray="10 8"/></g>
      ${ma?sewMachine(-22,321,1.91,has('indus')):''}
-     <path d="M80 432 Q56 465 100 476 L147 483 Q170 467 151 447 L110 449 L107 422" fill="${sk}"/>
-     <g class="${ma?'hr':'stitch'}"><path d="M329 426 Q365 472 303 481L260 477Q237 459 264 446L298 447L293 428" fill="${sk}"/>
+     <path d="M${S.me<2?102:87} 423 Q78 473 114 479 L162 483 Q185 468 166 447 L134 449 L${S.me<2?133:120} 425" fill="${sk}"/>
+     <g class="${ma?'hr':'stitch'}"><path d="M${S.me<2?298:313} 425 Q322 476 286 481L251 477Q228 459 255 446L266 447L${S.me<2?267:280} 425" fill="${sk}"/>
      ${ma?'':'<path d="M262 459L218 475" stroke="#fff" stroke-width="5"/><path d="M262 459Q226 550 197 474" fill="none" stroke="#fa594c" stroke-width="5"/>'}</g>
      <path d="M352 433h45v54h-45z" fill="#df374e"/><path d="M346 434h55 M346 486h55" stroke="#ffda8c" stroke-width="10"/>
     </g></svg>`;

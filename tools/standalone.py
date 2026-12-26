@@ -19,11 +19,11 @@ def inline_game(html):
                  lambda m: 'url(' + uri(WWW / m[1], 'font/woff2') + ')', css)
     html = html.replace('<link rel="stylesheet" href="fonts/fonts.css">', '')
     html = html.replace('<link rel="stylesheet" href="mobile.css">', '<style>' + css + '</style>')
-    html = re.sub(r'<script src="([\w-]+\.js)"></script>',
+    html = re.sub(r'<script src="([\w-]+\.js)(?:\?v=\d+)?"></script>',
                   lambda m: '<script>\n' + (WWW / m[1]).read_text() + '\n</script>', html)
     images = {p.stem: uri(p, 'image/webp') for p in (WWW/'art').glob('*.webp')}
     html = html.replace('<link rel="preload" as="image" href="art/bedroom.webp">', '')
-    html = html.replace('art/icon.png', uri(WWW/'art/icon.png', 'image/png'))
+    html = html.replace('art/icon.png?v=14', uri(WWW/'art/icon.png', 'image/png'))
     html = html.replace('art/bedroom.webp', images['bedroom'])
     source = 'const plate=()=>`art/${ROOMS[S.loc]}.webp`;'
     assert source in html

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Rags to Racks</title>
 <link rel="preload" as="image" href="art/bedroom.webp">
-<link rel="icon" href="art/icon.png">
+<link rel="icon" href="art/icon.png?v=14">
 <meta name="claude:search" content="A clothing brand tycoon game. You start broke in a messy bedroom, design your own streetwear (hoodies, jeans, puffer jackets, caps and more) with custom colors, fits and logos, sew it, price it and sell it. Earn money to buy machines, hire helpers and move from a garage to a loft, a warehouse and finally your own factory. Includes an AI logo assistant.">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>
@@ -414,8 +414,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0
 <div id="toasts" role="status"></div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 
-<script src="character.js"></script>
-<script src="room.js"></script>
+<script src="character.js?v=14"></script>
+<script src="room.js?v=14"></script>
 <script src="studio.js"></script>
 <script>
 /* ================= DATA ================= */
@@ -544,10 +544,10 @@ const eqSpd=e=>e.spd*(1+.2*(eqLv(e.id)-1));
 const eqQ=e=>e.q*(1+.2*(eqLv(e.id)-1));
 const eqFx=e=>{const l=Math.max(1,eqLv(e.id)),f=k=>1+.2*(k-1),a=[];if(e.spd)a.push(['Speed',`+${Math.round(e.spd*f(l)*100)}%`,`+${Math.round(e.spd*f(l+1)*100)}%`]);if(e.q)a.push(['Quality',`+${(e.q*f(l)).toFixed(1)}`,`+${(e.q*f(l+1)).toFixed(1)}`]);return a};
 const ME=[
- {n:'Shower and a haircut',p:40,d:'Clean shirt, clean face. People take you seriously now.'},
- {n:'Proper meals',p:250,d:'No more instant noodles. You fill out a bit.'},
- {n:'Gym and new sneakers',p:1500,d:'You look like someone who runs a brand.'},
- {n:'Boss look',p:12000,d:'Gold chain, sharp fit, zero stress.'}
+ {n:'Shower and a haircut',p:40,d:'A shave, a fresh fade and a clean tee.'},
+ {n:'Proper meals',p:250,d:'You fill out a little. Add a jacket and a gold stud.'},
+ {n:'Gym and new sneakers',p:1500,d:'Broader shoulders, a varsity jacket and fresh kicks.'},
+ {n:'Boss look',p:12000,d:'A tailored blazer, gold pendant and matching sneakers.'}
 ];
 const SKIN=['#f3aa74','#f2cfb0','#e0b08a','#c68e63','#9c6840','#6e4529','#4a2d1b'];
 const HAIRC=['#46243a','#1c1512','#4a2d1a','#8a5a2c','#d8ae62','#b5432a','#8d8d92','#3558c9','#d95f9b'];
