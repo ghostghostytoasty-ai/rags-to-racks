@@ -4,5 +4,8 @@
   "webDir": "www",
   "backgroundColor": "#2c2038",
   "ios": { "contentInset": "never" },
-  "android": { "backgroundColor": "#2c2038" }
+  "android": { "backgroundColor": "#2c2038" },
+  "plugins": {
+    "NativePurchases": { "autoFinishTransactions": false }
+  }
 }

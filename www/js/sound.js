@@ -106,9 +106,12 @@ const SFX = (() => {
   const brass = (t, ms, d, g) => ms.forEach((m, i) => tone(t, d, { f: hz(m), g: g / Math.sqrt(ms.length), a: .02, hold: d * .45, wave: 'sawtooth', cents: i * 5 - 6, lp: 2600, lpTo: 700, echo: .25 }));
   const thud = (t, f, g, d = .16) => { tone(t, d, { f: f * 2.4, to: f, sweep: .5, g }); tone(t, d * .5, { f: f * 4, to: f * 2, g: g * .35, wave: 'triangle' }); };
   const knockWood = (t, f, g) => { tone(t, .07, { f, to: f * .8, g, wave: 'triangle' }); hiss(t, .03, { f: f * 2.5, q: 2, g: g * .8 }); };
+  // Soft "aah": three slightly detuned voices per note through a vowel-like filter.
+  const choir = (t, ms, d, g) => ms.forEach((m, i) => [-9, 8].forEach(c => tone(t + i * .03, d, { f: hz(m), g: g / ms.length, a: .22, hold: d * .45, wave: 'sawtooth', cents: c + i * 2, lp: 1500, lpTo: 700, q: 1.6, echo: .5 })));
   const run = (t, ms, gap, f) => ms.forEach((m, i) => f(t + i * gap, m, i));
   const duck = (t, to, d) => { glide(duckG.gain, to, .025, t); duckG.gain.setTargetAtTime(1, t + d, .22); };
-  let coinRun = 0, trim = 1;
+  let coinRun = 0, trim = 1, upRun = 0, tillHot = 0, tillNote = 0;
+  const LADDER = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // F major pentatonic, two octaves
   // Loudness trims, measured through a phone speaker band so short noises are not lost under the beat.
   const TRIM = { tap: 1.3, card: 2.1, flip: 1.8, snip: 2, whoosh: 1.7, slam: 1.35, stamp: 1.35, knock: 1.3, tick: 1.35, tock: 1.35, print: 1.4, heartbeat: 1.5, thief: 1.35, phone: 1.4, crowd: 1.15, win: .85, soldout: .85, legendary: .9 };
 
@@ -117,9 +120,9 @@ const SFX = (() => {
     tap: t => { const f = rnd(560, 640); tone(t, .055, { f, to: f * .62, g: .3, wave: 'triangle' }); hiss(t, .014, { f: 3200, g: .14 }); },
     whoosh: t => { hiss(t, .15, { f: 420, to: 2300, g: .5, a: .09, q: 1.4 }); hiss(t + .1, .2, { f: 2300, to: 600, g: .4, a: .04, q: 1.4 }); },
     coin(t) {                                        // quick coins climb the scale, like a combo
-      coinRun = t - (last.coinAt || -9) < .9 ? Math.min(coinRun + 1, 9) : 0; last.coinAt = t;
-      const m = 77 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][coinRun];
-      tone(t, .07, { f: hz(m), g: .2, wave: 'triangle' }); chime(t + .055, m + 5, .2, .32);
+      coinRun = t - (last.coinAt || -9) < .9 ? coinRun + 1 : 0; last.coinAt = t;
+      const k = coinRun < 8 ? coinRun : [7, 5, 6, 4][coinRun % 4], g = .2 * Math.max(.45, 1 - coinRun * .06), m = 77 + LADDER[k]; // after eight it wanders softly instead of screaming
+      tone(t, .07, { f: hz(m), g, wave: 'triangle' }); chime(t + .055, m + 5, g, .32);
     },
     cash(t, a) {
       hiss(t, .035, { f: 2600, g: .4 }); thud(t + .02, 130, .25 + a * .2, .1); hiss(t + .07, .05, { f: 4200, g: .25 });
@@ -127,6 +130,43 @@ const SFX = (() => {
       for (let i = 0, n = Math.round(a * 9); i < n; i++) chime(t + .2 + i * .05, 77 + [0, 4, 7, 12, 9, 16, 12, 19, 24][i], .1 + a * .05, .22);
       if (a > .6) { duck(t, .6, .4); hiss(t + .2, .5 * a, { f: 7000, type: 'highpass', g: .1, a: .05 }); }
     },
+    // Every sale in the shop. Full "ching" when it is quiet, a small tick of a bell when sales pour in.
+    till(t, a) {
+      tillHot = Math.min(6, tillHot * Math.exp(-(t - (last.tillAt ?? -9)) / 1.4) + 1); last.tillAt = t;
+      const g = (.2 + a * .06) / Math.sqrt(tillHot); tillNote = (tillNote + pick([1, 2, 3])) % 5;
+      const m = 84 + [0, 5, 2, 9, 7][tillNote];
+      if (tillHot < 2.2) { hiss(t, .022, { f: 3000, g: g * 1.1 }); thud(t, 150, g * .7, .06); }
+      chime(t + .02, m, g, tillHot < 2.2 ? .42 : .2, .25); if (tillHot < 1.6) chime(t + .085, m + 5, g * .8, .45);
+    },
+    // Buying levels: quick repeats climb the ladder, a pause starts it again.
+    upgrade(t, a) {
+      upRun = t - (last.upAt ?? -9) < 1.1 ? upRun + 1 : 0; last.upAt = t;
+      const k = upRun < 11 ? upRun : 8 + upRun % 3, m = 65 + LADDER[k], g = .34 - k * .012;
+      thud(t, 118 + k * 5, .26, .08); pluck(t + .008, m, g, .2); pluck(t + .05, m + 7, g * .55, .22);
+      chime(t + .05, m + 12, .07 + a * .05, .3, .4); if (k > 4) hiss(t + .03, .1, { f: 7000, type: 'highpass', g: .04 });
+    },
+    milestone(t) {
+      duck(t, .45, .8); hiss(t, .2, { f: 700, to: 4500, g: .22, a: .16, q: 1.2 }); run(t, [65, 69, 72, 77], .05, (u, m) => pluck(u, m, .3, .14));
+      brass(t + .22, [65, 72, 77, 81], .62, .4); thud(t + .22, 82, .55, .2); choir(t + .22, [77, 81], .7, .1);
+      run(t + .28, [89, 93, 96, 101], .06, (u, m) => chime(u, m, .11, .5, .5));
+    },
+    hire(t) {
+      const f = 340; tone(t, .08, { f, to: f * 2.5, g: .42 }); tone(t + .1, .09, { f: f * 1.25, to: f * 3.2, g: .38 });
+      run(t + .2, [72, 77, 81], .075, (u, m) => pluck(u, m, .3, .22)); chime(t + .35, 89, .14, .5, .5); hiss(t + .2, .03, { f: 1500, g: .25 }); hiss(t + .28, .03, { f: 1650, g: .22 });
+    },
+    floor(t) {                                       // a storey drops in: rumble, four blocks, then light from above
+      duck(t, .3, 1.8); hiss(t, .95, { f: 170, to: 320, type: 'lowpass', g: .75, a: .3, hold: .3 }); tone(t, .9, { f: 46, to: 62, g: .28, a: .25, hold: .3, wave: 'triangle' });
+      [.16, .36, .54, .7].forEach((w, i) => { knockWood(t + w, 200 + i * 45, .22); thud(t + w, 78 + i * 12, .3, .1); });
+      thud(t + .92, 62, .75, .3); hiss(t + .92, .16, { f: 900, type: 'lowpass', g: .7 });
+      choir(t + .98, [65, 72, 77, 81], 1.5, .3); run(t + 1.05, [77, 81, 84, 89, 93], .08, (u, m) => chime(u, m, .12, .6, .6));
+    },
+    choir: t => { duck(t, .5, 1); choir(t, [65, 69, 72, 77], 1.5, .32); run(t + .1, [84, 89, 93], .12, (u, m) => chime(u, m, .1, .7, .6)); },
+    nope: t => { tone(t, .08, { f: hz(57), g: .3, wave: 'triangle' }); tone(t + .09, .13, { f: hz(54), g: .28, wave: 'triangle' }); },
+    bubble: t => { tone(t, .05, { f: hz(72), to: hz(77), g: .22 }); tone(t + .07, .09, { f: hz(79), to: hz(84), g: .24 }); },
+    trend: t => { [[0, 81], [.11, 81], [.22, 88]].forEach(([w, m], i) => { pluck(t + w, m, .3, i < 2 ? .1 : .4); pluck(t + w, m - 12, .16, .12); }); chime(t + .22, 93, .12, .6, .6); hiss(t, .24, { f: 900, to: 5200, g: .16, a: .18 }); },
+    versus: t => { duck(t, .3, 1.2); hiss(t, .3, { f: 500, to: 3200, g: .4, a: .24 }); [0, .16].forEach(w => thud(t + w, 74, .55, .14)); brass(t + .34, [50, 57, 62, 65], .9, .5); thud(t + .34, 58, .75, .34); hiss(t + .34, .5, { f: 5200, type: 'highpass', g: .13 }); },
+    honk: t => [[0, .12], [.17, .3]].forEach(([w, d]) => [65, 69].forEach(m => tone(t + w, d, { f: hz(m), g: .2, a: .012, hold: d * .6, wave: 'sawtooth', lp: 1700, lpTo: 1200 }))),
+    engine: t => { for (let i = 0; i < 14; i++) thud(t + i * .085 * (1 - i * .012), 64 + i * 1.6, .24 * Math.min(1, i / 3 + .4), .07); hiss(t, 1.2, { f: 240, to: 420, type: 'lowpass', g: .4, a: .15, hold: .5 }); },
     perfect: t => { duck(t, .6, .3); run(t, [77, 81, 84, 89], .055, (u, m, i) => { chime(u, m, .2 + i * .02, .3 + i * .15, .5); pluck(u, m - 12, .14); }); hiss(t + .16, .4, { f: 8000, type: 'highpass', g: .09, a: .03 }); },
     deal: t => { thud(t, 120, .4, .1); pluck(t + .03, 72, .3, .16); pluck(t + .12, 77, .34, .3); chime(t + .12, 89, .1, .3); },
     angry: t => { [[0, 58, .16], [.17, 54, .32]].forEach(([w, m, d]) => { tone(t + w, d, { f: hz(m), to: hz(m - 3), g: .34, a: .015, hold: d * .5, wave: 'sawtooth', lp: 1100, lpTo: 420, q: 3, vib: [17, 45] }); }); thud(t + .17, 85, .35, .15); },
@@ -168,7 +208,7 @@ const SFX = (() => {
     for (let i = 0; i < 3; i++) { const f = rnd(620, 900); hiss(t + i * .09, rnd(.5, .8), { f, to: f * 1.7, sweep: .5, g: 1 * k, a: .1, q: 14 }); }
     for (let i = 0; i < 12; i++) hiss(t + .1 + rnd(0, .95), .03, { f: rnd(1000, 1700), q: 1.5, g: rnd(.12, .3) * k });
   }
-  const GAP = { print: .035, crowd: .35, soldout: .5, fever: .5, legendary: .5, win: .5, lose: .5, cash: .06, phone: .3, rare: .2 };
+  const GAP = { print: .035, crowd: .35, soldout: .5, fever: .5, legendary: .5, win: .5, lose: .5, cash: .06, phone: .3, rare: .2, till: .07, coin: .03, upgrade: .045, milestone: .25, floor: .8, choir: .5, versus: .5, engine: .5, trend: .4, hire: .12, nope: .15 };
   function play(name, amount) {
     if (!C && !muted() && navigator.userActivation && navigator.userActivation.isActive) unlock();
     if (!ready() || !Object.prototype.hasOwnProperty.call(FX, name)) return;
@@ -232,7 +272,7 @@ const SFX = (() => {
   const MAJ = [0, 2, 4, 7, 9];                       // F pentatonic (also D minor pentatonic), hard to play a wrong note
   // Each bar: [bass note, chord notes]. Moods share the key so the effects still fit.
   const MOODS = {
-    home: { bpm: 72, swing: .16, vol: .42, bars: [[41, [57, 60, 64, 67]], [38, [53, 57, 60, 64]], [46, [53, 57, 62, 65]], [36, [55, 58, 62, 64]]] },
+    home: { bpm: 86, swing: .18, vol: .4, bars: [[41, [57, 60, 64, 67]], [38, [53, 57, 60, 64]], [46, [53, 57, 62, 65]], [36, [55, 58, 62, 64]]] },
     drop: { bpm: 88, swing: .2, vol: .62, bars: [[43, [58, 62, 65, 69]], [36, [58, 62, 64, 69]], [41, [57, 60, 64, 67]], [38, [57, 60, 64, 65]]] },
     boss: { bpm: 104, swing: .1, vol: .62, bars: [[38, [57, 60, 64, 65]], [46, [57, 62, 65, 69]], [43, [58, 62, 65, 67]], [45, [55, 61, 64, 67]]] }
   };
@@ -271,9 +311,14 @@ const SFX = (() => {
       melodyOn() && melody(t, bar, s);
       if (Math.random() < .1) hiss(t + rnd(0, .1), .006, { beat: 1, f: rnd(2500, 6000), g: rnd(.02, .06) }); // vinyl dust
       if (mood === 'home') {
-        if (s === 0) { chord(t, notes, .1, 2.6); bass(t, root, 1.5, .12); }
-        if (s === 10 && bar % 2) chord(t, notes.slice(1), .055, 1.3);
-        if (lvl >= 1 && (s === 4 || s === 12)) drum.rim(t, .07);
+        // A strolling groove: soft chords, a bass that walks, a shaker. Busy enough to smile, quiet enough for hours.
+        if (s === 0) { chord(t, notes, .095, 1.9); bass(t, root, .55, .15); }
+        if (s === 6) chord(t, notes.slice(1), .05, .4);
+        if (s === 10) { bass(t, root + (bar % 2 ? 7 : 12), .3, .09); if (bar % 2) chord(t, notes.slice(1), .055, .9); }
+        if (s === 14 && bar % 2) bass(t, nextRoot + pick([-2, 2]), .2, .08);
+        if (s % 2 === 0) drum.hat(t, s % 4 ? .035 : .018, .03);
+        if (s === 4 || s === 12) drum.rim(t, .05 + (lvl >= 1) * .02);
+        if (bar % 8 >= 4 && s === 0) drum.kick(t, .16);
         if (lvl >= 2 && (s === 0 || s === 10)) drum.kick(t, .22);
         if (lvl >= 3 && s % 4 === 2) drum.hat(t, .05);
         return;

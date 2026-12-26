@@ -2,7 +2,7 @@
 // venueSVG(loc) is the 800x1200 scene. stallSVG(loc,brand,color) is the 800x300 counter in front of it.
 // On a phone only x 100 to 700 is visible, so the good stuff lives there.
 // Groups that CSS may animate: v-sway (hangs, swings), v-blink (lights), v-drift (floats).
-const VENUES=['Street corner','Flea market','Pop-up shop','Flagship store','Runway arena'];
+const VENUES=['Thread Street','Pier Market','Neon Pop-Up','Rue Royale Flagship','Mega Arena']; // one per city, see CITYVENUE in drop.js
 const [venueSVG,stallSVG]=(()=>{
   const K='#23172c', CREAM='#fff1d6', YEL='#ffc541', TOM='#f95348', TEAL='#67dcd3';
 
