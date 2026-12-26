@@ -1,40 +1,12 @@
-# Rags to Racks: handoff notes
+# Mobile edition 1.3
 
-A clothing-brand tycoon game, currently a single self-contained HTML file (`rags-to-racks.html`): HTML + CSS + vanilla JS, with no build step. Open it in a browser to play.
+The current game ships directly from www. See README.md for testing and release tasks.
 
-## Structure (all inside the one `<script>` block)
-- **DATA**: garments `G`, fabrics, palettes, fonts, icons, equipment `EQ`, locations `LOC`, storage `STORE`, sales channels `CH`, marketing `MK`, goals `GOALS`.
-- **STATE**: `S` (save object, see `fresh()`), plus the `draft` design being edited.
-- **GARMENT SHAPES / RENDER**: `shapeTop`, `shapePants`, `shapeCap`, `shapeBeanie` and `garmentSVG()`, which draws garments as SVG with shading, textures, seams and logos.
-- **LOGO**: preset layouts (`logoInner`), free drag placement (`freeLogo`), and a drawing pad / photo upload saved as data URLs.
-- **ECONOMY**: quality, cost, sew time, fair price, sale time (30–90 s), sale spots, storage capacity.
-- **SCENE**: `scene()` draws the room (bedroom → garage → loft → warehouse → factory) as SVG.
-- **UI PANELS**: Design, Workshop, Shop, Storage, Upgrades, Brand.
-- **LOOP**: `tick(dt)` runs every 250 ms (sewing, finished table, listings, daily rent and wages, trends, goals).
-
-## Version 1.2: player, room levels, social
-- **Player** (`avatarSVG`): `S.me` (0-4) is his level, `S.av` his skin, hair and what he wears. `top`, `pants` and `hat` hold design ids, so he can wear the player's own clothes. He sits and sews when the queue runs (`seatBody`, `seatHands`, `avBubble`) and stands around when it does not (`avStand`).
-- **Room levels**: each location has 4 upgrades in `ROOM`; `S.rm` counts them. The next location can only be bought at 4/4. `roomBack` and `roomFloor` draw what each level changes.
-- **Machine levels**: `S.eqv[id]` (1-4) for anything with speed or quality. Costs are in `EQK`. Everything else is a one-time unlock.
-- **Finished pieces**: `updReady` is the Sell/Store bar in the room, `finishedPop` the pop-up.
-- **Sell tab** has three pages (`sellSub`): My shop, Fitly (the social app, `S.posts`) and Where I sell.
-- **Upgrades tab** has five pages (`upSub`): Room, Gear, Me, Clothes, Promo.
-- Old saves load fine; new fields get defaults in `loadState`.
-
-## Claude-artifact-only features (replace when porting)
-- `window.claude.use('db')` / `use('user')`: cloud save. Outside claude.ai this is skipped, and the game saves to `localStorage` (key `rags-to-racks-v1`).
-- `window.claude.use('sample')`: the AI logo assistant. Outside claude.ai it falls back to a built-in idea generator (`localIdea`). For iOS, wire it to your own backend that calls an LLM API (never put an API key in the app).
-- `window.claude.hot`: hot-reload state keeping. Safe to remove.
-- Fonts load from Google Fonts. Bundle them for offline iOS use.
-
-## Gameplay rules the player asked for
-- A T-shirt takes 30 s to sew by hand; bigger pieces take longer, and machines speed sewing up.
-- Finished pieces wait on a table (limited) and must be **Stored** or **Sold**.
-- Storage is limited: bed, then boxes (cheapest), shelves, rails, pallet racks.
-- Each sale takes 30–90 s; overpriced pieces may not sell.
-- Garment colors unlock with progress (Dye Kit → Color Lab); logo colors are free.
-- Custom logos: draw, insert a photo (with white-background removal), and drag the text and graphic anywhere on the garment.
-- The player wants to handle graphics themselves, so keep the focus on gameplay.
+- index.html retains the clothing engine, design tools, economy, panel rendering, input handlers, purchases and offline simulation.
+- character.js draws the customizable avatar and its poses. room.js composes the player, workbench, production line and interactive props over five local backgrounds.
+- studio.js controls the intro, tutorial, orders, HUD, context actions, timing challenge and synthesized effects. mobile.css supplies the responsive theme.
+- Normal sewing and sale timers are still passive. Stitch advances only the current unit. The first fairly priced listing takes 12 seconds. Regular listings start at 30–90 seconds. The game day runs for 90 seconds. Orders credit completed sales. Collecting a bonus rolls the next brief.
+- The v1 save remains compatible. The standalone preview and tester use different save keys. Outside the original host, logo suggestions use the bundled local idea generator.
 
 ## Selling cash for real money (in-app purchases)
 
@@ -54,10 +26,4 @@ Play Console:
 | com.ragstoracks.game.cash40000 | $40,000 | 49.99 |
 | com.ragstoracks.game.cash90000 | $90,000 | 99.99 |
 
-The game shows the same US-dollar price in every country (the owner's choice). Apple and
-Google still charge in each store's local currency, so when setting prices pick the USD
-price and keep every country at its equivalent instead of using regional price changes.
-
-Also needed: a paid-apps agreement plus bank and tax details in both consoles, and the
-real app ID (change `com.ragstoracks.game` in `capacitor.config.json` and the IDs above
-together). On the website, packs can only be tried for free.
+The app reads localized store prices and the website offers simulated purchases. Configure and validate the store products and fulfillment before release.

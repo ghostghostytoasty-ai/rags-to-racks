@@ -21,13 +21,7 @@ def rep(a, b):
         sys.exit(f'build-tester: expected one match for {a[:70]!r}, found {s.count(a)}')
     s = s.replace(a, b)
 
-# Fonts inside the file, so it works anywhere with no other files.
-css = open(os.path.join(WWW, 'fonts', 'fonts.css'), encoding='utf-8').read()
-def embed(m):
-    data = open(os.path.join(WWW, 'fonts', m.group(1)), 'rb').read()
-    return 'url(data:font/woff2;base64,' + base64.b64encode(data).decode() + ')'
-css = re.sub(r'url\(([^)]+\.woff2)\)', embed, css)
-rep('<link rel="stylesheet" href="fonts/fonts.css">', '<style>' + css + '</style>')
+from standalone import inline_game
 
 # Own save, separate from the real game.
 rep("const KEY='rags-to-racks-v1';", "const KEY='rags-to-racks-tester-v1';")
@@ -81,7 +75,7 @@ rep("case 'resetYes':{const g=S.gems;S=fresh();S.gems=g;}", "case 'resetYes':{co
 
 os.makedirs(OUT_DIR, exist_ok=True)
 out = os.path.join(OUT_DIR, NAME)
-open(out, 'w', encoding='utf-8').write(s)
+open(out, 'w', encoding='utf-8').write(inline_game(s))
 print(out)
 if len(sys.argv) > 1:
     shutil.copy(out, os.path.join(os.path.expanduser(sys.argv[1]), NAME))

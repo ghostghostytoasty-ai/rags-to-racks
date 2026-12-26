@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#23182d">
 <title>Rags to Racks · iPhone preview</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -10,11 +11,11 @@
    Not part of the shipped app (the app opens index.html directly). */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(1200px 700px at 50% 0%,#2a2622,#0d0c0b 70%);color:#eee;font:14px/1.4 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 50% 0%,#45334f,#191422 75%);color:#eee;font:14px/1.4 Archivo,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 .bar{display:flex;gap:8px;align-items:center;padding:12px 16px;flex:none;flex-wrap:wrap;justify-content:center}
-.bar b{font:22px/1 Anton,sans-serif;letter-spacing:.02em;margin-right:10px}
-.bar button{font:inherit;font-weight:700;color:#ddd;background:#26231f;border:1px solid #3a3631;border-radius:999px;padding:7px 14px;cursor:pointer}
-.bar button[aria-pressed=true]{background:#ff4a1c;border-color:#ff4a1c;color:#fff}
+.bar b{font:900 20px/1 system-ui,sans-serif;letter-spacing:.02em;margin-right:10px}
+.bar button{font:inherit;font-weight:700;color:#ddd;background:#30253c;border:1px solid #574065;border-radius:999px;padding:7px 14px;cursor:pointer}
+.bar button[aria-pressed=true]{background:#ffc541;border-color:#ffc541;color:#26172f}
 .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:6px 0 18px}
 .phone{position:relative;flex:none;border-radius:calc(var(--r) + 14px);padding:14px;background:linear-gradient(145deg,#3b3a38,#1a1918 40%,#2c2b29);box-shadow:0 0 0 2px #55524d inset,0 40px 90px rgba(0,0,0,.65),0 0 0 1px #000;transform-origin:center}
 .phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2b2a28}
@@ -28,7 +29,12 @@ iframe{border:0;width:100%;height:100%;display:block;background:#121212}
 .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:#fff;opacity:.85;z-index:3;pointer-events:none}
 .se .island,.se .home{display:none}
 .se .status{padding:0 14px;font-size:13px;justify-content:space-between}
-.hint{color:#8d8880;font-size:13px;padding-bottom:10px;text-align:center}
+.hint{color:#d8cedd;font-size:13px;padding-bottom:10px;text-align:center}
+@media(max-width:600px){
+.bar,.hint,.status,.island,.home,.phone::before,.phone::after{display:none!important}
+body,.stage,.phone,.screen{width:100%;height:100%;padding:0!important;margin:0!important;box-shadow:none;border-radius:0!important;transform:none!important}
+}
+@media(max-height:780px){.hint{display:none}.bar{padding:5px 8px}.stage{padding:0}}
 </style>
 </head>
 <body>
@@ -50,18 +56,20 @@ iframe{border:0;width:100%;height:100%;display:block;background:#121212}
   <div class="home"></div>
  </div>
 </div></div>
-<div class="hint">Click works like a tap. The game saves in this browser.</div>
+<div class="hint">Click or tap to play. Progress saves in this browser when local storage is available.</div>
 <script>
 const D={pro:{w:402,h:874,r:56,sat:62,sab:34},max:{w:440,h:956,r:60,sat:62,sab:34},se:{w:375,h:667,r:0,sat:20,sab:0}};
 const ph=document.getElementById('phone'),sc=document.getElementById('screen'),fr=document.getElementById('game');
 let cur=new URLSearchParams(location.search).get('d')||'pro';if(!D[cur])cur='pro';
-function fit(){const d=D[cur];const W=d.w+28,H=d.h+28;const st=document.querySelector('.stage');const k=Math.min(1,(st.clientHeight-10)/H,(st.clientWidth-20)/W);ph.style.transform=`scale(${k})`;ph.style.margin=`${-(H*(1-k))/2}px ${-(W*(1-k))/2}px`}
-function set(d){cur=d;const v=D[d];ph.className='phone'+(d==='se'?' se':'');for(const[k,x]of Object.entries({'--w':v.w+'px','--h':v.h+'px','--r':v.r+'px','--sat':v.sat+'px'}))sc.style.setProperty(k,x);
- ph.style.borderRadius=d==='se'?'48px':'';ph.style.padding=d==='se'?'70px 14px':'';
+function fit(){const d=D[cur];const W=d.w+28,H=d.h+(cur==="se"?140:28);const st=document.querySelector('.stage');const k=Math.min(1,(st.clientHeight-10)/H,(st.clientWidth-20)/W);ph.style.transform=`scale(${k})`;ph.style.margin=`${-(H*(1-k))/2}px ${-(W*(1-k))/2}px`}
+function set(d){cur=d;const v=matchMedia('(max-width:600px)').matches?{...D[d],sat:-1,sab:-1}:D[d];ph.className='phone'+(d==='se'?' se':'');for(const[k,x]of Object.entries({'--w':v.w+'px','--h':v.h+'px','--r':v.r+'px','--sat':v.sat+'px'}))sc.style.setProperty(k,x);
+ ph.style.borderRadius=d==='se'?'48px':(v.r+14)+'px';ph.style.padding=d==='se'?'70px 14px':'';
+ try{fr.contentWindow.dispatchEvent(new Event('pagehide'))}catch{}
  fr.src=`index.html?sat=${v.sat}&sab=${v.sab}`;document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));fit()}
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>set(b.dataset.d));
-document.getElementById('reload').onclick=()=>fr.contentWindow.location.reload();
+document.getElementById('reload').onclick=()=>set(cur);
 addEventListener('resize',fit);
+matchMedia('(max-width:600px)').addEventListener('change',()=>set(cur));
 const clk=()=>{const t=new Date();document.getElementById('clock').textContent=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')};clk();setInterval(clk,10000);
 set(cur);
 </script>

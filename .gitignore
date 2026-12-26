@@ -14,3 +14,5 @@ android/capacitor-cordova-android-plugins/
 *.keystore
 *.jks
 tester/
+
+__pycache__/
