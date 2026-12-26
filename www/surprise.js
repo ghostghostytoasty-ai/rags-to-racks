@@ -111,7 +111,7 @@ function surUse(i){
 function surLock(){
   const g=G[surG],x=surHand[surAsk],short=g.u-S.cash;
   $('surAsk').innerHTML=`<div class="surPanel" role="alertdialog" aria-labelledby="surQ"><div class="pic">${surPic(x.d,1)}</div><h3 id="surQ">${short>0?'Not enough cash yet':`Unlock the ${g.n}?`}</h3>
-   <p>${short>0?`The ${g.n} costs ${money(g.u)}. You have ${money(Math.floor(S.cash))}, so you need ${money(Math.ceil(short))} more.`:`It costs ${money(g.u)}. You have ${money(S.cash)}. You keep it forever, and this look is ready to sew.`}</p>
+   <p>${short>0?`The ${g.n} costs ${money(g.u)}. You have ${money(S.cash)}, so you need ${money(Math.ceil(short))} more.`:`It costs ${money(g.u)}. You have ${money(S.cash)}. You keep it forever, and this look is ready to sew.`}</p>
    <div class="surBtns"><button class="btn ghost" data-s="back">Keep looking</button>${short>0?'':`<button class="btn go" data-s="buy">Unlock ${money(g.u)}</button>`}</div></div>`;
   document.querySelector('.surPanel button:last-child').focus({preventScroll:true});SFX.play(short>0?'knock':'pop');
 }

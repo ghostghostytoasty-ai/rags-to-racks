@@ -82,7 +82,7 @@ addIdeas('beanie',[
  {n:'Frost Bolt',v:'sport',col:NV,acc:W,logo:lg('Archivo Black',W,'bolt',RB),place:'free',la:at(200,320,.55,8),lt:at(200,220,1.7,0,140),stk:row('boltring','#45c8f0',[200,165,.7])},
  {n:'Widow Knit',v:'dark',col:K,acc:W,logo:lg('UnifrakturMaguntia','#8f1420','spider',RD),place:'free',la:at(200,192,1.25),lt:at(200,320,1.2,0,76)},
  {n:'Snow Angel',v:'cute',col:PK,acc:W,logo:lg('Pacifico',RD,'wingheart',RD),place:'free',la:at(200,200,1.5),lt:at(200,320,1.2,0,76)},
- {n:'Dock Worker',v:'clean',col:OL,acc:SD,logo:lg('Archivo Black',CR),place:'free',lt:at(200,212,1.7,0,145)},
+ {n:'Dock Worker',v:'clean',col:OL,acc:SD,logo:lg('Archivo Black',K),place:'free',lt:at(200,212,1.7,0,145)},
  {n:'Star Circle',v:'street',col:RD,acc:K,logo:lg('Anton',W,'nautical',W),place:'free',la:at(200,320,.62),lt:at(200,212,2,0,145),stk:row('star',W,[118,320,.34,-8],[144,320,.34,8],[256,320,.34,-8],[282,320,.34,8])},
  {n:'Star Shower',v:'thug',col:K,acc:W,logo:lg('UnifrakturMaguntia',RD,'star',W),place:'free',la:at(196,196,.75,-10),lt:at(200,320,1.2,0,76),stk:row('star',W,[152,170,.4,12],[242,160,.5,14],[144,236,.55,-8],[204,134,.35,8],[250,226,.42,-12],[196,246,.32,10])},
  {n:'Gold Top',v:'luxe',col:FO,acc:BG,logo:lg('Playfair Display',GD,'crown',GD),place:'free',la:at(200,205,1.1),lt:at(200,320,1.2,0,76)},
