@@ -40,6 +40,22 @@ let _tapAt=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=RR.act[b.dataset.act];if(!f)return;
  const t=performance.now();if(!b.dataset.fast&&t-_tapAt<120)return;_tapAt=t;if(!b.dataset.quiet)SFX.play('tap');f(b.dataset.v,b,e)});
 
+// Mouse only: hold and drag slides any row or list, the way a finger already does. The wheel slides rows sideways.
+(()=>{let g=null,raf=0,mute=false;
+ const slider=n=>{for(;n&&n.nodeType===1&&n!==document.body;n=n.parentElement){if(n.matches('input,textarea,select,canvas'))return null;const c=getComputedStyle(n);if(c.touchAction==='none')return null;
+  const x=/auto|scroll/.test(c.overflowX)?n.scrollWidth-n.clientWidth:0,y=/auto|scroll/.test(c.overflowY)?n.scrollHeight-n.clientHeight:0; // the way with more to see wins
+  if(x>1||y>1)return x>y?{n,k:'scrollLeft',p:'clientX'}:{n,k:'scrollTop',p:'clientY'}}return null};
+ const onBar=(e,n)=>{if(e.target!==n)return false;const r=n.getBoundingClientRect();return e.clientX>Math.min(r.right-14,r.left+n.clientLeft+n.clientWidth)||e.clientY>r.top+n.clientTop+n.clientHeight}; // the scrollbar works by itself
+ const glide=()=>{const{n,k}=g;let v=g.v,t=performance.now();const step=now=>{const dt=Math.min(40,now-t);t=now;const was=n[k];n[k]=was-v*dt;v*=Math.pow(.995,dt);if(Math.abs(v)>.03&&Math.abs(n[k]-was)>=.5)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ const end=()=>{if(!g)return;if(g.on){document.body.classList.remove('sliding');mute=true;setTimeout(()=>mute=false,60);if(performance.now()-g.t<70&&!calmMode())glide()}g=null};
+ addEventListener('pointerdown',e=>{cancelAnimationFrame(raf);mute=false;g=null;if(e.pointerType!=='mouse'||e.button)return;const s=slider(e.target);if(s&&!onBar(e,s.n))g={...s,x0:e[s.p],from:s.n[s.k],last:e[s.p],t:performance.now(),v:0,on:false,el:e.target}},true);
+ addEventListener('pointermove',e=>{if(!g||e.pointerType!=='mouse')return;if(!(e.buttons&1))return end();const x=e[g.p];
+  if(!g.on){if(Math.abs(x-g.x0)<7)return;g.on=true;g.x0=g.last=x;document.body.classList.add('sliding');g.el.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:e.pointerId,pointerType:'slide'}))} // stops hold-to-buy, like a real swipe
+  const now=performance.now(),dt=now-g.t;if(dt>0){g.v=g.v*.6+(x-g.last)/dt*.4;g.t=now;g.last=x}g.n[g.k]=g.from-(x-g.x0)},true);
+ addEventListener('pointerup',end,true);addEventListener('pointercancel',e=>{if(e.pointerType==='mouse')end()},true);addEventListener('blur',end);
+ addEventListener('click',e=>{if(mute){mute=false;e.stopPropagation();e.preventDefault()}},true); // letting go after a drag is not a tap
+ addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const s=slider(e.target);if(!s||s.k!=='scrollLeft')return;cancelAnimationFrame(raf);const was=s.n.scrollLeft;s.n.scrollLeft=was+e.deltaY*(e.deltaMode?32:1);if(s.n.scrollLeft!==was)e.preventDefault()},{passive:false})})();
+
 const UI=RR.ui={
  // Full or centred pop-up. {id, cls, html, close:true shows the X, back:true closes on a tap outside, onClose}. Returns the element.
  modal(o){const w=document.createElement('div');w.className='modal '+(o.cls||'');w.dataset.id=o.id||'';w.innerHTML=`<div class="box" role="dialog" aria-modal="true">${o.close?`<button class="x" data-act="uiClose" aria-label="Close">${icon('close')}</button>`:''}${o.html}</div>`;

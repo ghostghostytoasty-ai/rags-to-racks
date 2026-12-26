@@ -25,7 +25,7 @@ Target: age 13+ general audience. Fair by design: no paid randomness, no fake ti
 Hand-inked cartoon: thick dark plum outline (`INK` #23172c), flat color plus one shadow tone and one highlight, warm light, chunky shapes. Headlines in Lilita (`var(--face)`), text in Nunito. Tokens and `.btn .card .chip .bar .modal .sheet` are in `css/base.css`; reuse them. Icons: `icon('gem')`, list in `js/ui.js`. Nothing should look like a web form.
 
 ## Shared (done, owned by the lead)
-`garment.js` clothing engine · `data.js` tables · `core.js` state `S`, formulas, `RR.*` actions, events · `ui.js` `UI.modal/sheet/toast/fly/confetti`, `FLOW`, `sprite()`, `icon()`, `RR.act` click handlers · `main.js` loop.
+`garment.js` clothing engine · `data.js` tables · `core.js` state `S`, formulas, `RR.*` actions, events · `ui.js` `UI.modal/sheet/toast/fly/confetti`, `FLOW`, `sprite()`, `icon()`, `RR.act` click handlers, mouse dragging for every row and list (`touch-action:none` opts out) · `main.js` loop.
 Read `data.js`, `core.js` and `ui.js` before you start: they are short and are the truth.
 Events: `cash gems fans fanLevel sale piece tap upgrade upgradeShop hire unlock design assign crew crewLevel packs hypeFull dropDone boost city trend goal goalClaim mission layer sprite`.
 
