@@ -13,13 +13,13 @@ def uri(path, mime):
 
 
 def inline_game(html):
-    css = (WWW / 'mobile.css').read_text() + (WWW / 'drop.css').read_text()
+    css = ''.join((WWW / n).read_text() for n in re.findall(r'<link rel="stylesheet" href="([\w-]+\.css)[^"]*">', html))
     css = (WWW / 'fonts/fonts.css').read_text().replace('url(', 'url(fonts/') + css
     css = re.sub(r'url\((fonts/[^)]+\.woff2)\)',
                  lambda m: 'url(' + uri(WWW / m[1], 'font/woff2') + ')', css)
     html = html.replace('<link rel="stylesheet" href="fonts/fonts.css">', '')
     html = re.sub(r'<link rel="stylesheet" href="mobile\.css[^"]*">', lambda m: '<style>' + css + '</style>', html)
-    html = re.sub(r'<link rel="stylesheet" href="drop\.css[^"]*">', '', html)
+    html = re.sub(r'<link rel="stylesheet" href="[\w-]+\.css[^"]*">', '', html)
     html = re.sub(r'<script src="([\w-]+\.js)(?:\?v=\d+)?"></script>',
                   lambda m: '<script>\n' + (WWW / m[1]).read_text() + '\n</script>', html)
     images = {p.stem: uri(p, 'image/webp') for p in (WWW/'art').glob('*.webp')}

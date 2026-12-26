@@ -113,7 +113,8 @@ function startStamp(){
   const s=seam;if(!s||!$('cSvg'))return;
   playEl().querySelector('.pTop h2').textContent='Stamp the logo';
   const sh=shapeOf(s.d),b=sh.boxes[s.d.place]||sh.boxes[sh.places[0][0]]||{x:140,y:130,w:120,h:120};
-  const cx=b.x+b.w/2,cy=b.y+b.h/2,R=Math.max(44,Math.min(b.w,b.h)*.62*(s.d.size||1));
+  const free=s.d.place==='free'?[s.d.logo.icon!=='none'&&s.d.la,s.d.logo.text&&s.d.lt].filter(Boolean):[],mid=k=>free.reduce((q,o)=>q+o[k],0)/free.length;
+  const cx=free.length?mid('x'):b.x+b.w/2,cy=free.length?mid('y'):b.y+b.h/2,R=free.length?60:Math.max(44,Math.min(b.w,b.h)*.62*(s.d.size||1));
   $('cSvg').insertAdjacentHTML('beforeend',`<g id="stampG" transform="translate(${cx} ${cy})"><circle r="${R}" class="tgt"/><circle r="${R}" class="shr" id="shr"/></g>`);
   $('cNeedle').style.display=$('cGuide').style.display='none';
   $('cTip').textContent=S.stats.made?'Tap!':'Tap when the rings meet';$('cTip').classList.add('show');

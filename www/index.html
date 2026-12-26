@@ -410,22 +410,34 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0
 .stitch{animation:st 1.300s ease-in-out infinite}@keyframes st{50%{transform:translate(9px,-15px)}}.avp-b{transition:width .25s linear}
 @media(max-width:600px){.gg button{font-size:13px}.kpis{gap:8px}}
 </style>
-<link rel="stylesheet" href="mobile.css?v=21">
-<link rel="stylesheet" href="drop.css?v=21">
+<link rel="stylesheet" href="mobile.css?v=30">
+<link rel="stylesheet" href="drop.css?v=30">
+<link rel="stylesheet" href="brand.css?v=30">
+<link rel="stylesheet" href="surprise.css?v=30">
 <div id="toasts" role="status"></div>
 <div id="play"></div>
 <div id="modal" role="dialog" aria-modal="true"></div>
 
-<script src="character.js?v=21"></script>
-<script src="room.js?v=21"></script>
-<script src="studio.js?v=21"></script>
-<script src="sound.js?v=21"></script>
-<script src="story.js?v=21"></script>
-<script src="people.js?v=21"></script>
-<script src="venue.js?v=21"></script>
-<script src="craft.js?v=21"></script>
-<script src="drop.js?v=21"></script>
-<script src="season.js?v=21"></script>
+<script src="character.js?v=30"></script>
+<script src="room.js?v=30"></script>
+<script src="studio.js?v=30"></script>
+<script src="sound.js?v=30"></script>
+<script src="story.js?v=30"></script>
+<script src="people.js?v=30"></script>
+<script src="venue.js?v=30"></script>
+<script src="craft.js?v=30"></script>
+<script src="drop.js?v=30"></script>
+<script src="season.js?v=30"></script>
+<script src="icons.js?v=30"></script>
+<script src="icons-marks.js?v=30"></script>
+<script src="icons-street.js?v=30"></script>
+<script src="icons-wild.js?v=30"></script>
+<script src="ideas.js?v=30"></script>
+<script src="ideas-tops.js?v=30"></script>
+<script src="ideas-outer.js?v=30"></script>
+<script src="ideas-bottoms.js?v=30"></script>
+<script src="brand.js?v=30"></script>
+<script src="surprise.js?v=30"></script>
 <script>
 /* ================= DATA ================= */
 const G={
@@ -463,6 +475,7 @@ const ICONS={
  arrow:'M8 40 H58 V16 L94 50 L58 84 V60 H8 Z',
  spark:'M50 2 C54 34 66 46 98 50 C66 54 54 66 50 98 C46 66 34 54 2 50 C34 46 46 34 50 2 Z'
 };
+Object.assign(ICONS,ICON_FLAT);
 const LAYOUTS=[['stacked','Stacked'],['inline','Side by side'],['text','Text only'],['icon','Icon only'],['badge','Badge']];
 const STYLES=[['print','Print',null],['embroid','Embroidered','embroid'],['puff','Puff print','puff']];
 const EQ=[
@@ -731,20 +744,22 @@ const imgOf=L=>L.icon==='image'&&okImg(L.img)?L.img:'';
 function logoInner(L,uid){
  const F=FONTS.find(f=>f[0]===L.font)||FONTS[0],t=esc((L.text||'').slice(0,18)),tc=L.tc,ic=L.ic,im=imgOf(L),ip=L.icon==='none'?'':(im||iconD(L));
  const txt=(x,y,size,maxW,anc='middle')=>{if(!t)return'';const est=t.length*size*F[2];const tl=est>maxW?` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"`:'';return `<text x="${x}" y="${y}" font-family="'${F[0]}',Impact,sans-serif" font-size="${size}" fill="${tc}" text-anchor="${anc}" dominant-baseline="central"${tl}>${t}</text>`};
- const ico=(x,y,s)=>!ip?'':im?`<image href="${im}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid meet"/>`:`<path d="${ip}" fill="${ic}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${s/100})"/>`;
+ const ico=(x,y,s)=>!ip?'':im?`<image href="${im}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid meet"/>`:`<g transform="translate(${x} ${y}) scale(${s/100})">${L.icon==='custom'?`<path d="${ip}" fill="${ic}" fill-rule="evenodd"/>`:iconSVG(L.icon,ic,uid)}</g>`;
  switch(L.layout){
   case 'inline':return ip?ico(0,70,60)+txt(68,100,40,132,'start'):txt(100,100,52,196);
+  case 'free':if(L.pos){const a=spot(L.pos.a,100,60),q=spot(L.pos.t,100,150),at=o=>`translate(${o.x} ${o.y}) rotate(${o.r}) scale(${o.s})`;return (ip?`<g transform="${at(a)}">${ico(-40,-40,80)}</g>`:'')+(t?`<g transform="${at(q)} ${textFit((L.text||'').slice(0,18),F[0],q)}">${txt(0,0,30,9999)}</g>`:'')}return txt(100,100,62,196);
   case 'text':return txt(100,100,62,196);
   case 'icon':return ip?ico(15,15,170):txt(100,100,62,196);
   case 'badge':return `<circle cx="100" cy="100" r="94" fill="none" stroke="${tc}" stroke-width="7"/><circle cx="100" cy="100" r="70" fill="none" stroke="${tc}" stroke-width="2.5"/><path id="${uid}arc" d="M24 100 A76 76 0 0 1 176 100" fill="none"/><path id="${uid}arc2" d="M30 100 A70 70 0 0 0 170 100" fill="none"/>`+(t?`<text font-family="'${F[0]}'" font-size="22" fill="${tc}" text-anchor="middle" dominant-baseline="central"><textPath href="#${uid}arc" startOffset="50%">${t}</textPath></text>`:'')+`<text font-family="Archivo,Arial,sans-serif" font-weight="800" font-size="13" fill="${tc}" text-anchor="middle" dominant-baseline="central" letter-spacing="2"><textPath href="#${uid}arc2" startOffset="50%">EST. ${new Date().getFullYear()}</textPath></text>`+(ip?ico(66,64,68):'');
   default:return ip?ico(55,2,90)+txt(100,152,46,190):txt(100,100,60,196);
  }
 }
-const tf=o=>`translate(${+o.x||200} ${+o.y||200}) rotate(${+o.r||0}) scale(${clamp(+o.s||1,.2,4)})`;
-function freeLogo(d){const L=d.logo,F=FONTS.find(f=>f[0]===L.font)||FONTS[0],a=d.la||{x:200,y:150,s:1},t=d.lt||{x:200,y:215,s:1,r:0};let s='';
+const tf=o=>`translate(${+o.x||200} ${+o.y||200}) rotate(${+o.r||0}) scale(${clamp(+o.s||1,.05,4)})`;
+function freeLogo(d,uid){const L=d.logo,F=FONTS.find(f=>f[0]===L.font)||FONTS[0],a=d.la||{x:200,y:150,s:1},t=d.lt||{x:200,y:215,s:1,r:0};let s='';
  const im=imgOf(L),ip=L.icon==='none'||L.icon==='image'?'':iconD(L);
- if(im||ip)s+=`<g data-drag="art" transform="${tf(a)}"><rect x="-40" y="-40" width="80" height="80" fill="#000" fill-opacity="0"/>${im?`<image href="${im}" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`:`<path d="${ip}" fill="${L.ic}" fill-rule="evenodd" transform="translate(-40 -40) scale(.8)"/>`}</g>`;
- const tx=esc((L.text||'').slice(0,18));if(tx){const w=tx.length*30*F[2]+16;s+=`<g data-drag="text" transform="${tf(t)}"><rect x="${-w/2}" y="-22" width="${w}" height="44" fill="#000" fill-opacity="0"/><text x="0" y="0" font-family="'${F[0]}',Impact,sans-serif" font-size="30" fill="${L.tc}" text-anchor="middle" dominant-baseline="central">${tx}</text></g>`}
+ if(L.only==='badge')return `<g data-drag="art" transform="${tf(a)}"><rect x="-40" y="-40" width="80" height="80" fill="#000" fill-opacity="0"/>${logoSVG(L,-40,-40,80,80,uid)}</g>`;
+ if((im||ip)&&L.only!=='text')s+=`<g data-drag="art" transform="${tf(a)}"><rect x="-40" y="-40" width="80" height="80" fill="#000" fill-opacity="0"/>${im?`<image href="${im}" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`:`<g transform="translate(-40 -40) scale(.8)">${L.icon==='custom'?`<path d="${ip}" fill="${L.ic}" fill-rule="evenodd"/>`:iconSVG(L.icon,L.ic,uid)}</g>`}</g>`;
+ const tx=L.only==='icon'?'':esc((L.text||'').slice(0,18));if(tx){const w=textRoom(L.text.slice(0,18),F[0],t)+16;s+=`<g data-drag="text" transform="${tf(t)}"><rect x="${-w/2}" y="-22" width="${w}" height="44" fill="#000" fill-opacity="0"/><text x="0" y="0" transform="${textFit(L.text.slice(0,18),F[0],t)}" font-family="'${F[0]}',Impact,sans-serif" font-size="30" fill="${L.tc}" text-anchor="middle" dominant-baseline="central">${tx}</text></g>`}
  return s}
 function logoSVG(L,x,y,w,h,uid){return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 200 200" overflow="visible">${logoInner(L,uid)}</svg>`}
 
@@ -753,7 +768,7 @@ function logoSVG(L,x,y,w,h,uid){return `<svg x="${x}" y="${y}" width="${w}" heig
 function stkSVG(d,uid,edit){return (d.stk||[]).map((k,i)=>{let inner;
  if(k.i==='logo'&&d.logo)inner=logoSVG(d.logo,-40,-40,80,80,uid+'k'+i);
  else if(k.i==='image'&&d.logo&&imgOf(d.logo))inner=`<image href="${imgOf(d.logo)}" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`;
- else{const pth=ICONS[k.i];if(!pth)return '';inner=`<path d="${pth}" fill="${okHex(k.c)?k.c:'#f3f1ec'}" fill-rule="evenodd" transform="translate(-40 -40) scale(.8)"/>`}
+ else{if(!ICONS[k.i])return '';inner=`<g transform="translate(-40 -40) scale(.8)">${iconSVG(k.i,okHex(k.c)?k.c:'#f3f1ec',uid+'k'+i)}</g>`}
  return `<g data-drag="s${i}" transform="${tf(k)}"><rect x="-40" y="-40" width="80" height="80" fill="#000" fill-opacity="0"/>${inner}${edit&&i===selStk&&selKind==='s'?'<rect x="-44" y="-44" width="88" height="88" fill="none" stroke="#ff4a1c" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>':''}</g>`}).join('')}
 const ripsOK=d=>['top','pants'].includes(G[d.garment].k);
 function rng(n){let x=(n*2654435761)>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
@@ -801,14 +816,14 @@ ${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0
 <radialGradient id="${uid}ln"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`;
  if(!lite)defs+=`<filter id="${uid}tx" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.05"/></filter>
 <filter id="${uid}em" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.8"/><feDropShadow dx=".6" dy="1.4" stdDeviation=".8" flood-opacity=".55"/></filter>
-<filter id="${uid}pu" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="bl"/><feSpecularLighting in="bl" surfaceScale="4" specularConstant=".9" specularExponent="16" lighting-color="#fff" result="sp"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k2="1" k3=".55"/><feDropShadow dx="1" dy="2.6" stdDeviation="1.6" flood-opacity=".45"/></filter>`;
+<filter id="${uid}pu" x="-10%" y="-10%" width="120%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="bl"/><feSpecularLighting in="bl" surfaceScale="4" specularConstant="1.1" specularExponent="26" lighting-color="#fff" result="sp"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="sp2"/><feComposite in="SourceGraphic" in2="sp2" operator="arithmetic" k2="1" k3=".8"/><feDropShadow dx="1" dy="2.6" stdDeviation="1.6" flood-opacity=".45"/></filter>`;
  // logo
- let logo='',logoTop='';
+ let logo='',logoTop='',grab='';
  const put=(L,st)=>{if(st==='embroid'&&!lite)logoTop+=`<g filter="url(#${uid}em)">${L}</g><g opacity=".22" style="mix-blend-mode:multiply">${L.replace(/fill="#[0-9a-fA-F]{6}"/g,`fill="url(#${uid}tw)"`)}</g>`;
   else if(st==='puff'&&!lite)logoTop+=`<g filter="url(#${uid}pu)">${L}</g>`;
   else if(st==='print'&&!has('print'))logo+=`<g opacity=".93">${L}</g>`;
   else if(st==='print')logo+=L;else logoTop+=L};
- if(d.logoOn&&d.logo){let L;if(d.place==='free')L=freeLogo(d);else{const pl=sh.boxes[d.place]?d.place:sh.places[0][0],b=sh.boxes[pl],s=d.size||1;const w=b.w*s,h=b.h*s,x=b.x+(b.w-w)/2,y=b.y+(b.h-h)/2;L=logoSVG(d.logo,x,y,w,h,uid)}put(L,d.logo.style)}
+ if(d.logoOn&&d.logo){let L;if(d.place==='free')L=freeLogo(d,uid);else{const pl=sh.boxes[d.place]?d.place:sh.places[0][0],b=sh.boxes[pl],s=d.size||1;const w=b.w*s,h=b.h*s,x=b.x+(b.w-w)/2,y=b.y+(b.h-h)/2;L=logoSVG(d.logo,x,y,w,h,uid);if(o.edit){const B=logoBox(d),p=logoParts(d.logo),F=FONTS.find(f=>f[0]===d.logo.font)||FONTS[0],hit=(k,q,W,H)=>`<rect data-drag="${k}" x="${B.x+(q.x-W*q.s/2)*B.k}" y="${B.y+(q.y-H*q.s/2)*B.k}" width="${W*q.s*B.k}" height="${H*q.s*B.k}" fill="#000" fill-opacity="0"/>`;grab=(d.logo.layout==='badge'||d.logo.icon!=='none'&&d.logo.layout!=='text'?hit('art',p.a,84,84):'')+(d.logo.text&&d.logo.layout!=='badge'&&(d.logo.layout!=='icon'||d.logo.icon==='none')?hit('text',p.t,textRoom(d.logo.text,F[0],p.t)+14,44):'')}}put(L,d.logo.style)}
  if(d.stk&&d.stk.length)put(stkSVG(d,uid,o.edit),(d.logo&&d.logo.style)||'print');
  let s=`<svg ${o.x!=null?`x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" `:''}viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>`;
  s+=`<ellipse cx="200" cy="${sh.floor}" rx="${(sh.bx[1]-sh.bx[0])*.48}" ry="8" fill="#000" opacity=".2" filter="url(#${uid}b)"/>`;
@@ -835,7 +850,7 @@ ${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0
  s+=`<g fill="none" stroke="${stitch}" stroke-width="1.3" stroke-dasharray="4 3" opacity=".9">${sh.seams.map(p=>`<path d="${p}"/>`).join('')}</g>`;
  s+=sh.extras;
  if(logoTop)s+=`<g clip-path="url(#${uid}c)">${logoTop}</g>`;
- return s+'</svg>';
+ return s+grab+'</svg>';
 }
 
 /* ================= ECONOMY ================= */
@@ -912,7 +927,8 @@ function pDesign(p){
  const L=d.logo;
  p.innerHTML=`<div class="dz" data-page="${designPage}">
  <div class="studioTabs">${[['piece','Piece'],['logo','Logo'],['detail','Details'],['saved','Saved']].map(([k,n])=>`<button data-a="page" data-v="${k}" aria-pressed="${k===designPage}">${n}</button>`).join('')}</div>
- <div class="pv"><div id="pv" class="${d.logoOn&&d.place==='free'?'free':''}${(d.stk?.length||(d.rips?.length&&ripsOK(d)))?' hasdrag':''}">${garmentSVG(d,{edit:1})}</div>${d.logoOn&&d.place==='free'?'<p class="mut" style="text-align:center;margin:0">Drag the text and the graphic on the piece.</p>':''}<div class="pvi" id="pvi"></div></div>
+ <div class="pv"><div id="pv" class="${d.logoOn&&d.place==='free'?'free':''}${(d.logoOn||d.stk?.length||(d.rips?.length&&ripsOK(d)))?' hasdrag':''}">${garmentSVG(d,{edit:1})}</div>${d.logoOn&&d.place==='free'?'<p class="mut" style="text-align:center;margin:0">Drag the text and the graphic on the piece.</p>':''}<div class="pvi" id="pvi"></div></div>
+ ${designPage==='saved'?'':`<div class="surRow"><button class="surBtn" data-a="surprise"><i aria-hidden="true">${symbol('dice')}</i>Surprise me</button><button class="surNext" data-a="shuffle" aria-label="Try another random look">${symbol('next')}<span>Shuffle</span></button></div>`}
  <div class="controls">
  <div class="tools pieceTools">
   <div class="lbl">Garment <span>${S.unl.length}/${Object.keys(G).length} unlocked</span></div><div class="gg scrollx">${gBtns}<button data-a="patterns" class="patterns">${UI_IC.plus}Patterns</button></div>
@@ -928,10 +944,11 @@ function pDesign(p){
   <div class="lbl">Logo</div>
   <div class="row"><label class="toggle"><input type="checkbox" data-i="logoOn" ${d.logoOn?'checked':''}> Put a logo on it</label></div>
   ${d.logoOn?`<div class="lbl">Placement</div><div class="seg">${[...sh.places,['free','Anywhere (drag it)']].map(([k,n])=>`<button data-a="place" data-v="${k}" aria-pressed="${(d.place==='free'||sh.boxes[d.place]?d.place:sh.places[0][0])===k}">${n}</button>`).join('')}</div>
-  ${d.place==='free'?`<div class="lbl">Graphic size</div><input type="range" min="0.2" max="3" step="0.05" value="${d.la?.s||1}" data-i="asz" aria-label="Graphic size"><div class="lbl">Text size</div><input type="range" min="0.2" max="3" step="0.05" value="${d.lt?.s||1}" data-i="tsz" aria-label="Text size"><div class="lbl">Text angle</div><input type="range" min="-60" max="60" step="1" value="${d.lt?.r||0}" data-i="trot" aria-label="Text angle">`:`<div class="lbl">Logo size <span id="szv">${Math.round(d.size*100)}%</span></div><input type="range" min="0.5" max="1.3" step="0.05" value="${d.size}" data-i="size" aria-label="Logo size">`}
+  ${d.place==='free'?`<div class="lbl">Graphic size</div><input type="range" min="0.2" max="3" step="0.05" value="${+d.la?.s||1}" data-i="asz" aria-label="Graphic size"><div class="lbl">Text size</div><input type="range" min="0.2" max="3" step="0.05" value="${+d.lt?.s||1}" data-i="tsz" aria-label="Text size"><div class="lbl">Text angle</div><input type="range" min="-60" max="60" step="1" value="${+d.lt?.r||0}" data-i="trot" aria-label="Text angle">`:`<div class="lbl">Logo size <span id="szv">${Math.round(d.size*100)}%</span></div><input type="range" min="0.5" max="1.3" step="0.05" value="${d.size}" data-i="size" aria-label="Logo size">`}
   <div class="lbl">Logo text</div><input type="text" maxlength="18" data-i="ltext" value="${esc(L.text)}" id="ltext">
   <div class="lbl">Font</div><div class="seg fonts">${FONTS.map(f=>`<button data-a="font" data-v="${f[0]}" aria-pressed="${L.font===f[0]}" style="font-family:'${f[0]}'">${esc(f[1])}</button>`).join('')}<label class="fontadd">+ Add your font<input type="file" id="fontIn" accept=".ttf,.otf,.woff,.woff2" hidden></label></div>${UFONTS.length?`<div class="ufonts mut">Your fonts: ${UFONTS.map(f=>`<span>${esc(f.name)} <button data-x="rmfont" data-v="${f.fam}" aria-label="Remove ${esc(f.name)}">✕</button></span>`).join('')}</div>`:''}
-  <div class="lbl">Graphic</div><div class="seg icons"><button data-a="icon" data-v="none" aria-pressed="${L.icon==='none'}">None</button><button data-a="icon" data-v="image" aria-pressed="${L.icon==='image'}" style="width:auto;padding:0 12px;font-weight:700">Draw or photo</button><button data-x="drawlogo" style="width:auto;padding:0 12px;font-weight:700">Big drawing studio</button>${Object.entries(ICONS).map(([k,v])=>`<button data-a="icon" data-v="${k}" aria-label="${k}" aria-pressed="${L.icon===k}"><svg viewBox="0 0 100 100"><path d="${v}" fill="currentColor" fill-rule="evenodd"/></svg></button>`).join('')}${okPath(L.path)?`<button data-a="icon" data-v="custom" aria-label="AI icon" aria-pressed="${L.icon==='custom'}"><svg viewBox="0 0 100 100"><path d="${L.path}" fill="currentColor" fill-rule="evenodd"/></svg></button>`:''}</div>
+  <div class="lbl">Graphic</div><div class="seg icons"><button data-a="icon" data-v="none" aria-pressed="${L.icon==='none'}">None</button><button data-a="icon" data-v="image" aria-pressed="${L.icon==='image'}" style="width:auto;padding:0 12px;font-weight:700">Draw or photo</button><button data-x="drawlogo" style="width:auto;padding:0 12px;font-weight:700">Big drawing studio</button>${okPath(L.path)?`<button data-a="icon" data-v="custom" aria-label="AI icon" aria-pressed="${L.icon==='custom'}"><svg viewBox="0 0 100 100"><path d="${L.path}" fill="currentColor" fill-rule="evenodd"/></svg></button>`:''}</div>
+  ${iconGrid('icon',L.icon)}
   ${L.icon==='image'?padHTML():''}
   ${d.place==='free'?'':`<div class="lbl">Layout</div><div class="seg">`+LAYOUTS.map(([k,n])=>`<button data-a="lay" data-v="${k}" aria-pressed="${L.layout===k}">${n}</button>`).join('')+'</div>'}
   <div class="lbl">Text color</div><div class="sw">${sw('tc',L.tc,1)}</div>
@@ -939,7 +956,7 @@ function pDesign(p){
   <div class="lbl">Logo style</div><div class="seg">${STYLES.map(([k,n,req])=>{const lk=req&&!has(req);return `<button data-a="style" data-v="${k}" aria-pressed="${L.style===k}" class="${lk?'lock':''}">${n}${lk?' (locked)':k==='print'&&!has('print')?' (iron-on)':''}</button>`}).join('')}</div>
   <div class="ai"><h3>Logo ideas</h3><p class="mut" style="margin:6px 0 10px">Describe your style or try a surprise combination.</p>
    <textarea id="aiQ" placeholder="e.g. dark gothic streetwear, a bit luxury, inspired by night drives">${esc(window._aiq||'')}</textarea>
-   <div class="row" style="margin-top:8px"><button class="btn acc" data-a="ai" ${aiBusy?'disabled':''}>${aiBusy?'Designing...':'Design my logo'}</button><button class="btn ghost" data-a="aiRand">Surprise me</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn acc" data-a="ai" ${aiBusy?'disabled':''}>${aiBusy?'Designing...':'Design my logo'}</button><button class="btn ghost" data-a="aiRand">Random logo</button></div>
    <div class="out" id="aiOut"></div></div>`:''}
  </div></div>
  <div class="tools savedTools"><button class="btn go big" data-a="newD">New design ${UI_IC.plus}</button>
@@ -950,12 +967,15 @@ function pDesign(p){
  pvInfo();
  const ph=$('padHost');if(ph){ph.appendChild(pad);if((d.logo.img||'')!==padSrc)loadPad(d.logo.img)}
 }
+let iconGrp='stars';
+const iconGrid=(act,cur)=>{const gs=ICON_GROUPS.filter(([g])=>Object.values(ICON_META).some(m=>m.group===g));if(!gs.some(([g])=>g===iconGrp)&&gs.length)iconGrp=gs[0][0];
+ return `<div class="seg igroups">${gs.map(([g,n])=>`<button data-a="iconGrp" data-v="${g}" aria-pressed="${g===iconGrp}">${n}</button>`).join('')}</div><div class="seg icons arts">${Object.keys(ICONS).filter(k=>(ICON_META[k]?.group||'classic')===iconGrp).map(k=>`<button data-a="${act}" data-v="${k}" aria-label="${iconLabel(k)}" title="${iconLabel(k)}" aria-pressed="${cur===k}">${iconPic(k)}</button>`).join('')}</div>`};
 function extrasHTML(d){const stk=d.stk||[],rips=d.rips||[];selStk=clamp(selStk,0,Math.max(0,stk.length-1));selRip=clamp(selRip,0,Math.max(0,rips.length-1));
- const ic=k=>k==='logo'?'<b style="font-size:11px">LOGO</b>':k==='image'?'<b style="font-size:11px">PIC</b>':`<svg viewBox="0 0 100 100"><path d="${ICONS[k]}" fill="currentColor" fill-rule="evenodd"/></svg>`;
- const keys=['logo',...(d.logo&&imgOf(d.logo)?['image']:[]),...Object.keys(ICONS)];
+ const ic=k=>k==='logo'?'<b style="font-size:11px">LOGO</b>':k==='image'?'<b style="font-size:11px">PIC</b>':iconPic(k);
+ const keys=['logo',...(d.logo&&imgOf(d.logo)?['image']:[])];
  const pal=[['Thread white','#f1ede2'],...palette(d).filter(x=>x[1]!=='#f1ede2')];
  const sw=(act,cur)=>pal.map(([n,c])=>`<button data-a="${act}" data-v="${c}" title="${n}" aria-label="${n}" aria-pressed="${cur===c}" style="background:${c}"></button>`).join('')+`<label class="cpick"><input type="color" data-i="${act}" value="${okHex(cur)?cur:'#f1ede2'}"> Any color</label>`;
- let h=`<div class="lbl">Extra graphics <span>${stk.length}/12 · tap to add, then drag on the piece</span></div><div class="seg icons">${keys.map(k=>`<button data-a="stkAdd" data-v="${k}" aria-label="Add ${k}" title="Add ${k}">${ic(k)}</button>`).join('')}</div>`;
+ let h=`<div class="lbl">Extra graphics <span>${stk.length}/12 · tap to add, then drag on the piece</span></div><div class="seg icons">${keys.map(k=>`<button data-a="stkAdd" data-v="${k}" aria-label="Add ${k}" title="Add ${k}">${ic(k)}</button>`).join('')}</div>${iconGrid('stkAdd','')}`;
  if(stk.length){const k=stk[selStk];h+=`<div class="seg chips" style="margin-top:8px">${stk.map((x,i)=>`<button data-a="stkSel" data-v="${i}" aria-pressed="${i===selStk}" aria-label="Graphic ${i+1}">${ic(x.i)}</button>`).join('')}</div>
   <div class="edbox">${k.i==='logo'||k.i==='image'?'':`<div class="lbl" style="margin-top:0">Color</div><div class="sw">${sw('stc',k.c)}</div>`}
   <div class="lbl">Size</div><input type="range" min="0.25" max="3" step="0.05" value="${k.s||1}" data-i="stks" aria-label="Graphic size">
@@ -1171,13 +1191,13 @@ function upPromo(){return `<p class="lead">Get your brand seen. More followers m
 
 /* every logo the player has made, plus starter icons, to pick a brand logo from */
 let BRANDC=[];
-const logoKey=L=>JSON.stringify([L.text||'',L.font,L.icon,L.layout,L.tc,L.ic,(L.img||'').length,(L.img||'').slice(-40),L.path||'']);
+const logoKey=L=>JSON.stringify([L.text||'',L.font,L.icon,L.layout,L.tc,L.ic,(L.img||'').length,(L.img||'').slice(-40),L.path||'',L.layout==='free'?L.pos:0]);
 function brandPicker(){const out=[],seen=new Set(),add=(L,grp)=>{const k=logoKey(L);if(seen.has(k))return;seen.add(k);out.push({L,grp})};
- const iconL=(i,c,txt)=>({text:txt||'',font:S.brandLogo?.font||'Anton',icon:i,layout:txt?'stacked':'icon',tc:'#f3f1ec',ic:okHex(c)?c:'#f3f1ec',style:'print',path:''});
- for(const d of S.designs){if(d.logoOn&&d.logo)add({...d.logo,style:'print'},'mine');
+ const iconL=(i,c,txt)=>({text:txt||'',font:S.brandLogo?.font||'Anton',icon:i,layout:txt?'stacked':'icon',tc:'#f3f1ec',ic:okHex(c)?c:iconColour(i),style:'print',path:''});
+ for(const d of S.designs){if(d.logoOn&&d.logo)add({...logoOf(d),style:'print'},'mine');
   for(const k of d.stk||[]){if(k.i==='logo')continue;if(k.i==='image'){if(d.logo&&imgOf(d.logo))add({...iconL('image'),img:d.logo.img},'mine')}else if(ICONS[k.i])add(iconL(k.i,k.c),'mine')}}
- if(draft&&draft.logoOn&&draft.logo)add({...draft.logo,style:'print'},'mine');
- for(const i of Object.keys(ICONS))add(iconL(i,'#f3f1ec',(S.brand||'').slice(0,18)),'start');
+ if(draft&&draft.logoOn&&draft.logo)add({...logoOf(draft),style:'print'},'mine');
+ for(const i of Object.keys(ICONS))add(iconL(i,'',(S.brand||'').slice(0,18)),'start');
  BRANDC=out;const cur=S.brandLogo?logoKey({...S.brandLogo,style:'print'}):'';
  const tile=(o,i)=>`<button class="blt" data-x="pickbrand" data-v="${i}" aria-pressed="${logoKey(o.L)===cur}" aria-label="Use this logo"><svg viewBox="0 0 200 200">${logoInner(o.L,'bp'+i)}</svg></button>`;
  const mine=out.map((o,i)=>o.grp==='mine'?tile(o,i):'').join(''),start=out.map((o,i)=>o.grp==='start'?tile(o,i):'').join('');
@@ -1233,7 +1253,7 @@ function act(a,v,el){
  case 'avSkin':S.av.skin=v;sceneDirty=true;break;
  case 'avHair':S.av.hair=v;sceneDirty=true;break;
  case 'avHc':S.av.hc=v;sceneDirty=true;break;
- case 'garm':if(!S.unl.includes(v)){if(!buyGarment(v))return;}if(S.tab==='design'){const keep=draft.logo;draft.garment=v;draft.fit=G[v].fits?G[v].fits[0]:'';if(fabOf(draft)==='denim'&&!DENIM.some(x=>x[1]===draft.color))draft.color=DENIM[1][1];else draft.color=snap(draft.color,draft);draft.logo=keep;const sh=shapeOf(draft);if(draft.place!=='free'&&!sh.boxes[draft.place])draft.place=sh.places[0][0];}break;
+ case 'garm':if(!S.unl.includes(v)){if(!buyGarment(v))return;}if(S.tab==='design'){const keep=draft.logo;if(v!==draft.garment)draft.name='';draft.garment=v;draft.fit=G[v].fits?G[v].fits[0]:'';if(fabOf(draft)==='denim'&&!DENIM.some(x=>x[1]===draft.color))draft.color=DENIM[1][1];else draft.color=snap(draft.color,draft);draft.logo=keep;const sh=shapeOf(draft);if(draft.place==='free'){draft.logo=logoOf(draft);draft.place=''}if(!sh.boxes[draft.place])draft.place=sh.boxes.big?'big':sh.places[0][0];}break;
  case 'fit':draft.fit=v;if(fabOf(draft)==='denim'&&!palette(draft).some(x=>x[1]===draft.color)&&!has('lab'))draft.color=DENIM[1][1];{const sh=shapeOf(draft);if(draft.place!=='free'&&!sh.boxes[draft.place])draft.place=sh.places[0][0]}break;
  case 'fab':{const i=+v;if(i===1&&!has('premium')){toast('Buy the Premium Fabric Supplier in Upgrades.');return}if(i===2&&!has('luxury')){toast('Buy the Luxury Mill Contract in Upgrades.');return}draft.fab=i;break}
  case 'col':{
@@ -1242,7 +1262,7 @@ function act(a,v,el){
    break}
  case 'acc':draft.accent=v;break;
 case 'finish':draft.finish=v==='matte'?'matte':'shiny';break;
- case 'stkAdd':{draft.stk=draft.stk||[];if(draft.stk.length>=12){toast('That is the most extra graphics one piece can have.');return}const n=draft.stk.length;draft.stk.push({i:v,c:draft.logo?.ic||'#f3f1ec',x:150+(n%4)*34,y:130+Math.floor(n/4)*40,s:.6,r:0});selStk=n;selKind='s';break}
+ case 'stkAdd':{draft.stk=draft.stk||[];if(draft.stk.length>=12){toast('That is the most extra graphics one piece can have.');return}const n=draft.stk.length;draft.stk.push({i:v,c:ICON_META[v]&&cdist(iconColour(v),draft.color)>75?iconColour(v):lum(draft.color)<.5?'#f3f1ec':'#1d1d1f',x:150+(n%4)*34,y:130+Math.floor(n/4)*40,s:.6,r:0});selStk=n;selKind='s';break}
  case 'stkSel':selStk=+v;selKind='s';break;
  case 'stkDel':draft.stk.splice(selStk,1);selStk=Math.max(0,selStk-1);break;
  case 'stkDup':{if(draft.stk.length>=12){toast('That is the most extra graphics one piece can have.');return}const k={...draft.stk[selStk]};k.x=clamp(k.x+26,10,390);k.y=clamp(k.y+20,10,430);draft.stk.push(k);selStk=draft.stk.length-1;selKind='s';break}
@@ -1253,20 +1273,23 @@ case 'finish':draft.finish=v==='matte'?'matte':'shiny';break;
  case 'ripDup':{if(draft.rips.length>=10){toast('That is the most rips one piece can have.');return}const k={...draft.rips[selRip]};k.x=clamp(k.x+20,10,390);k.y=clamp(k.y+40,10,430);draft.rips.push(k);selRip=draft.rips.length-1;selKind='r';break}
  case 'ripT':if(draft.rips?.[selRip])draft.rips[selRip].t=v;break;
  case 'ripc':if(draft.rips?.[selRip])draft.rips[selRip].c=v;break;
- case 'place':if(v==='free'&&draft.place!=='free'){const sh=shapeOf(draft),b=sh.boxes[sh.boxes[draft.place]?draft.place:sh.places[0][0]],k=clamp(b.w/104*(draft.size||1),.7,1.6);draft.la={x:b.x+b.w/2,y:b.y+b.h*.32,s:k};draft.lt={x:b.x+b.w/2,y:b.y+b.h*.82,s:k*.9,r:0}}draft.place=v;break;
+ case 'place':if(v==='free')freeUp(draft);else{if(draft.place==='free')draft.logo=logoOf(draft);draft.place=v}break;
  case 'font':draft.logo.font=v;break;
- case 'icon':draft.logo.icon=v;if(v==='image'&&!okImg(draft.logo.img))loadPad('');break;
+ case 'iconGrp':iconGrp=v;break;
+ case 'icon':draft.logo.icon=v;if(draft.logo.only!=='badge')delete draft.logo.only;if(ICON_META[v]){draft.logo.ic=iconColour(v);if(cdist(draft.logo.ic,draft.color)<75)draft.logo.ic=lum(draft.color)<.5?'#f3f1ec':'#1d1d1f'}if(draft.logo.layout==='text'&&v!=='none')draft.logo.layout='stacked';if(v==='image'&&!okImg(draft.logo.img))loadPad('');break;
  case 'lay':draft.logo.layout=v;break;
  case 'tc':draft.logo.tc=v;break;
  case 'ic':draft.logo.ic=v;break;
  case 'style':{const r=STYLES.find(s=>s[0]===v)[2];if(r&&!has(r)){toast(`Needs the ${EQ.find(e=>e.id===r).n}.`);return}draft.logo.style=v;break}
  case 'ai':askAI();return;
  case 'aiRand':localIdea('');return;
+ case 'surprise':openSurprise(draft.garment);return;
+ case 'shuffle':{const id=editId,nm=draft.name;draft=surpriseDraft(draft.garment);if(id){editId=id;draft.id=id;draft.name=nm}SFX.play('card');render();$('pv')?.classList.add('dealt');return}
  case 'save':saveDesign();return;
  case 'newD':editId=null;designPage='piece';draft=newDraft(draft.garment);$('panel').scrollTop=0;break;
  case 'edit':{designPage='piece';const d=designById(v);editId=v;draft=clone(d);$('panel').scrollTo({top:0,behavior:'smooth'});break}
  case 'make':openSew(v);return;
- case 'brandlogo':{const d=designById(v);if(!d.logoOn){toast('That design has no logo.');return}S.brandLogo=clone(d.logo);hudLogo();sceneDirty=true;toast('Brand logo updated.');save();return}
+ case 'brandlogo':{const d=designById(v);if(!d.logoOn){toast('That design has no logo.');return}S.brandLogo=logoOf(d);hudLogo();sceneDirty=true;toast('Brand logo updated.');save();return}
  case 'selMake':selMake=v;break;
  case 'qty':makeQty=+v;break;
  case 'produce':if(produce(selMake,makeQty)){closeSheet();scene();save(true);hud()}return;
@@ -1300,7 +1323,7 @@ function saveDesign(){
  const isNew=!editId;const d=clone(draft);d.name=(d.name||'').trim()||defName(d);
  if(editId){const i=S.designs.findIndex(x=>x.id===editId);d.id=editId;S.designs[i]=d;toast('Design updated.')}
  else{d.id='d'+Date.now().toString(36)+Math.floor(Math.random()*1e4);S.designs.push(d);S.listed[d.id]=true;S.price[d.id]=Math.round(fair(d));editId=d.id}
- if(!S.brandLogo&&d.logoOn){S.brandLogo=clone(d.logo);hudLogo()}
+ if(!S.brandLogo&&d.logoOn){S.brandLogo=logoOf(d);hudLogo()}
  selMake=d.id;sceneDirty=true;makeQty=1;save(true);
  if(isNew){cue('win');closeSheet();openSew(d.id)}else render();hud();
 }
@@ -1447,7 +1470,7 @@ function closeModal(){$('modal').classList.remove('on','launch');$('modal').inne
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){if(!tabOpen(b.dataset.tab)){toast(S.dropN?'Finish today to unlock this.':'Run your first drop to unlock this.');return}if(b.dataset.tab==='shop'&&!sheetOpen)sellSub='social';if(sheetOpen&&S.tab===b.dataset.tab)closeSheet();else{confirmReset=false;openSheet(b.dataset.tab)}}});
 $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v,b)});
 $('panel').addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(!i)return;
- switch(i){case 'ltext':draft.logo.text=t.value;pvRefresh();break;case 'pname':draft.name=t.value;pvInfo();break;case 'size':draft.size=+t.value;$('szv').textContent=Math.round(draft.size*100)+'%';pvRefresh();break;
+ switch(i){case 'ltext':draft.logo.text=t.value;if(draft.logo.only==='icon')delete draft.logo.only;pvRefresh();break;case 'pname':draft.name=t.value;pvInfo();break;case 'size':draft.size=+t.value;$('szv').textContent=Math.round(draft.size*100)+'%';pvRefresh();break;
  case 'col':draft.color=t.value;pvRefresh();break;case 'acc':draft.accent=t.value;pvRefresh();break;case 'tc':draft.logo.tc=t.value;pvRefresh();break;case 'ic':draft.logo.ic=t.value;pvRefresh();break;
  case 'brand':S.brand=t.value.slice(0,24);hud();save();break;
  case 'asz':draft.la=draft.la||{x:200,y:150,s:1};draft.la.s=+t.value;pvRefresh();break;
@@ -1471,12 +1494,12 @@ $('panel').addEventListener('change',e=>{const t=e.target,i=t.dataset.i;if(t.id=
  if(i==='brand'&&!S.brandLogo){draft.logo.text=S.brand;render()}});
 let drag=null;
 function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
-$('panel').addEventListener('pointerdown',e=>{const g=e.target.closest('#pv [data-drag]');if(!g||!draft)return;const svg=$('pv').querySelector('svg');const k=g.dataset.drag;let o,pick=null;
+$('panel').addEventListener('pointerdown',e=>{const g=e.target.closest('#pv [data-drag]');if(!g||!draft)return;const k=g.dataset.drag;let o,pick=null;
  if(/^[sr]\d+$/.test(k)){const arr=k[0]==='s'?draft.stk:draft.rips;o=arr&&arr[+k.slice(1)];if(!o)return;pick=[k[0],+k.slice(1)]}
- else{if(draft.place!=='free')return;o=k==='text'?(draft.lt=draft.lt||{x:200,y:215,s:1,r:0}):(draft.la=draft.la||{x:200,y:150,s:1})}
- if(pick){const ch=selKind!==pick[0]||(pick[0]==='s'?selStk:selRip)!==pick[1];selKind=pick[0];if(pick[0]==='s')selStk=pick[1];else selRip=pick[1];if(ch)window._selCh=1}const p=svgPt(svg,e);drag={k,o,svg,dx:p.x-o.x,dy:p.y-o.y};e.preventDefault();$('pv').classList.add('dragging')});
+ else{if(draft.place!=='free'){freeUp(draft);pvRefresh();$('pv').classList.add('free');window._selCh=1}o=k==='text'?(draft.lt=draft.lt||{x:200,y:215,s:1,r:0}):(draft.la=draft.la||{x:200,y:150,s:1})}
+ if(pick){const ch=selKind!==pick[0]||(pick[0]==='s'?selStk:selRip)!==pick[1];selKind=pick[0];if(pick[0]==='s')selStk=pick[1];else selRip=pick[1];if(ch)window._selCh=1}const svg=$('pv').querySelector('svg'),p=svgPt(svg,e);drag={k,o,svg,dx:p.x-o.x,dy:p.y-o.y};e.preventDefault();$('pv').classList.add('dragging')});
 addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(drag.svg,e);drag.o.x=Math.round(clamp(p.x-drag.dx,10,390));drag.o.y=Math.round(clamp(p.y-drag.dy,10,430));drag.svg.querySelectorAll(`[data-drag="${drag.k}"]`).forEach(el=>{if(drag.k[0]==='r'&&/^r\d/.test(drag.k))el.setAttribute('transform',`translate(${drag.o.x} ${drag.o.y}) rotate(${+drag.o.r||0}) scale(${clamp(+drag.o.s||1,.4,2.5)})`);else el.setAttribute('transform',tf(drag.o))})});
-addEventListener('pointerup',()=>{if(!drag)return;drag=null;$('pv')?.classList.remove('dragging');if(window._selCh){window._selCh=0;render()}else pvRefresh()});
+for(const up of['pointerup','pointercancel'])addEventListener(up,()=>{if(!drag)return;drag=null;$('pv')?.classList.remove('dragging');if(window._selCh){window._selCh=0;render()}else pvRefresh()});
 $('scene').addEventListener('click',e=>{
  const m=e.target.closest('.mess');if(m)return clean(m);
  const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;if(k==='finished')return finishedPop();if(k==='me'){upSub='me';return go('upgrades')}if(k==='upgrades')upSub='room';if(k==='shop')sellSub='shop';if(k==='design')designPage='piece';go(k)});
@@ -1700,7 +1723,7 @@ function pSettings(p){const seg=(x,cur,opts)=>`<div class="seg">${opts.map(([v,n
  <section class="card"><h3>Pop-up messages</h3><p class="mut">How long messages stay on screen.</p>${seg('toast',CFG.toast,[['short','Short'],['normal','Normal'],['long','Long']])}<button class="btn ghost" data-x="ttest" style="margin-top:10px">Show a test message</button></section>
  <section class="card"><h3>Animations</h3><label class="tg"><input type="checkbox" data-x2="calm" ${CFG.calm?'checked':''}> Reduce animations</label></section>
  <section class="card"><h3>Game</h3><div class="row">${confirmReset?'<span>Start over from the messy bedroom?</span><button class="btn acc" data-a="resetYes">Yes, reset</button><button class="btn ghost" data-a="resetNo">Keep playing</button>':'<button class="btn ghost" data-a="reset">Reset game</button>'}</div></section>
- <p class="mut ver">Rags to Racks 2.0</p></div>`}
+ <p class="mut ver">Rags to Racks 2.1</p></div>`}
 function askCountry(after){const m=$('modal');m.classList.add('on');
  m.innerHTML=`<div class="box"><h2>Where are you from?</h2><p>Pick your country. It sets the currency for prices in the shop. You can change it any time in Settings.</p>${countrySelect('askC',CFG.country||guessCountry())}<button class="btn acc" id="askOk" style="margin-top:14px;width:100%">Continue</button></div>`;
  $('askOk').addEventListener('click',()=>{CFG.country=$('askC').value;saveCfg();closeModal();after&&after()})}
@@ -1742,7 +1765,7 @@ function start(data){
  (async()=>{try{AI=window.claude?.use?await window.claude.use('sample'):null}catch(e){AI=null}})();
 }
 // Developer hook, only with ?dev in the address: lets tests jump between game states.
-if(new URLSearchParams(location.search).has('dev'))window.__dev={get D(){return D},get seam(){return seam},openDrop,openSew,nextCustomer,newDay,showEvent,EVENTS,get S(){return S},set(o){Object.assign(S,o);sceneDirty=true;scene();render();hud()},scene,render};
+if(new URLSearchParams(location.search).has('dev'))window.__dev={get draft(){return draft},set draft(d){draft=d},get D(){return D},get seam(){return seam},openDrop,openSew,nextCustomer,newDay,showEvent,EVENTS,get S(){return S},set(o){Object.assign(S,o);sceneDirty=true;scene();render();hud()},scene,render};
 window.claude?.hot?.snapshot?.(()=>({S,draft,editId}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
