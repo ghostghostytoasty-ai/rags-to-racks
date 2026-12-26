@@ -28,7 +28,7 @@ const FABM=[1,1.7,2.8];
 const BASIC=[['Black','#1d1d1f'],['White','#f3f1ec'],['Heather','#a3a5a8']];
 const DYE=[['Charcoal','#3b3c3f'],['Navy','#1f2a44'],['Royal','#2747a8'],['Sky','#8fb4d9'],['Burgundy','#6d1f2b'],['Red','#c8262c'],['Orange','#e2631f'],['Pink','#e8a7b8'],['Lavender','#a99bd0'],['Cream','#ece2c6'],['Sand','#cdb995'],['Brown','#5b4031'],['Olive','#5d6133'],['Forest','#24402f']];
 const DENIM=[['Raw indigo','#1f2d4d'],['Mid wash','#45648f'],['Light wash','#8fa9c9'],['Black denim','#2b2c31']];
-const FONTS=[['Anton','Anton',.5],['Archivo Black','Block',.72],['Bebas Neue','Bebas',.42],['Permanent Marker','Marker',.66],['UnifrakturMaguntia','Gothic',.6],['Pacifico','Script',.62],['Rubik Mono One','Mono',.92],['Rock Salt','Scrawl',.95],['Playfair Display','Luxe',.6],['Monoton','Retro',.88]];
+const FONTS=[['Anton','Big',.5],['Archivo Black','Normal',.72],['Bebas Neue','Sport',.42],['Permanent Marker','Street',.66],['UnifrakturMaguntia','Thug',.6],['Pacifico','Fancy',.62],['Rubik Mono One','Chunky',.92],['Rock Salt','Scratchy',.95],['Playfair Display','Rich',.6],['Monoton','Retro',.88]];
 const ICONS={
  star:'M50 5 L61 38 L96 38 L68 59 L79 93 L50 72 L21 93 L32 59 L4 38 L39 38 Z',
  bolt:'M58 4 L18 56 L46 56 L38 96 L82 40 L54 40 Z',
@@ -117,7 +117,9 @@ for(const k in PICART){const a=PICART[k];if(!ICONS[k])ICONS[k]=a.b+' '+(a.h||'')
 const OLDIC=['star','bolt','heart','crown','flame','smile','diamond','moon','skull','arrow','spark'];
 // Inked, colored version of a graphic in a 100x100 box. halo adds a paper edge like a sticker, so it reads on busy prints.
 function artSVG(k,col,halo){const A=PICART[k];if(!A)return'';const c=okHex(col)?col:A.c,u=A.b+(A.e?' '+A.h:'');
- return (halo?`<path d="${ICONS[k]}" fill="${halo}" stroke="${halo}" stroke-width="16" stroke-linejoin="round"/>`:'')+`<path d="${u}" fill="${c}" fill-rule="evenodd" stroke="${GINK}" stroke-width="5" stroke-linejoin="round"/>`+A.a(c,shade(c,-.3),shade(c,.5))+`<path d="${A.b}" fill="none" stroke="${GINK}" stroke-width="0"/>`}
+ const edge=halo?`<path d="${ICONS[k]}" fill="${halo}" stroke="${halo}" stroke-width="16" stroke-linejoin="round"/>`:'';
+ if(A.draw)return edge+A.draw(c,'r'+(++UID)+'i');   // the realistic ones from logos.js
+ return edge+`<path d="${u}" fill="${c}" fill-rule="evenodd" stroke="${GINK}" stroke-width="5" stroke-linejoin="round"/>`+A.a(c,shade(c,-.3),shade(c,.5))+`<path d="${A.b}" fill="none" stroke="${GINK}" stroke-width="0"/>`}
 // logo.art: 1 cartoon, 0 one flat color. Designs from before v3 have no value: they keep the flat look for the old graphics.
 const isArt=(k,v)=>!!PICART[k]&&(v==null?!OLDIC.includes(k):!!v);
 /* ================= ALL-OVER PATTERNS (v3) =================
@@ -228,13 +230,13 @@ function shapeTop(d){
  // bands
  if(['crew','hoodie','zip'].includes(g)){o.bands.push({d:hem,fill:c,rib:1},{d:cuffs,fill:c,rib:1})}
  if(g==='bomber'){o.bands.push({d:hem,fill:a,rib:1},{d:cuffs,fill:a,rib:1})}
- if(g==='puffer'){o.bands.push({d:cuffs,fill:shade(c,-.45),rib:1})}
+ if(g==='puffer'){o.bands.push({d:cuffs,fill:shade(okHex(d.sc)?d.sc:c,-.45),rib:1})}
  if(g==='denimj'){o.bands.push({d:hem,fill:c},{d:cuffs,fill:c})}
  if(g==='vest'){o.seams.push(B('M126 68 Q128 112 137 156'))}
  // pockets & fronts
  if(g==='hoodie'){const py=H-140;const pk=xf(`M140 ${py} L260 ${py} Q278 ${py+50} 273 ${py+92} L127 ${py+92} Q122 ${py+50} 140 ${py} Z`,X);o.over.push({d:pk,fill:c,pocket:1});o.folds.push(xf(`M146 ${py+6} Q200 ${py+16} 254 ${py+6}`,X));o.seams.push(pk)}
  if(g==='zip'){o.seams.push(B(`M142 ${H-120} Q136 ${H-80} 136 ${H-44}`));o.folds.push(B(`M144 ${H-118} Q139 ${H-80} 139 ${H-46}`))}
- if(g==='puffer'){o.seams.push(B(`M150 ${H-118} L140 ${H-52}`));o.extras+=`<path d="${B(`M150 ${H-118} L140 ${H-52}`)}" stroke="#222" stroke-width="2.5"/>`}
+ if(g==='puffer'){o.seams.push(B(`M150 ${H-118} L140 ${H-52}`));o.extras+=`<path d="${B(`M150 ${H-118} L140 ${H-52}`)}" stroke="${shade(c,lum(c)<.1?.12:-.4)}" stroke-width="2.5"/>`}
  if(g==='hoodie'||g==='zip'){const cc=okHex(a)?a:'#f3f1ec';o.extras+=`<path d="${B(g==='zip'?'M187 110 Q183 150 185 190':'M187 112 Q183 130 185 148')}" stroke="${cc}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`+metal(X(182),g==='zip'?188:146,6,13)+metal(400-X(182)-6,g==='zip'?188:146,6,13)}
  if(zipped&&g!=='denimj')o.extras+=zipper(200,g==='zip'?116:g==='bomber'?86:30,H,c);
  if(g==='bomber'){const pk=rp([[292,184],[314,186],[313,226],[291,224]].map(q=>[400-X(400-q[0]),q[1]]),3);o.over.push({d:pk,fill:c,pocket:1});o.seams.push(pk)}
@@ -333,8 +335,11 @@ function fxText(L,halo,size,T){const c=L.tc,w=fx1(size*.13),st=(col,q)=>`fill="$
  if(L.fx==='pop'){const k=size*.022,h=okHex(L.ic)&&cdist(L.ic,c)>70?L.ic:shade(c,-.45);for(let i=5;i>0;i--)s+=T(st(i===5?edge:h,i===5?fx1(size*.17):fx1(size*.05)),k*i,k*i);s+=T(st(edge,fx1(size*.09)),0,0)}
  return s+T(`fill="${c}"`,0,0)}
 // New designs split long names over two lines, so the print stays big.
-const twoLine=L=>{const t=(L.text||'').slice(0,18).trim();if(L.art==null||t.length<8||!t.includes(' '))return null;let b=-1;for(let i=0;i<t.length;i++)if(t[i]===' '&&(b<0||Math.abs(i-t.length/2)<Math.abs(b-t.length/2)))b=i;return[t.slice(0,b),t.slice(b+1)]};
-function logoInner(L,uid,halo){const two=twoLine(L);
+// Saved designs are checked before they are drawn: colors must be colors, words must be text.
+const safeLogo=L=>({...L,text:String(L.text??''),tc:okHex(L.tc)?L.tc:'#fff3d9',ic:okHex(L.ic)?L.ic:'#ffb532'});
+const twoLine=L=>{const t=String(L.text??'').slice(0,18).trim();if(L.art==null||L.one||t.length<8||!t.includes(' '))return null;let b=-1;for(let i=0;i<t.length;i++)if(t[i]===' '&&(b<0||Math.abs(i-t.length/2)<Math.abs(b-t.length/2)))b=i;return[t.slice(0,b),t.slice(b+1)]};
+function logoInner(L,uid,halo){L=safeLogo(L);const two=twoLine(L);
+ if(L.layout==='free'&&L.pos)return freeLogo({logo:L,la:L.pos.a,lt:L.pos.t},halo).replace(/ data-drag="\w+"/g,'');
  const F=FONTS.find(f=>f[0]===L.font)||FONTS[0],t=esc((L.text||'').slice(0,18)),tc=L.tc,ic=L.ic,im=imgOf(L),ip=L.icon==='none'?'':(im||iconD(L));
  const txt=(x,y,size,maxW,anc='middle',t=esc((L.text||'').slice(0,18)))=>{if(!t)return'';const est=t.length*size*F[2];const tl=est>maxW?` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"`:'';return fxText(L,halo,size,(ex,X,Y)=>`<text x="${x+X}" y="${y+Y}" font-family="'${F[0]}',Impact,sans-serif" font-size="${size}" ${ex} text-anchor="${anc}" dominant-baseline="central"${tl}>${t}</text>`)};
  const ico=(x,y,s)=>!ip?'':im?`<image href="${im}" x="${x}" y="${y}" width="${s}" height="${s}" preserveAspectRatio="xMidYMid meet"/>`:`<g transform="translate(${x} ${y}) scale(${s/100})">${icoIn(L.icon,ip,ic,L.art,halo)}</g>`;
@@ -346,10 +351,20 @@ function logoInner(L,uid,halo){const two=twoLine(L);
   default:return ip?two?ico(54,-10,92)+txt(100,112,50,200,'middle',esc(two[0]))+txt(100,164,50,200,'middle',esc(two[1])):ico(52,-4,96)+txt(100,144,56,200):two?txt(100,66,66,200,'middle',esc(two[0]))+txt(100,134,66,200,'middle',esc(two[1])):txt(100,100,60,196);
  }
 }
-const tf=o=>`translate(${+o.x||200} ${+o.y||200}) rotate(${+o.r||0}) scale(${clamp(+o.s||1,.2,4)})`;
+const tf=o=>`translate(${+o.x||200} ${+o.y||200}) rotate(${+o.r||0}) scale(${clamp(+o.s||1,.12,4)})`;
 // Size of the free text block at scale 1, for dragging.
-const textBox=L=>{const F=FONTS.find(f=>f[0]===L.font)||FONTS[0],two=twoLine(L);return two?[Math.max(two[0].length,two[1].length)*30*F[2]+16,74]:[(L.text||'').slice(0,18).length*30*F[2]+16,44]};
-function freeLogo(d,halo){const L=d.logo,F=FONTS.find(f=>f[0]===L.font)||FONTS[0],a=d.la||{x:200,y:150,s:1},t=d.lt||{x:200,y:215,s:1,r:0};let s='';
+const textBox=L=>{const F=FONTS.find(f=>f[0]===L.font)||FONTS[0],two=twoLine(L),w=t=>textWide(t,F);return two?[Math.max(w(two[0]),w(two[1]))+16,74]:[w(String(L.text??'').slice(0,18))+16,44]};
+// Real width of a word at 30 px. Capitals and fonts differ a lot, so the letters are measured once their font is loaded.
+let _pen=null;const _wide=new Map(),textWide=(t,F)=>{const est=t.length*30*F[2];if(typeof document==='undefined'||!document.fonts?.check(`30px '${F[0]}'`))return est;const k=F[0]+t;let w=_wide.get(k);if(w==null){_pen=_pen||document.createElement('canvas').getContext('2d');_pen.font=`30px '${F[0]}'`;w=_pen.measureText(t).width;if(_wide.size>400)_wide.clear();_wide.set(k,w)}return w};
+// A logo that was dragged around keeps its arrangement: L.pos holds both parts in the 200x200 logo box, so the shop sign and every other garment show it the same way.
+function packLogo(d){const L=clone(d.logo),box=[];if(d.place!=='free'||!d.la||!d.lt)return L;const la={...d.la},lt={...d.lt};
+ const half=(o,w,h)=>{const a=(+o.r||0)*Math.PI/180,c=Math.abs(Math.cos(a)),n=Math.abs(Math.sin(a)),s=+o.s||1;return[(w*c+h*n)*s/2,(w*n+h*c)*s/2]},a=L.icon!=='none'&&half(la,80,80),t=L.text&&half(lt,...textBox(L));
+ if(!a&&!t)return L;
+ if(a&&t){const dy=lt.y-la.y,gap=Math.abs(dy)-a[1]-t[1];if(gap>14)lt.y-=Math.sign(dy)*(gap-14)}   // far apart on a shirt is fine, on a small sign it is not
+ for(const[o,b]of[[la,a],[lt,t]])if(b)box.push([o.x-b[0],o.y-b[1],o.x+b[0],o.y+b[1]]);
+ const x0=Math.min(...box.map(b=>b[0])),y0=Math.min(...box.map(b=>b[1])),x1=Math.max(...box.map(b=>b[2])),y1=Math.max(...box.map(b=>b[3])),k=200/Math.max(x1-x0,y1-y0),p=o=>({x:+(100+(o.x-(x0+x1)/2)*k).toFixed(1),y:+(100+(o.y-(y0+y1)/2)*k).toFixed(1),s:+((+o.s||1)*k).toFixed(3),r:+o.r||0});
+ L.layout='free';L.pos={a:p(la),t:p(lt)};return L}
+function freeLogo(d,halo){const L=safeLogo(d.logo),F=FONTS.find(f=>f[0]===L.font)||FONTS[0],a=d.la||{x:200,y:150,s:1},t=d.lt||{x:200,y:215,s:1,r:0};let s='';
  const im=imgOf(L),ip=L.icon==='none'||L.icon==='image'?'':iconD(L);
  if(im||ip)s+=`<g data-drag="art" transform="${tf(a)}"><rect x="-40" y="-40" width="80" height="80" fill="#000" fill-opacity="0"/>${im?`<image href="${im}" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`:`<g transform="translate(-40 -40) scale(.8)">${icoIn(L.icon,ip,L.ic,L.art,halo)}</g>`}</g>`;
  const tx=(L.text||'').slice(0,18),two=twoLine(L);if(tx){const [w,h]=textBox(L),ln=(v,dy)=>fxText(L,halo,30,(ex,X,Y)=>`<text x="${X}" y="${Y+dy}" font-family="'${F[0]}',Impact,sans-serif" font-size="30" ${ex} text-anchor="middle" dominant-baseline="central">${esc(v)}</text>`);
@@ -451,7 +466,7 @@ ${sh.puff&&d.finish!=='matte'?`<linearGradient id="${uid}pf" x1="0" y1="0" x2="0
  if(fab==='knit')s+=`<rect width="400" height="440" fill="url(#${uid}rib)"/>`;
  if(!lite)s+=`<rect width="400" height="440" filter="url(#${uid}tx)" opacity="${fab==='nylon'?(shiny?.03:.12):.13}" style="mix-blend-mode:multiply"/>`;
  s+='</g>';
- if(sh.puff){let ps='';for(let y=sh.puff.y0+sh.puff.step;y<sh.puff.y1-4;y+=sh.puff.step)ps+=`M0 ${y}H400`;s+=`<g clip-path="url(#${uid}c)"><path d="${ps}" stroke="${shade(c,lum(c)<.1?-.9:-.28)}" stroke-width="${shiny&&lum(c)<.1?2.4:1.2}" stroke-opacity="${lum(c)<.1?1:.7}"/>${shiny?`<path d="${ps}" stroke="#fff" stroke-opacity=".09" stroke-width="1" transform="translate(0 2.4)"/>`:''}</g>`}
+ if(sh.puff){let ps='';for(let y=sh.puff.y0+sh.puff.step;y<sh.puff.y1-4;y+=sh.puff.step)ps+=`M0 ${y}H400`;s+=`<g clip-path="url(#${uid}c)"><path d="${ps}" stroke="${shade(c,lum(c)<.1?-.9:-.28)}" stroke-width="${shiny&&lum(c)<.1?2.4:1.2}" stroke-opacity="${lum(c)<.1?1:.7}"/>${shiny?`<path d="${ps}" stroke="#fff" stroke-opacity=".09" stroke-width="1" transform="translate(0 2.4)"/>`:''}${okHex(d.sc)&&sh.sleeve?`<path d="${ps}" stroke="${shade(d.sc,lum(d.sc)<.1?-.9:-.28)}" stroke-width="2.6" clip-path="url(#${uid}sl)"/>`:''}</g>`}
  if(d.rips&&d.rips.length&&ripsOK(d))s+=`<g clip-path="url(#${uid}c)">${ripSVG(d,uid,o.edit)}</g>`;
  s+=`<g fill="none" stroke="${stitch}" stroke-width="1.3" stroke-dasharray="4 3" opacity=".9">${sh.seams.map(p=>`<path d="${p}"/>`).join('')}</g>`;
  s+=sh.extras;

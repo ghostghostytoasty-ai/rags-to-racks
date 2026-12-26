@@ -28,7 +28,7 @@ const fanLv=()=>Math.floor(Math.log(1+S.fans/20)/Math.log(1.45));
 const fanNeed=l=>Math.ceil(20*(Math.pow(1.45,l)-1));
 // Which trend color family a hex color belongs to. Remembered, because this runs every frame for every floor.
 const _near=new Map(),colorName=h=>{let n=_near.get(h);if(!n){n=TREND_COL.map(c=>[cdistSafe(c[1],h),c[0]]).sort((a,b)=>a[0]-b[0])[0][1];if(_near.size>300)_near.clear();_near.set(h,n)}return n};
-const trendParts=d=>{const t=S.trend;if(!t||!d)return 0;return(colorName(d.color)===t.col?1:0)+(d.logoOn!==false&&d.logo?.icon===t.icon?1:0)};
+const trendParts=d=>{const t=S.trend;if(!t||!d)return 0;return(colorName(d.color)===t.col?1:0)+(d.logoOn!==false&&looksLike(d.logo?.icon)===t.icon?1:0)};
 const cdistSafe=(a,b)=>{const f=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16)||0),x=f(a),y=f(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 const trendMult=d=>Math.pow(TREND_X+skill('trend')*.5,trendParts(d));
 const towerSteps=()=>S.floors.reduce((t,f)=>t+STEPS.filter(s=>f.lv>=s).length,0);

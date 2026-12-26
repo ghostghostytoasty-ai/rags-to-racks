@@ -39,7 +39,9 @@ Events: `cash gems fans fanLevel sale piece tap upgrade upgradeShop hire unlock 
 | `hud.js` | `RR.hud={init,tick}`, top bar, side buttons, goal bar, nav; `RR.openFloor(i)`, `RR.openShop()`; anchors `drop packs crew city goal` |
 | `drop.js` | `RR.openDrop({boss:bool,first:bool})` |
 | `cards.js` | `RR.openPacks()`, `RR.pickCards(list)` -> Promise(card), `RR.openCrew({floor})`, `crewCard(id,o)` html |
-| `design.js` | `RR.openDesign(i,{unlock,first,done(design)})`, `RR.openWardrobe()` |
+| `design.js` | `RR.openDesign(i,{unlock,first,look,done(design)})`, `RR.openWardrobe()`. `look` opens the studio with a ready design; Undo brings the saved one back |
+| `logos.js` | the realistic pictures: `addIcon(key,label,group,color,silhouette,draw)` adds `PICART.r_<key>`; `REAL` is the shelf order. `looksLike(key)` in `data.js` says which trend a picture counts for |
+| `ideas.js` + `ideas-*.js` | Surprise Me: `IDEAS[garment]` hand-made outfits, `surpriseLook(g,name,brandOnly)`, `surpriseHand(g,n)`. The idea format is described at the top of `ideas.js` |
 | `money.js` | `RR.video(place)` -> Promise(bool), `RR.openStore()`, `RR.openDaily()`, `RR.openSettings()`, `RR.showOffline(o)`, `RR.interstitial(place)` |
 | `story.js` | `RR.startGame(how)`, `RR.resume(offline)`, `RR.say(id,text)`, `RR.point(at)`, `RR.bossIntro()` -> Promise, `RR.openCity()` |
 
@@ -59,3 +61,6 @@ Events: `cash gems fans fanLevel sale piece tap upgrade upgradeShop hire unlock 
 ### rooms.js
 All painters take world units and draw at (x,y)=top-left. They cache heavy art with `sprite()` or offscreen canvases.
 `ROOMS.sky(ctx,w,h,camY,t)` parallax background for `city().sky`; `ROOMS.rival(ctx,x,groundY,frac,t)` rival tower with the brand sign, frac 0-1 how tall; `ROOMS.shop(ctx,x,y,lv,t)`; `ROOMS.floor(ctx,i,x,y,tier,t)`; `ROOMS.station(ctx,i,x,y,tier,prog,on,t)` machine and table, y is the walkable line, prog 0-1 of the current piece; `ROOMS.front(ctx,i,x,y,tier,t)` things in front of people; `ROOMS.next(ctx,i,x,y,t)` the unbuilt floor; `ROOMS.roof(ctx,x,y,t)` rooftop with a billboard showing `S.brand` and `S.logo`.
+
+### Brand logo and dragging
+On the first screen the words and the picture are always loose (`d.place='free'`, positions in `d.la` picture and `d.lt` words). When the brand is made, `packLogo(d)` turns that arrangement into `S.logo.layout='free'` with `S.logo.pos` in the 200x200 logo box, so signs and every new garment show it the way the player built it. Never place two plain lightning bolts or two eight balls side by side: both pairs are known hate symbols.

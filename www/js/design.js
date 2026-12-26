@@ -14,8 +14,11 @@ const near=(list,c)=>list.reduce((b,p)=>cdist(p[1],c)<b[0]?[cdist(p[1],c),p]:b,[
 const trendCol=c=>S.trend&&near(TREND_COL,c)[0]===S.trend.col;
 // Fun ones first, with a few premium ones in between.
 const ICO='ghost cat flame skull mushroom alien hotskull bolt frog cherry eyeball bat dragon teddy planet dice heart smile shark donut pizza controller duck barbed axolotl butterfly crown cactus dino ufo disco storm sneaker ramen star bee robot rocket palm paw boombox eightball capybara sun bomb fangs diamond moon rose snake spark unicorn arrow'.split(' ').filter(k=>PICART[k]);
+const ALLIC=REAL.concat(ICO);
+// Letter styles in shelf order. The names live in FONTS (garment.js); fx is the edge that suits the letters.
+const LETTERS=[['UnifrakturMaguntia','line'],['Archivo Black',''],['Permanent Marker','pop'],['Anton','pop'],['Pacifico','line'],['Bebas Neue','line'],['Rubik Mono One','pop'],['Playfair Display',''],['Rock Salt',''],['Monoton','']],fontName=f=>(FONTS.find(x=>x[0]===f)||FONTS[0])[1];
 const PATS='flames checker camo tiedye stars leopard stripes cow daisy drip dip hearts galaxy waves splat zebra plaid bolts mine'.split(' ').filter(k=>PAT[k]);
-const FIRSTCOL=['#c8262c','#f2c230','#3ca35a','#2747a8','#6d4bb0','#ff8ac0','#1d1d1f','#f3f1ec'], FIRSTIC=['ghost','bolt','cat','flame','skull','mushroom','alien','heart'];
+const FIRSTCOL=['#c8262c','#f2c230','#3ca35a','#2747a8','#6d4bb0','#ff8ac0','#1d1d1f','#f3f1ec'], FIRSTIC=['r_star','r_bolt','r_skull','r_flame','r_crown','r_wingheart','ghost','cat','mushroom','alien'];
 // Dice recipes: [garment, partner color, text]. Every row was picked by eye, so a random roll always looks planned.
 const RECIPE=[['#1d1d1f','#f95348','#fff3d9'],['#1d1d1f','#8ed63a','#8ed63a'],['#1d1d1f','#ff3d8b','#ff8ac0'],['#1d1d1f','#f2c230','#f2c230'],['#f3f1ec','#c8262c','#c8262c'],['#f3f1ec','#2747a8','#2747a8'],['#f3f1ec','#1d1d1f','#1d1d1f'],['#f3f1ec','#3ca35a','#3ca35a'],['#c8262c','#1d1d1f','#fff3d9'],['#c8262c','#f2c230','#f2c230'],['#2747a8','#f2c230','#fff3d9'],['#2747a8','#ff8ac0','#ff8ac0'],['#6d4bb0','#8ed63a','#8ed63a'],['#6d4bb0','#ff8ac0','#fff3d9'],['#3ca35a','#f3f1ec','#fff3d9'],['#ff8ac0','#c8262c','#fff3d9'],['#ff8ac0','#6d4bb0','#6d4bb0'],['#f2c230','#1d1d1f','#1d1d1f'],['#f2c230','#6d4bb0','#6d4bb0'],['#e2631f','#1f2a44','#fff3d9'],['#8fe0c0','#ff3d8b','#1f2a44'],['#6fc3f2','#f3f1ec','#fff3d9'],['#1f2a44','#e2631f','#ffc531'],['#b79cf0','#1f2a44','#1f2a44'],['#e6d0a2','#5b4031','#5b4031'],['#1fa59d','#e2631f','#fff3d9'],['#6d1f2b','#e8a7b8','#fff3d9']];
 const NAMES=['Night Shift','Lucky Ghost','No Naps','Extra Fries','Loud Moon','Moon Milk','Toast Club','Big Pigeon','Odd Socks','Soft Riot','Late Again','Hot Soup','Wild Snail','Zero Chill','Nice Mess','Cold Pizza','Bad Haircut','Third Nap','Tiny Giants','Free Snacks','Oops Studio','Secret Frog','Rude Cloud','Lost Remote','Good Trouble','Brain Freeze','Sleepy Wolf','Plan B','Not Homework','Socks First'];
@@ -37,8 +40,11 @@ function buy(key,name,price,pic,then,note='Yours forever, on everything you make
  const w=UI.modal({id:'dzBuy',cls:'dzBuy',close:true,back:true,html:`<div class="pic">${pic}</div><h2>${esc(name)}</h2><p>${note}</p><button class="btn big wide ${poor?'violet':'blue'}" data-act="dzBuyGo">${icon('gem')}${poor?`Need ${price-S.gems} more`:price}</button><small class="bal">You have ${icon('gem')} ${short(S.gems)}</small>`});
  RR.act.dzBuyGo=()=>{if(poor){UI.close(w);return RR.openStore?.()}if(!RR.spendGems(price))return;S.owned=[...S.owned,key];RR.save(true);UI.close(w);SFX.play('fever');SFX.buzz(30);UI.confetti(40);then()}}
 
+// All letter styles load early, so names are measured with their real width.
+if(document.fonts)FONTS.forEach(f=>document.fonts.load(`30px '${f[0]}'`).catch(()=>0));
+
 /* ---------- small pictures ---------- */
-const picIcon=(k,col)=>`<svg viewBox="-7 -7 114 114">${artSVG(k,col)}</svg>`;
+const _pic={},picIcon=(k,col)=>_pic[k+(col||'')]||(_pic[k+(col||'')]=`<svg viewBox="-7 -7 114 114">${artSVG(k,col)}</svg>`);
 const mini=(d,o)=>garmentSVG(d,{lite:true,...o});
 const BOX={hoodie:18,zip:18,puffer:28,vest:28};
 // The part of the 400x440 drawing that the garment really fills, so it can be shown as large as possible.
@@ -59,6 +65,7 @@ const PIC={
  draw:()=>ink(`<path d="M32 5l11 11-25 25-13 3 3-13Z" fill="#ffc531"/><path d="M32 5l11 11-5 5-11-11Z" fill="#ff8aa0"/><path d="M8 31l9 9-12 4Z" fill="#ffe6c4"/>`),
  none:()=>ink(`<circle cx="24" cy="24" r="17" stroke="#b9a68f" stroke-width="5"/><path d="M12 36L36 12" stroke="#b9a68f" stroke-width="5"/>`),
  dice:()=>picIcon('dice'),
+ gift:()=>icon('gift'),
  undo:()=>ink(`<path d="M18 9L7 19l11 10M8 19h19q13 0 13 11T27 41h-8" stroke-width="5"/>`),
  eraser:()=>ink(`<path d="M28 7l14 13-20 21H12l-6-6Z" fill="#ff8aa0"/><path d="M17 18l15 13L22 41H12l-6-6Z" fill="#fff"/>`),
  mirror:()=>ink(`<path d="M24 4v40" stroke-dasharray="4 5"/><path d="M18 12v24H4Z" fill="#46c5bd"/><path d="M30 12v24h14Z" fill="#fff"/>`),
@@ -75,14 +82,15 @@ const secondName=d=>({tee:'Sleeves',crew:'Sleeves',hoodie:'Sleeves',zip:'Sleeves
 const trimName=d=>['hoodie','zip','sweats','shorts'].includes(d.garment)&&d.fit!=='Jorts'?'Strings':d.garment==='bomber'?'Cuffs':d.garment==='beanie'?'Patch':'';
 const TABS=[['color','Color'],['art','Picture'],['text','Words'],['pat','Pattern'],['fit','Fit'],['more','Stickers'],['draw','Draw']];
 const tabsFor=d=>TABS.filter(t=>t[0]!=='fit'||G[d.garment].fits);
-function subsFor(){const d=E.d,L=d.logo;return{color:[['main','Main'],['two',secondName(d)],...(trimName(d)?[['trim',trimName(d)]]:[])],art:[['pick','Pick'],['col','Color'],['look','Look'],['spot','Spot']],text:[['words','Words'],['font','Letters'],['col','Color'],['look','Look']],pat:[['pick','Pattern'],['col','Color'],['fin','Finish']],fit:[],more:[['stk','Stickers'],['col','Color'],...(ripsOK(d)?[['rip','Rips']]:[])],draw:[]}[E.tab]}
+function subsFor(){const d=E.d,L=d.logo;return{color:[['main','Main'],['two',secondName(d)],...(trimName(d)?[['trim',trimName(d)]]:[])],art:[['real','Real'],['pick','Cartoon'],['col','Color'],['look','Look'],['spot','Spot']],text:[['words','Words'],['font','Letters'],['col','Color'],['look','Look']],pat:[['pick','Pattern'],['col','Color'],['fin','Finish']],fit:[],more:[['real','Real'],['stk','Cartoon'],['col','Color'],...(ripsOK(d)?[['rip','Rips']]:[])],draw:[]}[E.tab]}
 
 RR.openDesign=(i=0,o={})=>{
  if(E||W)return;UI.closeSheet();const g=FLOORS[i]?.g||'tee',saved=S.floors[i]?.design;
- const d=o.first?firstDraft():o.unlock||!saved?freshFor(g):upgradeOld(clone(saved));
- E={i,g,o,d,undo:[],tab:o.first?'first':'color',sub:'main',sel:null,start:JSON.stringify(d),prev:document.body.dataset.full,rolls:0};
+ const old=saved&&upgradeOld(clone(saved)),d=o.first?firstDraft():o.look?clone(o.look):o.unlock||!saved?freshFor(g):old;
+ E={i,g,o,d,undo:o.look&&old?[JSON.stringify(old)]:[],tab:o.first?'first':'color',sub:'main',sel:null,start:JSON.stringify(o.look&&old||d),prev:document.body.dataset.full,rolls:0};
  document.body.dataset.full='design';E.el=el('dz'+(o.first?' first':''),o.first?firstHTML():studioHTML());$('full').appendChild(E.el);E.el.classList.toggle('calm',calmMode());
  bindStage();E.ro=new ResizeObserver(()=>E&&place());E.ro.observe(q('.dzStage'));stageColor();draw();if(!o.first)tray();SFX.play('whoosh');
+ Promise.all(FONTS.map(f=>document.fonts.load(`30px '${f[0]}'`).catch(()=>0))).then(()=>{if(E?.d===d){fitWords(d);draw()}});
  const rig=q('.dzRig');if(!calmMode())rig.animate([{transform:'translateY(-110%) rotate(-8deg)'},{transform:'translateY(0) rotate(5deg)',offset:.6},{transform:'rotate(-3deg)',offset:.8},{transform:'none'}],{duration:620,easing:'ease-out'})};
 // Designs from v2 open fine; a missing design gets a good starting point.
 const upgradeOld=d=>({...newDraft(d.garment),...d,logo:{...newDraft(d.garment).logo,...(d.logo||{}),art:d.logo?.art??1}});
@@ -90,15 +98,21 @@ function freshFor(g){const d=newDraft(g),r=rnd(RECIPE.filter(r=>S.floors.every(f
  const p=Object.keys(PAT).filter(k=>!PAT[k].$);if(g!=='denimj'&&g!=='jeans')d.sc=r[1];else if(Math.random()<.5){d.pat=rnd(p);d.pc=r[1]}
  d.accent=r[1];fixText(d,r[2]);if(d.logo.icon==='none')d.logoOn=true;return d}
 const fixText=(d,c)=>{const L=d.logo;if(cdist(L.tc||'#ffffff',d.color)<120)L.tc=c&&cdist(c,d.color)>120?c:lum(d.color)>.55?'#1d1d1f':'#fff3d9'};
-function firstDraft(){const d=newDraft('tee'),k=rnd(FIRSTIC.slice(0,6));d.color=rnd(['#c8262c','#2747a8','#6d4bb0','#1d1d1f']);Object.assign(d.logo,{text:rnd(NAMES),icon:k,ic:PICART[k].c,tc:'#fff3d9',fx:'pop',art:1,layout:'stacked'});nameFont(d.logo);d.place='big';d.size=1.12;return d}
-const nameFont=L=>{L.font=rnd(L.text.length>11?['Anton','Bebas Neue','Permanent Marker']:['Anton','Archivo Black','Permanent Marker','Bebas Neue'])};
+function firstDraft(){const d=newDraft('tee');d.color=rnd(['#c8262c','#2747a8','#6d4bb0','#1d1d1f']);const k=rnd(FIRSTIC.slice(0,8).filter(k=>cdist(PICART[k].c,d.color)>110));Object.assign(d.logo,{text:rnd(NAMES),icon:k,ic:PICART[k].c,tc:'#fff3d9',fx:'pop',art:1,layout:'stacked'});nameFont(d.logo);d.place='big';d.size=1.12;return loose(d)}
+const nameFont=L=>{L.font=rnd(['Archivo Black','Permanent Marker','Permanent Marker']);L.fx='pop'};
+// Words and picture come off their fixed spot, looking the same, so a finger can move them.
+const loose=d=>{if(d.place!=='free'){Object.assign(d,freed(d));d.place='free'}return fitWords(d)};
+// Loose words shrink when a longer name or wider letters would run off the cloth, and grow back up to the size the player chose.
+function fitWords(d){const t=d.lt;if(d.place!=='free'||!t||!d.logo.text)return d;const a=Math.abs(Math.sin((t.r||0)*Math.PI/180)),k=G[d.garment].k,max=k==='top'?a>.7?290:186:k==='pants'?a>.7?280:120:150;t.w0??=t.s||1;t.s=clamp(Math.min(t.w0,max/(textBox(d.logo)[0]-10)),.2,4);return d}
 
-const stageHTML=`<div class="dzStage"><i class="dzRays"></i><i class="dzDots"></i><i class="dzFloor"></i><div class="dzRig"><div class="dzG"></div></div><div class="dzSel" hidden><button class="d" data-act="dzDel" aria-label="Remove">${icon('close')}</button><button class="g" aria-label="Turn and resize">${PIC.turn()}</button></div><div class="dzFx"></div></div>`;
+const stageHTML=`<div class="dzStage"><i class="dzRays"></i><i class="dzDots"></i><i class="dzFloor"></i><div class="dzRig"><div class="dzG"></div></div><div class="dzSel" hidden><button class="d" data-act="dzDel" aria-label="Remove">${icon('close')}</button><button class="g" aria-label="Turn and resize">${PIC.turn()}</button><em>Drag me!</em></div><div class="dzFx"></div></div>`;
+const surBtn=()=>`<button class="btn violet dzSurp${S.flags?.sur?'':' new'}" data-act="dzSur">${PIC.gift()}<span>Surprise<br>Me</span></button>`;
 const studioHTML=()=>`${stageHTML}
  <header class="dzTop"><button class="x" data-act="dzClose" aria-label="Close">${icon('close')}</button><div class="dzTag"><b></b><small></small></div>${S.trend?`<button class="dzTrend" data-act="dzTrend" aria-label="Trend match"><i style="background:${S.trend.hex}"></i>${`<span>${picIcon(S.trend.icon)}</span>`}<em>${icon('star')}${icon('star')}</em><b></b></button>`:''}</header>
  <div class="dzSide">${canWear()?`<button data-act="dzWear" aria-label="Try it on">${heroHead({...S.hero,hat:null})}<small>Try on</small></button>`:''}</div>
+ <div class="dzSide mix"><button class="dzDice" data-act="dzRoll" data-fast="1" data-quiet="1" aria-label="Mix it up">${PIC.dice()}<small>Mix it</small></button></div>
  <section class="dzTray"><div class="dzSubs"></div><div class="dzBody"></div><nav class="dzTabs"></nav>
- <footer><button class="btn violet dzDice" data-act="dzRoll" data-fast="1" data-quiet="1" aria-label="Surprise me">${PIC.dice()}</button><button class="btn grey dzUn" data-act="dzUndo" data-fast="1" data-quiet="1" aria-label="Undo">${PIC.undo()}</button><button class="btn green big dzDone" data-act="dzDone">${E.o.unlock?`Open floor <small>${money(FLOORS[E.i].unlock)}</small>`:'Done!'}</button></footer></section>`;
+ <footer>${surBtn()}<button class="btn grey dzUn" data-act="dzUndo" data-fast="1" data-quiet="1" aria-label="Undo">${PIC.undo()}</button><button class="btn green big dzDone${E.o.unlock?' two':''}" data-act="dzDone">${E.o.unlock?`Open floor <small>${money(FLOORS[E.i].unlock)}</small>`:'Done!'}</button></footer></section>`;
 
 /* ---------- drawing the garment ---------- */
 let fullT=0;
@@ -115,7 +129,7 @@ function place(){const st=q('.dzStage'),W=st.clientWidth,H=st.clientHeight,b=fra
  E.el.style.setProperty('--tray',q('.dzTray').offsetHeight+6+'px');E.el.style.setProperty('--tray',q('.dzTray').offsetHeight+6+'px');st.style.setProperty('--foot',E.y+(b.y+b.h)*k+'px');showSel()}
 const nameOf=d=>{const c=near(paintsFor(d),d.color)[0],L=d.logo;return c+' '+(d.logoOn&&L.icon==='image'?'Doodle':d.pat&&PAT[d.pat]&&Math.abs(L.icon?.length||0)%2?PAT[d.pat].n:d.logoOn&&PICART[L.icon]?PICART[L.icon].n:d.pat&&PAT[d.pat]?PAT[d.pat].n:G[d.garment].n)};
 function info(){if(E.o.first)return;const d=E.d;d.name=nameOf(d);q('.dzTag b').textContent=d.name;q('.dzTag small').textContent=(d.fit&&d.fit!=='Regular'?d.fit+' ':'')+G[d.garment].n;q('[data-act=dzUndo]').classList.toggle('off',!E.undo.length);
- const t=q('.dzTrend');if(!t)return;const a=trendCol(d.color)?1:0,b=d.logoOn!==false&&d.logo.icon===S.trend.icon?1:0,n=a+b;t.children[0].classList.toggle('on',!!a);t.children[1].classList.toggle('on',!!b);
+ const t=q('.dzTrend');if(!t)return;const a=trendCol(d.color)?1:0,b=d.logoOn!==false&&looksLike(d.logo.icon)===S.trend.icon?1:0,n=a+b;t.children[0].classList.toggle('on',!!a);t.children[1].classList.toggle('on',!!b);
  const stars=t.querySelectorAll('.ic');stars.forEach((s,j)=>s.classList.toggle('on',j<n));t.lastElementChild.textContent=n?'x'+trendMult(d).toFixed(2).replace(/0$/,'').replace(/\.0?$/,''):'Trend';t.classList.toggle('hot',n===2);
  if(E.tn!=null&&n>E.tn){SFX.play(n===2?'perfect':'trend');t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');const s=stars[n-1];if(!calmMode())s.animate([{transform:'scale(3) rotate(-90deg)'},{transform:'scale(.8)'},{transform:'none'}],{duration:480});if(n===2){UI.toast('On trend! This floor earns more.','star');spray('#ffc531',14)}}E.tn=n}
 
@@ -151,13 +165,13 @@ const TRAY={
   if(E.sub==='col')return tile('dzIc','natural',isArt(L.icon,L.art)&&L.ic===PICART[L.icon]?.c,PICART[L.icon]?picIcon(L.icon):PIC.none(),'Original')+colors('dzIc',L.ic);
   if(E.sub==='look')return [[1,'print','Cartoon'],[0,'print','One color'],[1,'puff','Puffy'],[1,'embroid','Stitched']].map(([a,s,n])=>tile('dzLook',a+s,!!L.art===!!a&&L.style===s,sample(d,{art:a,style:s,layout:'icon'}),n,{cls:'wide'})).join('');
   if(E.sub==='spot')return spots(d).map(([p,z,n])=>tile('dzSpot',p+'|'+z,d.place===p&&Math.abs((d.size||1)-z)<.06,thumb({...d,place:p,size:z}),n,{cls:'tall'})).join('');
-  const list=[...ICO].sort((a,b)=>(S.trend?.icon===b)-(S.trend?.icon===a));
-  return tile('dzIcon','none',!d.logoOn||L.icon==='none',PIC.none(),'',{aria:'No picture'})+(imgOf({...L,icon:'image'})?tile('dzIcon','image',d.logoOn&&L.icon==='image',`<img src="${L.img}" alt="">`,'',{aria:'My drawing'}):'')+list.map(k=>tile('dzIcon',k,d.logoOn&&L.icon===k,picIcon(k),'',{aria:PICART[k].n,price:owns('ic_'+k,PICART[k].$)?0:PICART[k].$,star:S.trend?.icon===k})).join('')},
+  const hot=k=>S.trend&&looksLike(k)===S.trend.icon,list=[...(E.sub==='real'?REAL:ICO)].sort((a,b)=>hot(b)-hot(a));
+  return tile('dzIcon','none',!d.logoOn||L.icon==='none',PIC.none(),'',{aria:'No picture'})+(imgOf({...L,icon:'image'})?tile('dzIcon','image',d.logoOn&&L.icon==='image',`<img src="${L.img}" alt="">`,'',{aria:'My drawing'}):'')+list.map(k=>tile('dzIcon',k,d.logoOn&&L.icon===k,picIcon(k),'',{aria:PICART[k].n,price:owns('ic_'+k,PICART[k].$)?0:PICART[k].$,star:hot(k)})).join('')},
  text(d){const L=d.logo;
-  if(E.sub==='font')return FONTS.map(f=>tile('dzFont',f[0],L.font===f[0],`<span class="ft" style="font-family:'${f[0]}'">${esc((L.text||'Abc').split(' ')[0].slice(0,8))}</span>`,'',{cls:'wide',aria:f[1]})).join('');
+  if(E.sub==='font')return LETTERS.map(([f])=>tile('dzFont',f,L.font===f,`<span class="ft" style="font-family:'${f}'">${esc((L.text||'Abc').split(' ')[0].slice(0,8))}</span>`,fontName(f),{cls:'wide'})).join('');
   if(E.sub==='col')return colors('dzTc',L.tc);
-  if(E.sub==='look')return [['','Flat'],['line','Outline'],['pop','3D']].map(([v,n])=>tile('dzFx',v,(L.fx||'')===v,`<svg viewBox="0 0 200 110" style="background:${d.color}">${logoInner({...L,fx:v,layout:'text',icon:'none',text:(L.text||'Abc').split(' ')[0].slice(0,8)},'fx'+v).replace(/ y="/g,' dy="-45" y="')}</svg>`,n,{cls:'wide',aria:n})).join('');
-  return `<div class="dzWords"><label class="dzIn"><input id="dzText" maxlength="18" value="${esc(L.text||'')}" placeholder="Your words" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">${PIC.draw()}</label><div class="lay">${[['stacked','Stack'],['inline','Side'],['text','Words'],['icon','Picture'],['badge','Badge']].map(([v,n])=>tile('dzLay',v,L.layout===v&&d.place!=='free',`<svg viewBox="-4 -4 208 208">${logoInner({...L,layout:v,fx:'',tc:INK,icon:L.icon==='none'?'star':L.icon},'ly'+v)}</svg>`,n)).join('')}</div></div>`},
+  if(E.sub==='look')return [['','Flat'],['line','Outline'],['pop','3D']].map(([v,n])=>tile('dzFx',v,(L.fx||'')===v,`<svg viewBox="0 0 200 110" style="background:${d.color}">${logoInner({...L,fx:v,one:1,layout:'text',icon:'none',text:(L.text||'Abc').split(' ')[0].slice(0,8)},'fx'+v).replace(/ y="/g,' dy="-45" y="')}</svg>`,n,{cls:'wide',aria:n})).join('');
+  return `<div class="dzWords"><label class="dzIn"><input id="dzText" maxlength="18" value="${esc(L.text||'')}" placeholder="Your words" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">${PIC.draw()}</label><div class="lay">${[['stacked','Stack'],['inline','Side'],['text','Words'],['icon','Picture'],['badge','Badge'],...(S.logo?.pos?[['free','Mine']]:[])].map(([v,n])=>tile('dzLay',v,L.layout===v&&d.place!=='free',`<svg viewBox="-4 -4 208 208">${logoInner({...L,layout:v,one:0,pos:S.logo?.pos,fx:'',tc:INK,icon:L.icon==='none'?'star':L.icon},'ly'+v)}</svg>`,n)).join('')}</div></div>`},
  pat(d){
   if(E.sub==='col')return d.pat?colors('dzPc',d.pc||PAT[d.pat]?.c):'<p class="hint">Pick a pattern first</p>';
   if(E.sub==='fin'){const nyl=fabOf(d)==='nylon',L=[['','Normal'],...(nyl?[['matte','Matte']]:[]),...Object.keys(FIN).map(k=>[k,FIN[k].n,FIN[k].$])];return L.map(([k,n,p])=>tile('dzFin',k,(d.finish||'')===k,thumb({...d,finish:k}),n,{cls:'tall',price:owns('fin_'+k,p)?0:p})).join('')}
@@ -166,16 +180,16 @@ const TRAY={
  more(d){
   if(E.sub==='col'){const s=E.sel&&/^s/.test(E.sel)&&d.stk?.[+E.sel.slice(1)];return s?tile('dzStkC','natural',s.a!==0&&s.c===PICART[s.i]?.c,picIcon(s.i),'Original')+colors('dzStkC',s.c):'<p class="hint">Tap a sticker on your piece first</p>'}
   if(E.sub==='rip')return [['threads','Ripped'],['hole','Hole'],['scuff','Scuffed']].map(([v,n])=>tile('dzRip',v,false,`<svg viewBox="-44 -26 88 52"><rect x="-50" y="-30" width="100" height="60" fill="${d.color}"/>${ripSVG({...d,rips:[{t:v,x:.01,y:.01,s:1.150,n:6}]},'rp'+v)}</svg>`,n,{cls:'wide'})).join('');
-  return ICO.map(k=>tile('dzStk',k,false,picIcon(k),'',{cls:'stk',aria:'Sticker '+PICART[k].n,price:owns('ic_'+k,PICART[k].$)?0:PICART[k].$})).join('')},
+  return (E.sub==='real'?REAL:ICO).map(k=>tile('dzStk',k,false,picIcon(k),'',{cls:'stk',aria:'Sticker '+PICART[k].n,price:owns('ic_'+k,PICART[k].$)?0:PICART[k].$})).join('')},
  draw(){return `<div class="dzPens"><div class="cols">${PENS.map(c=>swatch('dzPen',c,P.tool==='pen'?P.col:'')).join('')}</div><div class="tools">${[6,14,28].map(z=>`<button class="tl${P.size===z?' on':''}" data-act="dzSize" data-fast="1" data-v="${z}" aria-label="Brush ${z}"><s style="width:${z*.9+4}px;height:${z*.9+4}px"></s></button>`).join('')}${tile('dzTool','eraser',P.tool==='eraser',PIC.eraser(),'',{aria:'Eraser'})}${tile('dzTool','mirror',P.mirror,PIC.mirror(),'',{aria:'Mirror'})}${tile('dzTool','edge',P.edge,PIC.edge(),'',{aria:'Sticker edge'})}${tile('dzTool','undo',false,PIC.undo(),'',{aria:'Undo line'})}${tile('dzTool','bin',false,PIC.bin(),'',{aria:'Clear'})}</div></div>`}
 };
 const sample=(d,o)=>{const x={...d,logoOn:true,place:'big',size:1.350,stk:[],pat:null,sc:null,garment:'tee',fit:'Regular',logo:{...d.logo,...o,icon:d.logo.icon==='none'?'star':d.logo.icon,ic:o.art?PICART[d.logo.icon]?.c||d.logo.ic:d.logo.tc}};return garmentSVG(x).replace('viewBox="0 0 400 440"','viewBox="105 118 190 170"')};
 function spots(d){const s=shapeOf(d),out=[];for(const [k,n] of s.places)out.push(...({big:[[k,.85,'Big'],[k,1.120,'Huge']],center:[[k,1,'Middle']],left:s.places.length>2||!s.places.some(p=>p[0]==='right')?[[k,1,'Small']]:[[k,1.4,'Right side']],right:[[k,1.4,'Left side']],front:[[k,1.15,'Front'],[k,1.5,'Big']],patch:[[k,1,'Patch']],thigh:[[k,1.4,'Thigh']],knee:[[k,1.4,'Knee'],[k,1.9,'Big knee']]}[k]||[[k,1,n]]));return out}
-function tray(soft){const d=E.d,subs=subsFor(),b=q('.dzBody'),x=soft?b.scrollLeft:0;if(subs.length&&!subs.some(s=>s[0]===E.sub))E.sub=subs[0][0];
+function tray(soft){if(E.o.first)return firstSync();const d=E.d,subs=subsFor(),b=q('.dzBody'),x=soft?b.scrollLeft:0;if(subs.length&&!subs.some(s=>s[0]===E.sub))E.sub=subs[0][0];
  q('.dzSubs').innerHTML=E.tab==='draw'?'<p>Draw your own logo with your finger</p>':subs.length?subs.map(([k,n])=>`<button class="${E.sub===k?'on':''}" data-act="dzSub" data-v="${k}">${esc(n)}</button>`).join(''):'<p>How should it fit?</p>';
  q('.dzTabs').innerHTML=tabsFor(d).map(([k,n])=>`<button class="${E.tab===k?'on':''}" data-act="dzTab" data-v="${k}">${PIC[k]()}<small>${n}</small></button>`).join('');
  b.className='dzBody '+E.tab+' '+E.sub;b.innerHTML=TRAY[E.tab](d);b.scrollLeft=x;if(!soft){b.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});if(!calmMode())b.animate([{transform:'translateX(26px)',opacity:.3},{transform:'none',opacity:1}],{duration:170,easing:'ease-out'})}
- const inp=$('dzText');if(inp)textField(inp,t=>{d.logo.text=t;d.logoOn=true;if(d.logo.layout==='icon'&&t)d.logo.layout=d.logo.icon==='none'?'text':'stacked';if(d.place==='free'&&d.lt)d.lt.s=Math.min(d.lt.s||1,178/textBox(d.logo)[0])})}
+ const inp=$('dzText');if(inp)textField(inp,t=>{d.logo.text=t;d.logoOn=true;if(d.logo.layout==='icon'&&t)d.logo.layout=d.logo.icon==='none'?'text':'stacked';fitWords(d)})}
 // Live typing, with the filter applied when the field is left.
 function textField(inp,set,fallback){let before=JSON.stringify(E.d);
  inp.oninput=()=>{const v=clean(inp.value);if(v!==inp.value.slice(0,18))inp.value=v;if(!nice(v))return;set(v);sync(E.d);draw()};
@@ -197,10 +211,10 @@ A.dzIcon=(k,b)=>{const p=PICART[k]?.$;const go=()=>change(d=>{const L=d.logo;d.l
 A.dzIc=v=>change(d=>{const L=d.logo;L.ic=v==='natural'?PICART[L.icon]?.c||'#ffc531':v;if(v==='natural')L.art=1},'stamp');
 A.dzLook=v=>change(d=>{const a=+v[0];d.logo.art=a;d.logo.style=v.slice(1);if(PICART[d.logo.icon])d.logo.ic=a?PICART[d.logo.icon].c:d.logo.tc;d.logoOn=true},'stamp');
 A.dzSpot=v=>change(d=>{const[p,z]=v.split('|');d.place=p;d.size=+z;d.logoOn=true},'stamp');
-A.dzFont=v=>change(d=>{d.logo.font=v;d.logoOn=true},'stamp');
+A.dzFont=v=>change(d=>{d.logo.font=v;d.logoOn=true;fitWords(d)},'stamp');
 A.dzTc=v=>change(d=>{d.logo.tc=v},'stamp');
 A.dzFx=v=>change(d=>{d.logo.fx=v},'stamp');
-A.dzLay=v=>change(d=>{d.logo.layout=v;d.logoOn=true;if(d.place==='free')d.place=newDraft(d.garment).place;if(v!=='text'&&d.logo.icon==='none'){d.logo.icon='star';d.logo.ic=PICART.star.c}},'stamp');
+A.dzLay=v=>change(d=>{d.logo.layout=v;delete d.logo.one;if(v==='free')d.logo.pos=clone(S.logo.pos);d.logoOn=true;if(d.place==='free')d.place=newDraft(d.garment).place;if(v!=='text'&&d.logo.icon==='none'){d.logo.icon='star';d.logo.ic=PICART.star.c}},'stamp');
 A.dzPat=k=>{const p=PAT[k]?.$,go=()=>change(d=>{if(!k){delete d.pat;delete d.pc}else{d.pat=k;d.pc=patCol(k,d)}},'swish');owns('pat_'+k,p)?go():buy('pat_'+k,PAT[k].n,p,thumb({...E.d,pat:k,pc:patCol(k,E.d)}),go)};
 A.dzPc=v=>change(d=>{E.splash=d.pc=v},'color');
 A.dzFin=k=>{const p=FIN[k]?.$,go=()=>change(d=>{d.finish=k},'swish',{sfx:'rare'});owns('fin_'+k,p)?go():buy('fin_'+k,FIN[k].n,p,thumb({...E.d,finish:k}),go)};
@@ -213,48 +227,49 @@ const RIPS={pants:[[150,262],[252,292],[146,186],[256,206],[152,340],[248,352]],
 A.dzRip=v=>{if((E.d.rips||[]).length>=8)return UI.toast('That is a lot of holes','needle');change(d=>{d.rips=d.rips||[];const sp=RIPS[G[d.garment].k],[x,y]=sp[d.rips.length%sp.length],y1=d.garment==='shorts'?Math.min(y,200):y;d.rips.push({t:v,n:6,x,y:y1,s:1,r:Math.round(Math.random()*16-8)})},'swish',{sfx:'thief',keep:1});select('r'+(E.d.rips.length-1))};
 A.dzUndo=()=>{if(!E.undo.length)return SFX.play('nope');E.d=JSON.parse(E.undo.pop());select(null);stageColor();draw('poke');if(E.tab==='draw'){P.clear();P.load(E.d.logo.img)}tray(1)};
 A.dzWear=(v,b)=>{E.worn=!E.worn;b.classList.toggle('on',E.worn);select(null);draw();if(!calmMode())q('.dzG').animate([{transform:'rotateY(90deg)'},{transform:'none'}],{duration:240,easing:'ease-out'});SFX.play('whoosh')};
-A.dzTrend=()=>{const t=S.trend,d=E.d;if(!t)return;const need=trendCol(d.color)?(d.logo.icon===t.icon?null:'art'):'color';UI.toast(need?`Wear ${t.col} and the ${PICART[t.icon]?.n||t.icon} for more money`:'Perfect match!','star');if(need&&need!==E.tab){const w=E.tab;E.tab=need;E.sub='';if(w==='draw')padClose();tray();q('.dzBody u')?.closest('button').scrollIntoView({inline:'center',block:'nearest'})}};
+A.dzTrend=()=>{const t=S.trend,d=E.d;if(!t)return;const need=trendCol(d.color)?(looksLike(d.logo.icon)===t.icon?null:'art'):'color';UI.toast(need?`Wear ${t.col} and the ${PICART[t.icon]?.n||t.icon} for more money`:'Perfect match!','star');if(need&&need!==E.tab){const w=E.tab;E.tab=need;E.sub='';if(w==='draw')padClose();tray();q('.dzBody u')?.closest('button').scrollIntoView({inline:'center',block:'nearest'})}};
 
 // The dice: three quick flickers, then a planned look lands.
-A.dzRoll=()=>{if(E.rolling)return;E.rolling=1;const before=JSON.stringify(E.d);SFX.play('tick');const spin=k=>{if(!E)return;E.d=randomLook2(E.d);if(k){draw();SFX.play('tick');setTimeout(()=>spin(k-1),80)}else{E.rolling=0;E.undo.push(before);sync(E.d);stageColor();E.splash=E.d.color;draw('color');if(!E.o.first)tray(1);else firstSync();SFX.play('stamp');SFX.buzz(18)}};spin(calmMode()?0:3);
- const b=q('.dzDice svg');if(b&&!calmMode())b.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(400deg) scale(1.3)'},{transform:'rotate(360deg)'}],{duration:480,easing:'ease-out'})};
-function randomLook2(old){const g=old.garment,d=newDraft(g),L=d.logo,R=Math.random,r=rnd(RECIPE),first=E.o.first;const ics=(first?FIRSTIC:ICO).filter(k=>owns('ic_'+k,PICART[k].$)&&k!==old.logo.icon&&k!=='arrow'),pats=Object.keys(PAT).filter(k=>owns('pat_'+k,PAT[k].$)&&k!=='mine');
- L.text=old.logo.text;L.img=old.logo.img;L.art=1;L.tc=r[2];L.style=rnd(['print','print','print','puff']);d.color=fabOf(d)==='denim'&&R()<.6?rnd(DENIM)[1]:r[0];d.accent=r[1];fixText(d,r[2]);if(first)d.color=rnd(FIRSTCOL);L.icon=rnd(ics.filter(k=>cdist(PICART[k].c,d.color)>110));L.ic=PICART[L.icon].c;
- if(first){L.tc=lum(d.color)>.55?'#1d1d1f':'#fff3d9';L.layout='stacked';L.style='print';L.fx='pop';nameFont(L);d.size=1.12;return d}
+A.dzRoll=()=>{if(E.rolling)return;E.rolling=1;const before=JSON.stringify(E.d);SFX.play('tick');const spin=k=>{if(!E)return;E.d=randomLook2(E.d);if(k){draw();SFX.play('tick');setTimeout(()=>spin(k-1),80)}else{E.rolling=0;E.undo.push(before);sync(E.d);stageColor();E.splash=E.d.color;draw('color');tray(1);SFX.play('stamp');SFX.buzz(18)}};select(null);spin(calmMode()?0:3);
+ const b=q('.dzSide .dzDice svg');if(b&&!calmMode())b.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(400deg) scale(1.3)'},{transform:'rotate(360deg)'}],{duration:480,easing:'ease-out'})};
+function randomLook2(old){const g=old.garment,d=newDraft(g),L=d.logo,R=Math.random,r=rnd(RECIPE);const ics=ALLIC.filter(k=>owns('ic_'+k,PICART[k].$)&&k!==old.logo.icon&&!/arrow$/.test(k)),pats=Object.keys(PAT).filter(k=>owns('pat_'+k,PAT[k].$)&&k!=='mine');
+ L.text=old.logo.text;L.img=old.logo.img;L.art=1;L.tc=r[2];L.style=rnd(['print','print','print','puff']);d.color=fabOf(d)==='denim'&&R()<.6?rnd(DENIM)[1]:r[0];d.accent=r[1];fixText(d,r[2]);L.icon=rnd(ics.filter(k=>cdist(PICART[k].c,d.color)>110));L.ic=PICART[L.icon].c;
  L.font=L.text.length>11?rnd(['Anton','Bebas Neue','Permanent Marker','Pacifico']):rnd(FONTS)[0];L.fx=rnd(['','line','pop','pop']);L.layout=rnd(['stacked','stacked','stacked','icon','badge']);if(L.layout==='badge')L.fx='';if(G[g].fits)d.fit=rnd(G[g].fits);
  if(['zip','bomber','puffer','vest','denimj'].includes(g)||G[g].k==='pants')L.layout=rnd(['icon','stacked']);
  const x=R();if(x<.42){d.pat=rnd(pats);d.pc=cdist(r[1],d.color)>90?r[1]:PAT[d.pat].c;if(d.pat==='camo')d.pc=shade(d.color,lum(d.color)>.4?-.35:.3);if(d.pat==='tiedye')d.pc=PAT.tiedye.c}
  if(x>.5&&x<.86||x<.1)d.sc=r[1];
- if(R()<.14&&!d.pat){const k=L.icon,n=3;d.stk=[];const sp=SPOTS[G[g].k];for(let i=0;i<n;i++){const[a,b]=sp[(i+1)%sp.length];d.stk.push({i:k,c:PICART[k].c,a:1,x:a,y:b,s:.5,r:Math.round(R()*50-25)})}}
+ if(R()<.14&&!d.pat&&!/^(r_)?(bolt|eightball)$/.test(L.icon)){const k=L.icon,top=G[g].k==='top',n=top?2:3;d.stk=[];const sp=SPOTS[G[g].k];for(let i=0;i<n;i++){const[a,b]=sp[(i+(top?2:1))%sp.length];d.stk.push({i:k,c:PICART[k].c,a:1,x:a,y:b,s:.5,r:Math.round(R()*50-25)})}}
  const s=spots(d);[d.place,d.size]=rnd(s.length>3?s.slice(2):s.length>2?s.slice(1):s);return d}
 
 /* ---------- stickers, rips and prints can be dragged, turned and resized right on the piece ---------- */
-const itemOf=k=>{const d=E.d,L=d.logo;if(!k)return null;if(k==='art')return d.place==='free'&&d.logoOn&&L.icon!=='none'?{o:d.la,w:80,h:80}:null;if(k==='text'){if(d.place!=='free'||!d.logoOn||!L.text)return null;const[w,h]=textBox(L);return{o:d.lt,w,h}}
+const itemOf=k=>{const d=E.d,L=d.logo;if(!k)return null;if(k==='art')return d.place==='free'&&d.la&&d.logoOn&&L.icon!=='none'?{o:d.la,w:80,h:80}:null;if(k==='text'){if(d.place!=='free'||!d.logoOn||!L.text)return null;const[w,h]=textBox(L);return{o:d.lt,w,h}}
  const o=(k[0]==='s'?d.stk:d.rips)?.[+k.slice(1)];return o?{o,w:k[0]==='s'?80:62,h:k[0]==='s'?80:34}:null};
 function hit(x,y){const d=E.d,keys=[...(d.rips||[]).map((r,i)=>'r'+i).reverse(),...(d.stk||[]).map((r,i)=>'s'+i).reverse()];let test=d;
- if(d.logoOn&&!['badge','inline'].includes(d.logo.layout)){if(d.place!=='free'){const f=freed(d);test={...d,...f,place:'free'}}keys.push('text','art')}
+ if(d.logoOn&&(d.place==='free'||d.logo.layout!=='badge')){if(d.place!=='free'){const f=freed(d);test={...d,...f,place:'free'}}keys.push('text','art')}
  const keep=E.d;E.d=test;let r=null;for(const k of keys){const it=itemOf(k);if(!it)continue;const a=-(it.o.r||0)*Math.PI/180,s=it.o.s||1,dx=x-it.o.x,dy=y-it.o.y,X=(dx*Math.cos(a)-dy*Math.sin(a))/s,Y=(dx*Math.sin(a)+dy*Math.cos(a))/s,m=Math.max(0,(22/E.k/s-Math.min(it.w,it.h)/2));if(Math.abs(X)<it.w/2+m&&Math.abs(Y)<it.h/2+m){r=k;break}}E.d=keep;return r}
 // Turns a print that sits in a fixed spot into free pieces at the same place, so it can be dragged.
 function freed(d){const L=d.logo,sh=shapeOf(d),b=sh.boxes[d.place]||sh.boxes[sh.places[0][0]],z=d.size||1,w=b.w*z,h=b.h*z,k=Math.min(w,h)/200,x0=b.x+b.w/2-100*k,y0=b.y+b.h/2-100*k,at=(x,y,s)=>({x:x0+x*k,y:y0+y*k,s:clamp(s*k,.2,4),r:0}),two=twoLine(L),f=FONTS.find(f=>f[0]===L.font)||FONTS[0];
  const n=(L.text||'').length,fit=(sz,max)=>Math.min(sz,two?max/(Math.max(two[0].length,two[1].length)*f[2]):max/(Math.max(1,n)*f[2]));
+ if(L.layout==='free'&&L.pos){const p=o=>({...at(+o.x||100,+o.y||100,+o.s||1),r:+o.r||0});return{la:p(L.pos.a),lt:p(L.pos.t)}}
+ if(L.layout==='inline'){const sz=fit(40,132);return{la:at(30,100,.75),lt:at(68+Math.min(132,n*sz*f[2])/2,100,sz/30)}}
  if(L.layout==='icon')return{la:at(100,100,170/80),lt:at(100,240,1.2)};if(L.layout==='text')return{la:at(100,-20,1),lt:at(100,100,fit(62,200)/30)};
  return{la:at(100,two?36:44,1.17),lt:two?at(100,138,fit(50,200)/30):at(100,144,fit(56,200)/30)}}
 function select(k){E.sel=k;selKind='';showSel()}
-function showSel(){const b=q('.dzSel'),it=E.sel&&!E.worn&&itemOf(E.sel);if(!b)return;b.hidden=!it;if(!it)return;const s=(it.o.s||1)*E.k,w=Math.max(34,it.w*s),h=Math.max(30,it.h*s);b.style.width=w+'px';b.style.height=h+'px';b.style.transform=`translate(${E.x+it.o.x*E.k-w/2}px,${E.y+it.o.y*E.k-h/2}px) rotate(${it.o.r||0}deg)`}
+function showSel(){const b=q('.dzSel'),it=E.sel&&!E.worn&&itemOf(E.sel);if(!b)return;b.hidden=!it;if(!it)return;b.dataset.k=E.sel;const s=(it.o.s||1)*E.k,w=Math.max(34,it.w*s),h=Math.max(30,it.h*s);b.style.width=w+'px';b.style.height=h+'px';b.style.transform=`translate(${E.x+it.o.x*E.k-w/2}px,${E.y+it.o.y*E.k-h/2}px) rotate(${it.o.r||0}deg)`}
 A.dzDel=()=>{const k=E.sel;change(d=>{if(k==='art')d.logo.icon='none';else if(k==='text')d.logo.text='';else (k[0]==='s'?d.stk:d.rips).splice(+k.slice(1),1)},'poke',{sfx:'snip'});select(null)};
 function bindStage(){const st=q('.dzStage'),pt=e=>{const r=st.getBoundingClientRect();return[(e.clientX-r.left-E.x)/E.k,(e.clientY-r.top-E.y)/E.k]};let g=null;
  st.addEventListener('pointerdown',e=>{if(!E||E.worn||E.tab==='draw')return;const grip=e.target.closest('.dzSel .g');if(e.target.closest('.dzSel .d'))return;const[x,y]=pt(e);
   if(grip){const it=itemOf(E.sel);g={mode:'turn',it,before:JSON.stringify(E.d),d0:Math.hypot(x-it.o.x,y-it.o.y),a0:Math.atan2(y-it.o.y,x-it.o.x),s0:it.o.s||1,r0:it.o.r||0}}
   else{const k=hit(x,y),f=frameOf(E.d);if(!k){select(null);if(x>f.x&&x<f.x+f.w&&y>f.y&&y<f.y+f.h){react('poke');SFX.play('tap');SFX.buzz(6)}return}
-   const before=JSON.stringify(E.d);if((k==='art'||k==='text')&&E.d.place!=='free'){Object.assign(E.d,freed(E.d));g={mode:'move',k,free:1,before,x,y,moved:0}}else g={mode:'move',k,before,x,y,moved:0};
-   if(E.o.first){react('poke');SFX.play('tap');g=null;E.d=JSON.parse(before);return}}
+   const before=JSON.stringify(E.d);if((k==='art'||k==='text')&&E.d.place!=='free'){Object.assign(E.d,freed(E.d));g={mode:'move',k,free:1,before,x,y,moved:0}}else g={mode:'move',k,before,x,y,moved:0};}
   try{st.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  st.addEventListener('pointermove',e=>{if(!g)return;const[x,y]=pt(e);
-  if(g.mode==='move'){if(!g.moved&&Math.hypot(x-g.x,y-g.y)<5)return;if(!g.moved){g.moved=1;E.drag=1;E.d.place=g.free?'free':E.d.place;E.d.la??={x:200,y:150,s:1};E.d.lt??={x:200,y:215,s:1};if(g.free)draw();g.it=itemOf(g.k);if(!g.it){g=null;E.drag=0;return}g.ox=g.it.o.x-g.x;g.oy=g.it.o.y-g.y;select(g.k)}
+  if(g.mode==='move'){if(!g.moved&&Math.hypot(x-g.x,y-g.y)<5)return;if(!g.moved){g.moved=1;E.drag=1;E.d.place=g.free?'free':E.d.place;E.d.la??={x:200,y:150,s:1};E.d.lt??={x:200,y:215,s:1};if(g.free)draw();g.it=itemOf(g.k);if(!g.it){g=null;E.drag=0;return}E.el.classList.add('moved');g.ox=g.it.o.x-g.x;g.oy=g.it.o.y-g.y;select(g.k)}
    const f=frameOf(E.d);g.it.o.x=clamp(x+g.ox,f.x+8,f.x+f.w-8);g.it.o.y=clamp(y+g.oy,f.y+8,f.y+f.h-8);if(Math.abs(g.it.o.x-200)<5)g.it.o.x=200}
-  else{E.drag=1;const o=g.it.o;o.s=clamp(g.s0*Math.hypot(x-o.x,y-o.y)/Math.max(8,g.d0),.25,3.500);let r=g.r0+(Math.atan2(y-o.y,x-o.x)-g.a0)*180/Math.PI;r=((r+540)%360)-180;if(Math.abs(r)<5)r=0;o.r=Math.round(r)}
+  else{E.drag=1;E.el.classList.add('moved');const o=g.it.o;o.s=clamp(g.s0*Math.hypot(x-o.x,y-o.y)/Math.max(8,g.d0),.25,3.500);let r=g.r0+(Math.atan2(y-o.y,x-o.x)-g.a0)*180/Math.PI;r=((r+540)%360)-180;if(Math.abs(r)<5)r=0;o.r=Math.round(r)}
   const k=g.mode==='turn'?E.sel:g.k;st.querySelectorAll(`.dzG [data-drag="${k}"]`).forEach(n=>n.setAttribute('transform',tf(g.it.o)));showSel()});
- const end=()=>{if(!g)return;const h=g;g=null;E.drag=0;if(h.mode==='move'&&!h.moved){if(h.free){E.d=JSON.parse(h.before);jumpTo(h.k)}else{select(h.k);if(h.k[0]==='s'&&E.tab!=='more'){E.tab='more';E.sub='col';tray()}else if(h.k[0]==='s'&&E.sub==='col')tray(1)}SFX.play('tap');react('poke');return}
+ const end=()=>{if(!g)return;const h=g;g=null;E.drag=0;if(h.mode==='move'&&!h.moved){if(E.o.first){select(h.k);SFX.play('tap');react('poke');return}if(h.free){E.d=JSON.parse(h.before);jumpTo(h.k)}else{select(h.k);if(h.k[0]==='s'&&E.tab!=='more'){E.tab='more';E.sub='col';tray()}else if(h.k[0]==='s'&&E.sub==='col')tray(1)}SFX.play('tap');react('poke');return}
+  if(h.mode==='turn'&&E.sel==='text')E.d.lt.w0=E.d.lt.s;
   E.undo.push(h.before);SFX.play('stamp');draw()};
  st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end)}
 // Tapping the print opens the drawer that changes it.
@@ -286,21 +301,50 @@ A.dzTool=v=>{if(v==='eraser')P.tool=P.tool==='eraser'?'pen':'eraser';if(v==='mir
 
 /* ================= FIRST SCREEN: brand, color, picture, go ================= */
 const firstHTML=()=>`<div class="dzSign"><small>Your brand</small><label class="dzIn"><input id="dzBrand" maxlength="18" value="${esc(E.d.logo.text)}" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Brand name">${PIC.draw()}</label><button class="btn violet dzDice" data-act="dzName" data-fast="1" data-quiet="1" aria-label="Another name">${PIC.dice()}</button></div>${stageHTML}
- <section class="dzTray"><div class="row c"></div><div class="row i"></div><button class="btn green big wide dzDone go" data-act="dzDone">Make it!</button></section>`;
-function firstSync(){const d=E.d;q('.row.c').innerHTML=FIRSTCOL.map(c=>swatch('dzFc',c,d.color)).join('');q('.row.i').innerHTML=FIRSTIC.map(k=>tile('dzFi',k,d.logo.icon===k,picIcon(k),'',{aria:PICART[k].n})).join('');const i=$('dzBrand');if(document.activeElement!==i)i.value=d.logo.text}
-A.dzFc=v=>{change(d=>{E.splash=d.color=v;d.logo.tc=lum(v)>.55?'#1d1d1f':'#fff3d9'},'color',{keep:1});firstSync()};
-A.dzFi=k=>{change(d=>{d.logo.icon=k;d.logo.ic=PICART[k].c},'stamp',{keep:1});firstSync()};
-A.dzName=()=>{let n;do n=rnd(NAMES);while(n===E.d.logo.text);change(d=>{d.logo.text=n;nameFont(d.logo)},'stamp',{keep:1,sfx:'flip'});firstSync();const b=q('.dzDice svg');if(!calmMode())b.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(380deg) scale(1.3)'},{transform:'rotate(360deg)'}],{duration:380})};
+ <section class="dzTray"><div class="row f" aria-label="Letters">${LETTERS.map(([f])=>tile('dzFf',f,false,`<span class="ft" style="font-family:'${f}'">${fontName(f)}</span>`,'',{aria:fontName(f)+' letters'})).join('')}</div>
+ <div class="row i" aria-label="Picture">${FIRSTIC.concat(ALLIC.filter(k=>!FIRSTIC.includes(k)&&!PICART[k].$)).map(k=>tile('dzFi',k,false,picIcon(k),'',{aria:PICART[k].n})).join('')}${tile('dzFi','none',false,PIC.none(),'',{aria:'No picture'})}</div>
+ <div class="row c" aria-label="Color">${FIRSTCOL.concat(PAINT.map(p=>p[1]).filter(c=>!FIRSTCOL.includes(c))).map(c=>swatch('dzFc',c,'',near(PAINT,c)[0])).join('')}</div>
+ <footer>${surBtn()}<button class="btn green big dzDone go" data-act="dzDone">Make it!</button></footer></section>`;
+// Marks what is chosen in the three rows. show scrolls the chosen tiles into view.
+function firstSync(show){const L=E.d.logo;for(const[r,v]of[['f',L.font],['i',L.icon],['c',E.d.color]])for(const b of q('.row.'+r).children){const on=b.dataset.v===v;b.classList.toggle('on',on);if(on&&show)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.clientWidth/2+b.offsetWidth/2,behavior:calmMode()?'auto':'smooth'})}
+ const i=$('dzBrand');if(document.activeElement!==i)i.value=L.text}
+A.dzFf=v=>{change(d=>{d.logo.font=v;d.logo.fx=LETTERS.find(l=>l[0]===v)[1];delete d.logo.one;fitWords(d)},'stamp',{keep:1});firstSync()};
+A.dzFc=v=>{change(d=>{E.splash=d.color=v;delete d.pat;delete d.pc;delete d.sc;fixText(d,'#fff3d9')},'color',{keep:1});firstSync()};
+A.dzFi=k=>{change(d=>{const L=d.logo;L.icon=k;L.art=1;if(PICART[k])L.ic=PICART[k].c},'stamp',{keep:1});if(k==='none'&&E.sel==='art')select('text');firstSync()};
+A.dzName=()=>{let n;do n=rnd(NAMES);while(n===E.d.logo.text);change(d=>{d.logo.text=n;fitWords(d)},'stamp',{keep:1,sfx:'flip'});firstSync();const b=q('.dzDice svg');if(!calmMode())b.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(380deg) scale(1.3)'},{transform:'rotate(360deg)'}],{duration:380})};
+
+/* ================= SURPRISE ME: ready outfits for every garment ================= */
+const STYLE={thug:['Thug','#25192e','#ffdf79'],clean:['Clean','#fff'],sport:['Sport','#46b4ff'],luxe:['Rich','#ffc531'],retro:['Retro','#ff9b52'],cute:['Cute','#ffb3d1'],dark:['Dark','#6b2a45','#fff'],street:['Street','#63d07f'],mix:['Wild mix','#a06bff','#fff']};
+let X=null;   // the open gallery: {g garment, list, i floor}
+const surUsed=()=>{if(!S.flags)S.flags={};S.flags.sur=1;document.querySelectorAll('.dzSurp.new').forEach(b=>b.classList.remove('new'))};
+// Four planned outfits and two wild mixes, in a new order every time.
+function surDeal(g){const l=surpriseHand(g,4);for(let i=0;i<2;i++){const d=randomLook2(l[i]?.d||newDraft(g));d.logo.text=S.brand||d.logo.text;l.push({n:nameOf(d),v:'mix',d})}return l.sort(()=>Math.random()-.5)}
+const surCards=()=>X.list.map(({n,v,d},i)=>{const t=STYLE[v]||STYLE.clean;return `<button class="srCard" data-act="srPick" data-v="${i}" style="--i:${i}"><span>${thumb(d)}</span><b>${esc(n)}</b><small style="background:${t[1]};color:${t[2]||INK}">${t[0]}</small></button>`}).join('');
+const floorOf=g=>FLOORS.findIndex(f=>f.g===g);
+function surOpen(g,row){X={g,row,list:surDeal(g)};const w=UI.sheet('srSheet','Surprise Me',`${row?`<div class="srRow">${FLOORS.map((f,i)=>`<button class="tl${f.g===g?' on':''}${S.floors[i]?'':' no'}" data-act="srG" data-v="${f.g}" aria-label="${G[f.g].n}">${thumb({...newDraft(f.g),logoOn:false,color:'#8fb4e8'})}</button>`).join('')}</div>`:''}<p class="srNote"></p><div class="srGrid"></div><button class="btn violet big wide srMore" data-act="srMore">${PIC.dice()} More ideas</button>`);X.w=w;w._close=()=>{X=null};surShow();SFX.play('card');return w}
+function surShow(){const w=X.w,open=!!S.floors[floorOf(X.g)]||E&&!X.row,g=w.querySelector('.srGrid');w.querySelector('.srNote').innerHTML=open?`Tap a look to wear it on your <b>${G[X.g].n}</b>`:`${icon('lock')} Open the <b>${FLOORS[floorOf(X.g)].n}</b> floor to make these`;g.classList.toggle('no',!open);g.innerHTML=surCards();w.querySelector('.body').scrollTop=0;w.querySelector('.srRow .on')?.scrollIntoView({inline:'center',block:'nearest'})}
+A.dzSur=()=>{if(!E||E.rolling)return;surUsed();if(E.o.first)return surFirst();if(E.tab==='draw'){padClose();E.tab='color';E.sub='';tray()}select(null);surOpen(E.g)};
+A.srMore=()=>{X.list=surDeal(X.g);surShow();SFX.play('flip')};
+A.srG=g=>{X.g=g;X.w.querySelectorAll('.srRow .tl').forEach(b=>b.classList.toggle('on',b.dataset.v===g));X.list=surDeal(g);surShow()};
+A.srPick=(v,b)=>{const x=X,l=x.list[+v],i=floorOf(x.g);if(!E&&!S.floors[i]){SFX.play('nope');UI.toast(`Open the ${FLOORS[i].n} floor first`,'lock');return}
+ UI.close(x.w);if(E)return wear(l.d);wClose();RR.openDesign(i,{back:'line',look:l.d});UI.confetti(24)};
+// Puts a ready look on the open piece. One tap on Undo brings the old one back.
+function wear(look){E.undo.push(JSON.stringify(E.d));const img=E.d.logo.img;E.d=clone(look);if(img)E.d.logo.img=img;E.worn=false;q('[data-act=dzWear]')?.classList.remove('on');select(null);sync(E.d);E.splash=E.d.color;stageColor();draw('color');SFX.play('stamp');SFX.buzz(18);if(E.o.first){firstSync(1)}else{tray(1);UI.confetti(24)}}
+// First screen: three quick flickers, then a whole new look with the player's own name on it.
+function surFirst(){const before=JSON.stringify(E.d),name=clean($('dzBrand').value).trim(),text=name&&nice(name)?name:E.d.logo.text;E.rolling=1;select(null);SFX.play('tick');
+ const spin=k=>{if(!E)return;const d=surpriseLook('tee',text,true).d;d.stk=(d.stk||[]).slice(0,4);E.d=d;if(k){stageColor();draw();SFX.play('tick');setTimeout(()=>spin(k-1),90);return}
+  E.d=JSON.parse(before);E.rolling=0;wear(d);setTimeout(()=>E&&!E.sel&&!E.ending&&select('text'),420)};spin(calmMode()?0:3);
+ const b=q('.dzSurp .ic');if(!calmMode())b.animate([{transform:'none'},{transform:'rotate(-18deg) scale(1.25)'},{transform:'rotate(16deg) scale(1.3)'},{transform:'none'}],{duration:480})}
 
 /* ---------- leaving ---------- */
-const orig=RR.openDesign;RR.openDesign=(i,o)=>{if(E||W)return;orig(i,o);if(E?.o.first){firstSync();textField($('dzBrand'),t=>{E.d.logo.text=t},()=>rnd(NAMES))}};
+const orig=RR.openDesign;RR.openDesign=(i,o)=>{if(E||W)return;orig(i,o);if(E?.o.first){firstSync();textField($('dzBrand'),t=>{E.d.logo.text=t;fitWords(E.d)},()=>rnd(NAMES));setTimeout(()=>E?.o.first&&!E.sel&&!E.ending&&select('text'),calmMode()?0:700)}};
 A.dzClose=()=>{if(E.tab==='draw')padClose();if(E.o.unlock||!E.undo.length||JSON.stringify(E.d)===E.start)return back(leave());
  UI.modal({id:'dzKeep',cls:'dzKeep',close:true,back:true,html:`<div class="pic">${thumb(E.d)}</div><h2>Keep this look?</h2><button class="btn green big wide" data-act="dzKeepYes">Keep it</button><button class="btn grey wide" data-act="dzKeepNo">Throw away</button>`})};
 A.dzKeepYes=(v,b)=>{UI.close(b.closest('.modal'));A.dzDone()};A.dzKeepNo=(v,b)=>{UI.close(b.closest('.modal'));back(leave())};
 const back=e=>{if(e?.o.back)RR.openWardrobe(e.o.back)};
 function leave(){if(!E)return;const e=E;clearTimeout(fullT);e.ro.disconnect();E=null;if(e.prev)document.body.dataset.full=e.prev;else delete document.body.dataset.full;e.el.classList.add('bye');setTimeout(()=>e.el.remove(),calmMode()?0:170);setTimeout(FLOW.next,300);return e}
-A.dzDone=async()=>{const e=E;if(!e||e.ending)return;document.activeElement?.blur?.();if(e.tab==='draw')padClose();const d=e.d;
- if(!nice(d.logo.text||''))d.logo.text=S.brand||'Oops';d.logo.text=(d.logo.text||'').trim();sync(d);if(e.o.first){d.name=nameOf(d);S.brand=d.logo.text||rnd(NAMES);d.logo.text=S.brand;S.logo=clone(d.logo)}else d.name=nameOf(d);
+A.dzDone=async()=>{const e=E;if(!e||e.ending||e.rolling)return;document.activeElement?.blur?.();select(null);if(e.tab==='draw')padClose();const d=e.d;
+ if(!nice(d.logo.text||''))d.logo.text=S.brand||'Oops';d.logo.text=(d.logo.text||'').trim();sync(d);if(e.o.first){d.name=nameOf(d);S.brand=d.logo.text||rnd(NAMES);d.logo.text=S.brand;S.logo=packLogo(d)}else d.name=nameOf(d);
  e.ending=1;await finale(e,d);const slot=G[d.garment].k==='pants'?'pants':G[d.garment].k==='top'?'top':'hat';
  // The hero keeps wearing the newest version of the piece he already has on.
  if(S.hero[slot]?.garment===d.garment)S.hero[slot]=d;
@@ -319,7 +363,7 @@ RR.openWardrobe=(tab='me')=>{
  if(E||W)return;UI.closeSheet();if(!WT.some(t=>t[0]===tab))tab='me';W={tab,sub:'',prev:document.body.dataset.full};document.body.dataset.full='design';S.hero.extra=S.hero.extra||[];
  W.el=el('dz ward',`<div class="dzStage"><i class="dzRays"></i><i class="dzDots"></i><i class="cone"></i><i class="dzFloor"></i><div class="dzHero"></div></div><div class="dzLine"></div>
  <header class="dzTop"><button class="x" data-act="wdClose" aria-label="Close">${icon('close')}</button><div class="dzTag"><b>${esc(S.brand||'Me')}</b><small></small></div><span class="wdGems">${icon('gem')}<b></b></span></header>
- <section class="dzTray"><div class="dzSubs"></div><div class="dzBody"></div><nav class="dzTabs"></nav><footer><button class="btn violet dzDice" data-act="wdRoll" data-fast="1" data-quiet="1" aria-label="Surprise me">${PIC.dice()}</button><button class="btn green big dzDone" data-act="wdClose">Done!</button></footer></section>`);
+ <section class="dzTray"><div class="dzSubs"></div><div class="dzBody"></div><nav class="dzTabs"></nav><footer><button class="btn violet dzDice" data-act="wdRoll" data-fast="1" data-quiet="1" aria-label="New outfit">${PIC.dice()}</button>${surBtn().replace('dzSur"','wdSur"')}<button class="btn green big dzDone" data-act="wdClose">Done!</button></footer></section>`);
  W.el.style.setProperty('--bg','#7b57b8');W.el.style.setProperty('--bg2','#4b3079');$('full').appendChild(W.el);W.el.classList.toggle('calm',calmMode());wHero();wTray();SFX.play('whoosh')};
 const wq=s=>W.el.querySelector(s);
 function wHero(kind,mood){const h=wq('.dzHero');h.innerHTML=heroIn(null,{mood:mood||'happy',pose:kind==='cheer'?'cheer':'idle'});wq('.wdGems b').textContent=short(S.gems);wq('.dzTag small').textContent=S.floors.length?S.floors.length+(S.floors.length>1?' pieces in your line':' piece in your line'):'';
@@ -353,6 +397,7 @@ A.wdExtra=id=>{const e=HERO.extras.find(x=>x.id===id),swap=()=>[...S.hero.extra.
  owns('ex_'+id,e.gems)?go():buy('ex_'+id,e.n,e.gems,heroSVG({...S.hero,extra:swap(),mood:'love'}),go,'Yours forever.')};
 A.wdRoll=()=>{if(W.rolling)return;W.rolling=1;const own=HERO.extras.filter(e=>owns('ex_'+e.id,e.gems));let k=calmMode()?0:3;const spin=()=>{if(!W)return;const h=S.hero;h.hair=rnd(HERO.hairs).id;h.hc=rnd(HERO.hairColors);h.extra=own.length&&Math.random()<.7?[rnd(own).id]:[];const t=closet('top'),p=closet('pants'),c=closet('hat');if(t.length)h.top=rnd(t);h.pants=p.length&&Math.random()<.8?rnd(p):null;h.hat=c.length&&Math.random()<.5?rnd(c):null;
   if(k--){wHero('bump');SFX.play('tick');setTimeout(spin,90)}else{W.rolling=0;dress(()=>{},'stamp','cheer')}};spin();const b=wq('.dzDice svg');if(!calmMode())b.animate([{transform:'rotate(0)'},{transform:'rotate(400deg) scale(1.3)'},{transform:'rotate(360deg)'}],{duration:480})};
+A.wdSur=()=>{surUsed();surOpen(FLOORS[Math.max(0,S.floors.length-1)].g,1)};
 A.wdEdit=v=>{wClose();RR.openDesign(+v,{back:'line'})};
 function wClose(){if(!W)return;const w=W;clearTimeout(w.t);W=null;if(w.prev)document.body.dataset.full=w.prev;else delete document.body.dataset.full;w.el.classList.add('bye');setTimeout(()=>w.el.remove(),calmMode()?0:170);setTimeout(FLOW.next,300);RR.save(true)}
 A.wdClose=wClose;

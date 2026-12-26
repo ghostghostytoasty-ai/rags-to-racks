@@ -75,3 +75,72 @@ test('pacing: free players of every kind can finish all five cities',async()=>{
  const [a,b,c,d]=await many([{seed:1},{seed:2},{seed:1,who:'casual',days:200},{seed:1,who:'heavy'}]),at=(r,k,n)=>r.log.find(l=>l.k===k&&l.n===n);
  for(const r of[a,b,c,d])assert.ok(at(r,'city',6),'finished');for(const r of[a,b]){assert.ok(at(r,'floor',2).t<130);assert.ok(at(r,'drop',1).t<180);assert.ok(at(r,'city',2).t>30*60&&at(r,'city',2).t<75*60,'first rival');assert.ok(at(r,'city',2).day<=3);assert.ok(at(r,'city',3).day<=6);assert.ok(at(r,'city',4).day<=12);assert.ok(r.gap[0]<240,'wait '+r.gap[0])}});
 });
+
+// Pictures and outfits: the drawing files run in a second copy of the game. No document there on purpose: they must only build text.
+const ART=['garment','logos','ideas','ideas-tops','ideas-outer','ideas-bottoms'];let _art;
+const art=()=>{if(_art)return _art;const c=vm.createContext({console});for(const f of[...ART,'data','core'])vm.runInContext(read(f+'.js'),c,{filename:f+'.js'});
+ vm.runInContext(`globalThis.A={get S(){return S},G,FONTS,ICONS,PICART,PAT,FIN,REAL,IDEAS,TREND_IC,surpriseLook,surpriseHand,looksLike,trendParts,logoInner,packLogo,garmentSVG,textBox,shapeOf,clamp,cdist,okHex,noDoc:typeof document}`,c);return _art=c.A};
+const JUNK=/undefined|NaN|\bnull\b|\[object/,all=(bad,m)=>assert.ok(!bad.length,`${bad.length} ${m}:\n`+bad.join('\n')),NUM=/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/gi,ARGS={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};
+// A path is fine when it starts with M, holds only commands and numbers, and every command has the right amount of numbers.
+const goodPath=d=>typeof d==='string'&&/^\s*M/.test(d)&&!d.replace(NUM,'').replace(/[MLHVCSQTAZ\s,]/gi,'')&&[...d.matchAll(/([a-z])([^a-z]*)/gi)].every(([,k,v])=>{const n=(v.match(NUM)||[]).length,w=ARGS[k.toUpperCase()];return w?n>0&&n%w===0:!n});
+const closed=s=>{const st=[];for(const[,end,tag,self]of s.matchAll(/<(\/?)([\w]+)[^>]*?(\/?)>/g))if(end){if(st.pop()!==tag)return false}else if(!self)st.push(tag);return !st.length};
+// Is a point inside a garment part? Curves become short lines. Garment paths only use big M L H V C Q Z.
+const _in=new Map(),lines=d=>{if(_in.has(d))return _in.get(d);const out=[];let p=[0,0],a;for(const[,k,v]of d.matchAll(/([A-Z])([^A-Z]*)/g)){const n=(v.match(NUM)||[]).map(Number);if(k==='M'){out.push(a=[]);a.push(p=[n[0],n[1]]);n.splice(0,2)}const w={H:1,V:1,C:6,Q:4}[k]||2;
+ for(let i=0;i+w<=n.length;i+=w){const q=[p,...(k==='H'?[[n[i],p[1]]]:k==='V'?[[p[0],n[i]]]:Array.from({length:w/2},(_,j)=>[n[i+j*2],n[i+j*2+1]]))];for(let t=1;t<=8;t++){let b=q;while(b.length>1)b=b.slice(1).map((e,j)=>[b[j][0]+(e[0]-b[j][0])*t/8,b[j][1]+(e[1]-b[j][1])*t/8]);a.push(b[0])}p=q[q.length-1]}}_in.set(d,out);return out};
+const inside=(d,x,y)=>{let r=false;for(const a of lines(d))for(let i=0,j=a.length-1;i<a.length;j=i++)if(a[i][1]>y!==a[j][1]>y&&x<(a[j][0]-a[i][0])*(y-a[i][1])/(a[j][1]-a[i][1])+a[i][0])r=!r;return r};
+// The color of the cloth at a point: pockets, bands and patches lie on top of the second color, that lies on the main color.
+const cloth=(A,d,sh,x,y)=>[...sh.bands,...sh.over].reverse().find(p=>inside(p.d,x,y))?.fill||(A.okHex(d.sc)&&sh.sleeve&&inside(sh.sleeve,x,y)?d.sc:d.color);
+const spot=(d,sh)=>{const b=sh.boxes[d.place]||sh.boxes[sh.places[0][0]];return{x:b.x+b.w/2,y:b.y+b.h/2,w:b.w*(d.size||1)}};
+const wordDots=(A,d,sh)=>{const f=d.place==='free',b=f?d.lt:spot(d,sh),w=f?(A.textBox(d.logo)[0]-16)*A.clamp(b.s||1,.2,4):b.w*.7,a=(b.r||0)*Math.PI/180;return[-.45,-.3,-.15,0,.15,.3,.45].map(k=>[b.x+Math.cos(a)*w*k,b.y+Math.sin(a)*w*k])};
+
+describe('pictures and outfits',()=>{
+test('index.html: every script and style exists, once, and the drawing files load in order',()=>{
+ const www=path.join(dir,'..'),html=fs.readFileSync(path.join(www,'index.html'),'utf8'),js=[...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(m=>m[1]),css=[...html.matchAll(/<link[^>]*\shref="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(js.length>10);for(const f of[...js,...css])assert.ok(fs.existsSync(path.join(www,f)),f+' is missing');assert.equal(new Set(js).size,js.length,'a script loads twice');
+ const at=f=>{const i=js.indexOf(`js/${f}.js`);assert.ok(i>=0,f+'.js has no script tag');return i};assert.ok(at('garment')<at('logos')&&at('logos')<at('ideas'));for(const f of fs.readdirSync(dir).filter(f=>/^ideas-.*\.js$/.test(f)))assert.ok(at('ideas')<at(f.slice(0,-3)),f+' before ideas.js');for(const f of['garment','data','core'])assert.ok(at(f)<at('main'))});
+test('realistic pictures: many colors, clean markup, own ids, a valid flat shape',()=>{
+ const A=art(),bad=[];assert.equal(A.noDoc,'undefined');assert.ok(A.REAL.length>=50);assert.equal(new Set(A.REAL).size,A.REAL.length);
+ for(const k of A.REAL){const P=A.PICART[k],no=m=>bad.push(k+' '+m);if(!P?.n||!A.okHex(P.c)){no('has no name or color');continue}if(!goodPath(P.b)||A.ICONS[k]!==P.b)no('flat shape');
+  for(const c of[P.c,'#000000','#ffffff','#1d1d1f','#f3f1ec','#c8262c']){const s=P.draw(c,'zq7_'),ids=[...s.matchAll(/\sid="([^"]*)"/g)].map(m=>m[1]),used=[...s.matchAll(/(?:url\(#|href="#)([^)"]*)/g)].map(m=>m[1]);
+   if(JUNK.test(s))no(`${c}: ${s.match(JUNK)[0]} in the markup`);if(!closed(s))no(c+': tags do not match');if(new Set(s.match(/#[0-9a-f]{6}\b/gi)).size<(c===P.c?5:3))no(c+': too few colors');
+   if(ids.some(i=>!i.startsWith('zq7_'))||new Set(ids).size!==ids.length)no('ids '+ids);if(used.some(i=>!ids.includes(i)))no('uses a missing id '+used);for(const[,d]of s.matchAll(/\sd="([^"]*)"/g))if(!goodPath(d)){no(c+': path '+d.slice(0,60));break}}}
+ all(bad,'picture problems')});
+test('Surprise Me: at least 8 outfits for each of the 14 garments, all free, readable and drawable',()=>{
+ const A=art(),bad=[],nasty='<b>"Q&\'</b>';assert.equal(Object.keys(A.G).length,14);
+ for(const g in A.G){const list=A.IDEAS[g]||[],by=new Map(list.map(o=>[o.n,o]));if(list.length<8)bad.push(`${g}: only ${list.length} outfits`);if(by.size!==list.length)bad.push(g+': two outfits share a name');
+  const pic=k=>A.PICART['r_'+k]||A.PICART[k];
+  for(const o of list){const no=m=>bad.push(`${g} "${o.n}": ${m}`),l=o.logo||{};for(const k of[l.icon,...(o.stk||[]).map(s=>s.i)])if(k&&k!=='none'){if(!pic(k))no('no picture '+k);else if(pic(k).$)no(k+' costs gems')}
+   if(o.pat&&(!A.PAT[o.pat]||A.PAT[o.pat].$))no('pattern '+o.pat);if(o.finish&&!['matte','shiny'].includes(o.finish))no('finish '+o.finish);if(l.font&&!A.FONTS.some(f=>f[0]===l.font))no('font '+l.font);if(o.fit&&!A.G[g].fits?.includes(o.fit))no('fit '+o.fit);
+   for(const c of[o.col,o.acc,o.sc,o.pc,l.tc,l.ic,...(o.stk||[]).map(s=>s.c),...(o.rips||[]).map(s=>s.c)])if(c!=null&&!A.okHex(c))no('color '+c)}
+  // The deck shows every outfit once before it repeats.
+  for(const name of['Night Shift',nasty]){const seen=new Set();for(let i=0;i<list.length;i++){const x=A.surpriseLook(g,name),d=x.d,no=m=>bad.push(`${g} "${x.n}": ${m}`);seen.add(x.n);assert.equal(d.garment,g);
+   for(const lite of[true,false]){const s=A.garmentSVG(d,{lite});if(JUNK.test(s))no(`${s.match(JUNK)[0]} in the ${lite?'lite':'full'} drawing`);if(s.includes('<b>'))no('brand name is not escaped');if(!closed(s))no('tags do not match')}
+   if(name===nasty)continue;const sh=A.shapeOf(d),L=d.logo;if(d.pat&&A.PAT[d.pat]?.$||d.finish&&A.FIN[d.finish]?.$)no('uses a locked print or finish');
+   if(d.logoOn&&L.text&&L.layout!=='icon'){const [m,c]=wordDots(A,d,sh).map(p=>{const c=cloth(A,d,sh,...p);return[A.cdist(L.tc,c),c]}).sort((a,b)=>a[0]-b[0])[0];if(m<60)no(`words ${L.tc} on ${c}, contrast ${m.toFixed(0)}`)}
+   const p=[...(d.logoOn&&L.icon!=='none'&&L.layout!=='text'?[{i:L.icon,...(d.place==='free'?d.la:spot(d,sh))}]:[]),...(d.stk||[])].map(q=>({...q,i:q.i.replace(/^r_/,'')})).filter(q=>['bolt','eightball'].includes(q.i));
+   p.forEach((a,j)=>p.slice(0,j).forEach(b=>{if(a.i===b.i&&Math.abs(a.y-b.y)<40&&Math.hypot(a.x-b.x,a.y-b.y)<=90)no(`two ${a.i} pictures side by side`)}))}
+   if(seen.size!==by.size)bad.push(`${g}: ${by.size-seen.size} outfits never came up`)}
+  const hand=A.surpriseHand(g,6);if(new Set(hand.map(h=>h.n)).size!==6)bad.push(g+': a hand of six repeats')}
+ all(bad,'outfit problems')});
+test('a dragged logo keeps its arrangement on signs and other garments',()=>{
+ const A=art(),bad=[];let sd=42;const R=(a,b)=>a+(b-a)*((sd=(sd*1664525+1013904223)>>>0)/4294967296),of=a=>a[Math.floor(R(0,a.length))];
+ const box=(o,w,h)=>{const a=o.r*Math.PI/180,s=A.clamp(o.s,.2,4),c=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[o.x+(i*w*Math.cos(a)-j*h*Math.sin(a))*s/2,o.y+(i*w*Math.sin(a)+j*h*Math.cos(a))*s/2]);return c.flat()};
+ for(let k=0;k<3000;k++){const text=of(['X','Drip','Night Shift','Good Boy Society','MMMMMMMMMMMMMMMMMM']),d={garment:'tee',place:'free',logo:{text,font:of(A.FONTS)[0],icon:of(['r_star','bolt','r_skull']),layout:'stacked',tc:'#ffffff',ic:'#ffb532',art:1},la:{x:R(80,320),y:R(80,400),s:R(.4,2.5),r:R(-180,180)},lt:{x:R(80,320),y:R(80,400),s:1,r:R(-180,180)}};if(k%2)d.logo.one=1;
+  const tb=A.textBox(d.logo);d.lt.s=Math.min(R(.5,3),300/tb[0]);const was=JSON.stringify(d),L=A.packLogo(d),no=m=>bad.push(`${m} from ${was}`),{a,t}=L.pos||{};if(JSON.stringify(d)!==was)no('changed the design');if(L.layout!=='free'||!a||!t){no('no free layout');continue}
+  const pts=[...box(a,80,80),...box(t,...tb)];if(Math.min(...pts)<-2||Math.max(...pts)>202)no(`leaves the box (${Math.min(...pts).toFixed(1)} to ${Math.max(...pts).toFixed(1)})`);
+  const z=a.s/d.la.s,dy=(t.y-a.y)/z,DY=d.lt.y-d.la.y;if(Math.abs(t.s/d.lt.s/z-1)>.03||a.r!==d.la.r||t.r!==d.lt.r||Math.abs((t.x-a.x)/z-(d.lt.x-d.la.x))>2||dy*DY<-1||Math.abs(dy)>Math.abs(DY)+2)no('moved the parts');
+  if(k%10===0){const s=A.logoInner(L,'u');if(typeof s!=='string'||JUNK.test(s)||!closed(s)||!s.includes('<text'))no('does not draw');A.S.logo=L;for(const g of['cap','beanie','hoodie'])if(JUNK.test(A.garmentSVG({...JSON.parse(was),garment:g,color:'#1d1d1f',accent:'#f3f1ec',logoOn:true,place:'',logo:L},{lite:true})))no(g+' does not draw')}}
+ A.S.logo=null;all(bad.slice(0,8),'logo problems (first 8)')});
+test('edited saves cannot put markup into a logo',()=>{
+ const A=art(),bad=[],evil=['"/><script>x</script>','1) "><img onerror=x>','abc','',NaN,null,true,[],['<script>'],{x:'<script>'},-1e9],base={x:120,y:90,s:1,r:10},logo={text:'Hi',font:'Anton',icon:'r_bolt',layout:'free',tc:'#ffffff',ic:'#ffb532',art:1},say=v=>JSON.stringify(v);
+ const see=(why,f)=>{let s;try{s=f()}catch(e){bad.push(why+' throws '+e.message);return}if(typeof s!=='string'||/<script|<img|onerror/.test(s)||JUNK.test(s)||!closed(s))bad.push(`${why} draws ${String(s).match(/<script|<img|undefined|NaN/)?.[0]||'broken markup'}`)};
+ const saved=o=>JSON.parse(JSON.stringify(o)),both=(why,a,t,pos)=>{const L=saved({...logo,pos});see('pos '+why,()=>A.logoInner(L,'u'));const d=saved({garment:'tee',fit:'Regular',color:'#1d1d1f',accent:'#f3f1ec',logoOn:true,place:'free',size:1,logo:{...logo,layout:'stacked'},la:a,lt:t,stk:[{i:'r_star',c:'#ffffff',...(a&&typeof a==='object'?a:{})}]});
+  see('la/lt '+why,()=>A.garmentSVG(d,{lite:true}));see('packed '+why,()=>A.logoInner(A.packLogo(d),'u'))};
+ for(const v of evil){both('is '+say(v),v,v,v);both('parts are '+say(v),v,v,{a:v,t:v});for(const k of['x','y','s','r']){const o={...base,[k]:v};both(`${k}=${say(v)}`,o,o,{a:o,t:o})}}
+ all([...new Set(bad)],'ways to break a logo')});
+test('realistic pictures count for the trend like their cartoon cousins',()=>{
+ const A=art(),want={star:'star chromestar nautical shooting gothstar starcluster orbitstar dripstar barbstar firestar wingstar crackstar',bolt:'bolt forked boltring starbolt shatter rainbolt wingbolt firebolt',skull:'skull fireskull boltskull',heart:'heart brokenheart wingheart',flame:'flame',crown:'crown',smile:'smile'},of={};assert.deepEqual(Object.keys(want).sort(),[...A.TREND_IC].sort());
+ for(const t in want)for(const k of want[t].split(' ')){assert.ok(A.REAL.includes('r_'+k),'no picture r_'+k);of['r_'+k]=t}
+ for(const k of A.REAL){const t=of[k],d=o=>({color:'#c8262c',logoOn:true,logo:{icon:k},...o}),hint=/star|bolt|lightning|skull|heart|flam|crown|smil/i.test(k+A.PICART[k].n);assert.equal(!!t,hint,k+' looks like a trend picture, add it here and to LIKE in data.js');
+  for(const icon of A.TREND_IC){A.S.trend={col:'Red',icon,until:9e15};const n=icon===t?1:0;assert.equal(A.looksLike(k)===icon,!!n,`${k} as ${icon}`);assert.equal(A.trendParts(d()),1+n,k);assert.equal(A.trendParts(d({color:'#2747a8'})),n,k);assert.equal(A.trendParts(d({logoOn:false})),1,k)}}A.S.trend=null});
+});

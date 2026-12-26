@@ -1,82 +1,68 @@
 #!/usr/bin/env python3
-"""Build the private tester copy of Rags to Racks.
+"""Build the private tester copy: the same one-file game plus a TEST button with shortcuts.
 
-One self-contained HTML file (fonts inside) with everything unlocked, unlimited
-cash and gems, and a Tester menu to jump between rooms. It uses its own save, so
-it never touches the real game. The output goes to tester/ (not in git, not on the
-website). Run:  python3 tools/build-tester.py
+It has its own save, so it never touches the real game. The output goes to tester/
+(not in git, never on the website).  Run:  python3 tools/build-tester.py
 """
-import base64, os, re, shutil, sys
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WWW = os.path.join(ROOT, 'www')
-OUT_DIR = os.path.join(ROOT, 'tester')
-NAME = 'Rags to Racks - Tester.html'
+from standalone import WWW, bundle, js_safe
 
-s = open(os.path.join(WWW, 'index.html'), encoding='utf-8').read()
+OUT = WWW.parent / 'tester' / 'Rags to Racks - Tester.html'
+KEYS, MINE = 'rags-to-racks-', 'rags-to-racks-tester3-'             # every save key of the game starts with KEYS
 
-def rep(a, b):
-    global s
-    if s.count(a) != 1:
-        sys.exit(f'build-tester: expected one match for {a[:70]!r}, found {s.count(a)}')
-    s = s.replace(a, b)
-
-from standalone import inline_game
-
-# Own save, separate from the real game.
-rep("const KEY='rags-to-racks-v1';", "const KEY='rags-to-racks-tester-v1';")
-rep("const CFGKEY='rags-to-racks-settings';", "const CFGKEY='rags-to-racks-tester-settings';")
-rep("const FONTKEY='rags-to-racks-fonts';", "const FONTKEY='rags-to-racks-tester-fonts';")
-rep('<title>Rags to Racks</title>', '<title>Rags to Racks (Tester)</title>')
-
-# Tester button in the top-right corner.
-rep('<div id="corner"><button id="gemBtn"',
-    '<div id="corner"><button id="testBtn" aria-label="Tester menu">TEST</button><button id="gemBtn"')
-rep("#modal .csel{margin-top:6px}",
-    "#modal .csel{margin-top:6px}\n#testBtn{background:linear-gradient(180deg,#ff7a2e,#e2400f);color:#fff;border:0;border-radius:999px;padding:0 12px;min-height:40px;font:900 12px/1 Archivo,sans-serif;letter-spacing:.06em;box-shadow:0 6px 16px rgba(0,0,0,.35)}#stage #trend{max-width:calc(100% - 300px)}"
-    "\n.tst .card{margin-bottom:12px}.tst h3{margin:0 0 4px;font-size:18px}.tst .mut{margin:0 0 10px;font-size:14px}.tst .rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tst .rooms button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.tst .row{display:flex;flex-wrap:wrap;gap:8px}")
-
-# Tester menu as a popup sheet.
-rep("S.tab==='settings'?'Settings':", "S.tab==='settings'?'Settings':S.tab==='tester'?'Tester':")
-rep("settings:pSettings}", "settings:pSettings,tester:pTester}")
-
-TESTER = r'''
-/* ================= TESTER BUILD ================= */
-function unlockAll(){S.unl=Object.keys(G);for(const e of EQ)if(!S.owned.includes(e.id))S.owned.push(e.id);S.ch=CH.map(c=>c.id)}
-setInterval(()=>{if(!S.started)return;let ch=false;
- if(!S.testerReady){S.testerReady=true;unlockAll();ch=true;toast('Tester: everything unlocked, unlimited cash.')}
- if(S.cash<1e9){S.cash=1e9;ch=true}
- if(ch){sceneDirty=true;hud();if(sheetOpen)render()}},400);
-function pTester(p){p.innerHTML=`<div class="tst">
- <section class="card"><h3>Tester copy</h3><p class="mut">Everything is unlocked and cash never runs out. This copy has its own save and is not on the website.</p></section>
- <section class="card"><h3>Go to a room</h3><p class="mut">Jump straight to any location.</p><div class="rooms">${LOC.map((l,i)=>`<button class="btn ghost" data-t="room" data-v="${i}" aria-pressed="${S.loc===i}">${l.n}</button>`).join('')}</div></section>
- <section class="card"><h3>Shortcuts</h3><div class="row">
-  <button class="btn ghost" data-t="team">Fill the team</button>
-  <button class="btn ghost" data-t="storage">Max storage</button>
-  <button class="btn ghost" data-t="mk">All marketing</button>
-  <button class="btn ghost" data-t="mess">Bring back the mess</button>
-  <button class="btn ghost" data-t="skip">Skip 1 hour</button>
- </div></section>
- <section class="card"><h3>Start over</h3><p class="mut">Go back to the start screen with a fresh game.</p><button class="btn acc" data-t="fresh">Start fresh</button></section></div>`}
-$('testBtn').addEventListener('click',()=>{if(sheetOpen&&S.tab==='tester')closeSheet();else openSheet('tester')});
-$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t,v=+b.dataset.v;
- if(t==='room'){S.loc=v;S.mess=v?[]:S.mess;S.helpers=Math.min(S.helpers,Math.max(0,LOC[v].cap-(workers()-S.helpers)));toast(`You are in the ${LOC[v].n}.`)}
- if(t==='team'){S.helpers=Math.max(0,LOC[S.loc].cap-(workers()-S.helpers));toast(`Team full: ${workers()} people sewing.`)}
- if(t==='storage'){for(const k of STORE)S.storage[k.id]=k.max[S.loc];toast('Storage maxed out.')}
- if(t==='mk'){for(const m of MK)if(!S.mk.includes(m.id)){S.mk.push(m.id);if(m.f)S.fol+=m.f}toast('All marketing done.')}
- if(t==='mess'){S.mess=[...MESS];if(S.loc!==0)toast('The mess only shows in the bedroom.')}
- if(t==='skip'){closeSheet();catchUp(3600,true);return}
- if(t==='fresh'){if(!confirm('Start a fresh tester game?'))return;closeSheet();act('resetYes');return}
- sceneDirty=true;save(true);scene();hud();render()});
+CSS = '''
+#sTest{flex:none;background:linear-gradient(#ff8f6b,#f95348);box-shadow:inset 0 -4px 0 var(--redD),inset 0 2px 0 #ffd0bd,0 3px 0 #1b102470}
+#sTest b{font:400 14px/1 var(--face);text-shadow:var(--ol);margin-top:-4px}
+.tst p{margin:0 4px 10px;color:var(--mut)}.tst h3{margin:14px 4px 8px;font-size:18px}
+.tst .g{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tst .btn{padding:8px 6px 11px;font-size:16px;min-width:0}.tst .btn .ic{flex:none}
 '''
-rep('/* ================= BOOT ================= */', TESTER + '/* ================= BOOT ================= */')
-# A fresh tester game keeps the tester powers.
-rep("case 'resetYes':{const g=S.gems;S=fresh();S.gems=g;}", "case 'resetYes':{const g=S.gems;S=fresh();S.gems=g;S.testerReady=false;}")
 
-os.makedirs(OUT_DIR, exist_ok=True)
-out = os.path.join(OUT_DIR, NAME)
-open(out, 'w', encoding='utf-8').write(inline_game(s))
-print(out)
-if len(sys.argv) > 1:
-    shutil.copy(out, os.path.join(os.path.expanduser(sys.argv[1]), NAME))
-    print('copied to', sys.argv[1])
+JS = r'''
+/* TESTER COPY ONLY: the TEST button and its menu. Uses the game's own actions, so it shows what players would see. */
+(()=>{
+const B=(k,v,ic,t,c='')=>`<button class="btn ${c}" data-act="tst" data-v="${k}:${v}">${icon(ic)}<span>${t}</span></button>`;
+const html=()=>{const last=S.city>=CITIES.length-1;return`<p>${esc(city().n)}: floors ${S.floors.length}, helpers ${S.floors.filter(f=>f.hired).length}, crew ${CREW.filter(c=>crewLv(c.id)).length} of ${CREW.length}. This copy has its own save.</p>
+ <div class="g">${B('cash',1e6,'coin','+$1M','green')}${B('cash',1e9,'coin','+$1B','green')}${B('cash',1e12,'coin','+$1T','green')}${B('gems',500,'gem','+500','blue')}</div>
+ <h3>Tower</h3><div class="g">${B('floors',cityNeed(),'up',`Open ${cityNeed()} floors`)}${B('floors',FLOORS.length,'up',`Open all ${FLOORS.length}`)}${B('hire',1,'needle','Hire everyone')}${B('crew',1,'crew','Get all crew')}${B('packs',5,'pack','+5 packs','violet')}${last?'':B('city',1,'shop','Next city','teal')}</div>
+ <h3>Live drop</h3><div class="g">${B('drop',0,'tap','Start a drop','red')}${B('drop',1,'trophy','Rival battle','red')}</div>
+ <h3>Start over</h3><div class="g">${B('reset',1,'close','Reset game','grey')}</div>`};
+const look=g=>{if(S.designs[g])return S.designs[g];try{return surpriseLook(g).d}catch(e){return newDraft(g)}};
+const T={
+ cash(n){RR.earn(n,'test');UI.toast('Added '+money(n),'coin')},
+ gems(n){RR.gems(n,'test');UI.toast(`Added ${n} gems`,'gem')},
+ packs(n){RR.addPack(n);UI.toast(`Added ${n} packs`,'pack')},
+ // The game only allows as many floors as the city needs. Past that, floors are added by hand.
+ floors(n){const a=S.floors.length;while(S.floors.length<n){const i=S.floors.length,g=FLOORS[i].g,d=look(g);
+   if(nextFloor()===i){S.cash+=FLOORS[i].unlock;if(!RR.unlock(d))break}else{S.designs[g]=d;S.floors.push(newFloor(d));RR.emit('unlock',{i})}}
+  UI.toast(S.floors.length>a?`${S.floors.length-a} floors opened`:'Already open','up')},
+ hire(){let n=0;S.floors.forEach((f,i)=>{if(!f.hired){S.cash+=FLOORS[i].hire;if(RR.hire(i))n++}});UI.toast(n?`${n} hired`:'Every floor has a helper','needle')},
+ crew(){CREW.forEach(c=>{if(!crewLv(c.id))RR.addCrew(c.id)});RR.autoAssign();UI.toast('The whole crew is here','crew')},
+ city(){if(!CITIES[S.city+1])return UI.toast('This is the last city','shop');S.won=true;UI.closeSheet();RR.act.stDrive?RR.act.stDrive(0,{closest:()=>null}):RR.moveCity()},
+ drop(boss){UI.closeSheet();RR.openDrop({boss:!!boss})},
+ reset(n,b){if(!b.dataset.sure){b.dataset.sure=1;b.querySelector('span').textContent='Sure? Tap again';return true}
+  S.started=false;try{Object.keys(localStorage).filter(k=>k.startsWith('@MINE@')).forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload();return true}
+};
+RR.act.tstOpen=()=>UI.sheetId()==='tst'?UI.closeSheet():UI.sheet('tst','Test menu',html());
+RR.act.tst=(v,b)=>{const [k,n]=v.split(':');if(T[k](+n,b)===true)return;RR.save(true);RR.hud?.refresh?.();const s=document.querySelector('.sheet.tst:not(.bye) .body');if(s)s.innerHTML=html()};
+// It sits in the row of small buttons, so the row makes room for it and it can never cover another button.
+addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.id='sTest';b.className='hd-sb';b.dataset.act='tstOpen';b.setAttribute('aria-label','Test menu');b.innerHTML='<b>TEST</b>';
+ const t=$('sTrend');t?t.after(b):$('side').prepend(b)});
+})();
+'''.replace('@MINE@', MINE)
+
+renamed = 0
+
+
+def own_save(s):
+    global renamed
+    renamed += s.count(KEYS)
+    return s.replace(KEYS, MINE)
+
+
+html = bundle(own_save, f'<style>{CSS}</style>\n<script>{js_safe(JS)}</script>\n')
+if not renamed or html.count('<title>') != 1:
+    sys.exit('build-tester: the save keys or the title changed, look at KEYS')
+OUT.parent.mkdir(exist_ok=True)
+OUT.write_text(html.replace('<title>', '<title>TEST ', 1), encoding='utf-8')
+print(f'{OUT}  {OUT.stat().st_size / 1e6:.2f} MB')
