@@ -90,7 +90,18 @@ const CREW=[
  {id:'baby',  n:'Baby CEO',         r:'l',sk:['all',.12],  d:'Naps at 2. Fires people at 3.'},
  {id:'human', n:'Definitely Human', r:'l',sk:['luck',.2],  d:'Hello fellow Earth buyers. I have knees.'},
  {id:'moreau',n:'Madame Moreau',    r:'l',sk:['trend',.25],d:'Old luxury. Older grudges.',boss:1},
- {id:'mega',  n:'Mr. Mega',         r:'l',sk:['drop',.25], d:'Copied his own résumé.',boss:1}
+ {id:'mega',  n:'Mr. Mega',         r:'l',sk:['drop',.25], d:'Copied his own résumé.',boss:1},
+ // The parody crew. 'labdex' and 'dex' are two different people who are both called Dex.
+ {id:'milo',  n:'Milo',             r:'c',sk:['tap',.15],  d:'Holds the thread. Also the panic.'},
+ {id:'jason', n:'Jason Lorito',     r:'c',sk:['off',.06],  d:'Fixes boats, vans and zippers.'},
+ {id:'monty', n:'Monty Fontana',    r:'r',sk:['shop',.08], d:'Say hello to his little hanger.'},
+ {id:'tyke',  n:'Tyke Bison',       r:'r',sk:['tap',.25],  d:'Retired champ. Punches buttonholes.'},
+ {id:'labdex',n:'Dex',              r:'r',sk:['trend',.08],d:'Blue gloves. Never misses a stain.'},
+ {id:'trevor',n:'Trevor',           r:'r',sk:['drop',.08], d:'Those jeans were not sold ripped.'},
+ {id:'walter',n:'Walter Black',     r:'e',sk:['all',.06],  d:'Taught chemistry. Now he dyes shirts.'},
+ {id:'weeknight',n:'The Weeknight', r:'e',sk:['hype',.12], d:'Only sings Monday to Thursday.'},
+ {id:'profzip',n:'Prof. Zip',       r:'e',sk:['luck',.1],  d:'Invented a zipper to next Tuesday.'},
+ {id:'blake', n:'Blake',            r:'l',sk:['fans',.25], d:'Cries at every perfect seam.'}
 ];
 const crewById=id=>CREW.find(c=>c.id===id);
 

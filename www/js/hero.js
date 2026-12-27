@@ -243,6 +243,7 @@ const handArt=(c,k)=>{const sh=shade(c,-.3);return `<svg viewBox="-18 -12 36 38"
  k==='open'?P('M-8 -5Q-10 2 -14 1Q-17 5 -13 9L-9 11Q-11 22 -6 22Q-3 22 -3 15Q-2 25 2 24Q5 23 3 15Q7 23 10 20Q12 17 8 11Q14 13 14 9Q14 5 9 3L8 -5Z',c)
  :k==='peace'?P('M-6 7L-11 21Q-9 26 -5 23L0 11L5 23Q10 25 10 20L6 7Z',c)+P('M-9 -5Q-12 6 -7 11Q0 15 8 11Q12 5 9 -5Z',c)+line('M-1 5Q4 3 6 7',null,3)
  :k==='tent'?P('M-8 -7Q-14 6 -8 16Q0 26 10 20Q15 14 9 10Q5 13 3 8Q9 2 8 -7Z',c)+dot(-3,2,1.8,sh)+dot(-3,9,1.8,sh)
+ :k==='glove'?P('M-11 2Q-17 12 -12 21Q-2 27 8 22Q15 14 10 2Z',c)+P('M8 6Q15 5 14 12Q12 17 7 14Z',c)+line('M-8 11Q-8 17 -4 19','#ffffff" opacity=".45',2.4)+P('M-10 -4H9V3H-10Z','#fffaf2')
  :k==='wing'?P('M-9 -8Q-14 8 -8 22Q-3 20 -2 15Q1 24 5 22Q7 18 6 13Q11 17 12 13Q13 2 9 -8Z',c)
  :P('M-9 -6Q-13 5 -10 13Q-4 20 4 18Q12 15 11 5L9 -6Z',c)+line('M9 1Q13 6 8 11M-3 18Q-5 14 -3 11M3 18Q2 14 3 11',null,3)}</g></svg>`};
 
@@ -336,7 +337,7 @@ function crewKit(who,td,pd,hd,flip){
  const lg=CLEGS[id]||R.legs||L.legs||(R.fur?[R.fur,R.fur]:0)||[LEGC[(w*7+(L.dy||0)*3+400)%LEGC.length],SHOEC[(w*5+(L.b||80)+400)%SHOEC.length]],sl=personArt.sleeve(L),skin=R.fur||L.skin;
  const tw=clamp(w*.46,29,54),long=R.long??({coat:24,cardi:12}[L.top]||0);
  const k={leg:R.leg??Math.round(86-34*small),TH:R.TH??Math.round(84-16*small),bs:clamp(w/86,.8,1.24),hs:.53*(L.hs||.88)/.88,hy:-55,hip:R.hip??clamp(tw*.4,11,20),aw:clamp(w*.19,13,21),idle:L.prop?2:0,shoe:R.shoe||lg[2]||'kick',shoeC:lg[1],hand:R.hand||skin,handK:R.handK,
-  len:sl.len,cuff:sl.len==='l'&&!R.fur?shade(sl.col,lum(sl.col)<.3?.2:-.2):null,sw:sl.len==='s'?26:clamp(w*.27,21,31),tw,long,stripe:sl.stripe,pc:lg[0],pw:R.pw??clamp(tw*.68,20,34),R};
+  len:sl.len,cuff:sl.len==='l'&&!R.fur?shade(sl.col,lum(sl.col)<.3?.2:-.2):null,sw:sl.len==='s'?26:clamp(w*.27,21,31),tw,long,stripe:sl.stripe,pc:lg[0],pw:R.pw??clamp(tw*.68,20,34),shortP:R.short,lw:R.lw,R};
  limbCols(k,sl.col);const b=R.b??clamp((L.b||80)*.46,26,62);
  k.tart=()=>crewTorso(L,tw,b,k.TH,long);if(personArt.body(L).over)k.over=()=>overArt(L,tw/w);k.fbT=torsoD(tw,b,k.TH+long);k.fbC=L.c||skin;
  dress(k,skin,td,pd,[]);
@@ -407,7 +408,7 @@ function leg(p,k,hx,hy,kx,ky,fx,fy,r,flip,i){
 const sh2=new Map(),shade2=c=>{let v=sh2.get(c);if(!v)sh2.set(c,v=shade(c,lum(c)<.25?.16:.12));return v};
 function arm(p,k,sx,sy,ex,ey,hx,hy,r,kind,far){
  const w=k.sw,aw=k.aw,c=far?k.slF:k.sl;
- p.push(hx,hy,r,far?-1:1,1);p.img('hd~'+k.hand+kind,()=>handArt(k.hand,kind),-18,-12,36,38,.7,k.keep,'h'+kind,'M-9 -6Q-13 5 -10 13Q-4 20 4 18Q12 15 11 5L9 -6Z',k.hand);p.pop();
+ const gl=kind==='glove'?1.75:1;p.push(hx,hy,r,far?-gl:gl,gl);p.img('hd~'+k.hand+kind,()=>handArt(k.hand,kind),-18,-12,36,38,.7,k.keep,'h'+kind,'M-9 -6Q-13 5 -10 13Q-4 20 4 18Q12 15 11 5L9 -6Z',k.hand);p.pop();
  if(k.len!=='l'){
   if(k.len==='n')p.disc(sx,sy,aw*.56,far?k.skF:k.skin,LB);
   p.limb(sx,sy,ex,ey,hx,hy,0,1,aw+1,aw-1.5,far?k.skF:k.skin,LB);p.limb(sx,sy,ex,ey,hx,hy,.05,1,aw*.3,aw*.28,k.skD,0,-1.15);

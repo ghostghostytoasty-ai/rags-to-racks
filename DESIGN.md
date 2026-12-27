@@ -33,7 +33,7 @@ Events: `cash gems fans fanLevel sale piece tap upgrade upgradeShop hire unlock 
 | File | Owner exposes |
 |---|---|
 | `hero.js` | `drawPerson(ctx,o)` animated full-body cartoon person on canvas; `heroSVG(o)` large hero; `heroHead(o)`; `HERO` options (see below) |
-| `people.js` | `LOOKS[id]` for all 31 crew, `personSVG`, `personHead`, `randomLook(seed)` |
+| `people.js` | `LOOKS[id]` for all 42 crew, `personSVG`, `personHead`, `randomLook(seed)` |
 | `rooms.js` | `ROOMS.sky/tower/shop/floor/station/next/roof/rival(ctx,...)` painters (see below) |
 | `world.js` | `RR.world={init,frame,focus(at),shake()}`; anchors for `floor:i hire:i unlock shop`, `boss`; customers, workers, camera, in-world buttons |
 | `hud.js` | `RR.hud={init,tick}`, top bar, side buttons, goal bar, nav; `RR.openFloor(i)`, `RR.openShop()`; anchors `drop packs crew city goal` |

@@ -19,11 +19,12 @@ const SK={
  luck:['star',p=>`Pack luck +${p}%`,p=>`Better cards show up more often in packs.`]};
 const skillText=(id,lv=1)=>{const c=crewById(id);return SK[c.sk[0]][1](pct(c,lv))};
 // Names that fit a small card, and a hint for people you have not met yet.
-const SHORT={tina:'Tina',nana:'Nana',prof:'Prof Plume',chef:'Chef Tomo',coach:'Bruna',dj:'DJ Lowbat',twin:'Bo and Jo',ninja:'Loud Ninja',turbo:'Turbo',mime:'Pascal',wifi:'Wi-Fi Wiz',sock:'Sir Oddsock',baron:'Von Button',yeti:'Kevin',human:'Human (?)',moreau:'Moreau'};
+const SHORT={tina:'Tina',nana:'Nana',prof:'Prof Plume',chef:'Chef Tomo',coach:'Bruna',dj:'DJ Lowbat',twin:'Bo and Jo',ninja:'Loud Ninja',turbo:'Turbo',mime:'Pascal',wifi:'Wi-Fi Wiz',sock:'Sir Oddsock',baron:'Von Button',yeti:'Kevin',human:'Human (?)',moreau:'Moreau',walter:'Walter',monty:'Monty',jason:'Jason',weeknight:'Weeknight'};
 const HINT={tina:'Knows your size before you do.',nana:'Lives next door. Hears everything.',toby:'Four wheels, zero fear.',rex:'Says he forgot his wallet.',prof:'Looking for his glasses.',chef:'Smells like soup.',coach:'You can hear her from here.',chonk:'Heavy. Furry. Judging you.',
  gerald:'He came for the crumbs.',mika:'Already posted about you.',dj:'Awake only after midnight.',goth:'Writes poems about rain.',biker:'Vroom. Then a hug.',twin:'You see two. So do they.',ninja:'You heard him coming.',turbo:'Faster than the bus.',mime:'He will not tell you.',
- critic:'She gave the sun two stars.',aida:'Golden eyes. Tiny folded ears.',zed:'Nods once a year.',wifi:'Five bars. One beard.',sock:'Left foot blue, right foot brave.',baron:'Click, click, button.',star:'Everybody knows this voice.',yeti:'Big feet. Cold hands.',baby:'The boss is teething.',human:'Totally normal. Do not check.'};
-const MOOD={goth:'meh',critic:'meh',moreau:'meh'};
+ critic:'She gave the sun two stars.',aida:'Golden eyes. Tiny folded ears.',zed:'Nods once a year.',wifi:'Five bars. One beard.',sock:'Left foot blue, right foot brave.',baron:'Click, click, button.',star:'Everybody knows this voice.',yeti:'Big feet. Cold hands.',baby:'The boss is teething.',human:'Totally normal. Do not check.',
+ milo:'Nervous about this card.',jason:'Smells like the beach.',monty:'Big hair. Bigger lapels.',tyke:'Two red gloves. One gap.',labdex:'He saw the stain first.',trevor:'You will hear yelling.',walter:'Purple gloves. No questions.',weeknight:'Sunglasses. At night. Inside.',profzip:'Something is glowing.',blake:'He has feelings about this.'};
+const MOOD={walter:'meh',trevor:'meh',goth:'meh',critic:'meh',moreau:'meh'};
 const tiny=n=>n<=132;
 
 /* ---------- pictures: faces ---------- */

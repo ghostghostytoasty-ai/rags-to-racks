@@ -504,6 +504,63 @@ Object.assign(LOOKS,{
     bodyTop:()=>at(26,112,P('M-38 -24H38V28H-38Z','#fffaf2','stroke-width="6"')+P('M-38 -24H38V-4H-38Z','#f95348','stroke-width="6"')+text(0,-8,16,'HELLO I AM','#fff')+text(0,21,24,'HUMAN',INK),-4)+line('M-80 190Q0 204 80 190',INK,28)+line('M-80 190Q0 204 80 190','#8a6a4a',16)+P('M-14 176H18V212H-14Z','#ffc541','stroke-width="6"'),
     prop:[-72,92,()=>at(-4,-40,P('M-6 44Q-52 10 -40 -52L-46 -66L-32 -68L-28 -54Q-20 0 20 28Q14 46 -6 44Z','#ffd23c')+line('M-24 -26Q-14 6 8 28','#c9942a',5),6)+tent('#8bd45f')]}
 });
+// ---------- the parody crew ----------
+// Small shared parts. ring = moustache and goatee with bare skin around the mouth.
+const ring=c=>P('M4 44Q46 38 58 62Q60 112 34 126Q6 138 -24 126Q-50 112 -48 62Q-38 38 4 44ZM4 60Q-24 56 -30 68Q-32 90 -18 98Q6 104 30 98Q42 90 40 68Q34 56 4 60Z',c,'fill-rule="evenodd" stroke-width="6"');
+const spool=(x,y,s,r=0)=>at(x,y,P('M-20 -26H20V26H-20Z','#7be03a','stroke-width="7"')+line('M-16 -14L16 -20M-16 -2L16 -8M-16 10L16 4M-16 22L16 16','#3f9c1e',5)+P('M-28 -38H28V-24H-28Z','#e0a860','stroke-width="7"')+P('M-28 24H28V38H-28Z','#e0a860','stroke-width="7"'),r,s);
+const mic=()=>P('M-9 -30H9L6 34H-6Z','#4a4752','stroke-width="6"')+dot(0,-48,23,'#c9c4d2',7)+line('M-14 -58L10 -36M-4 -66L18 -46M-18 -46L-2 -32M14 -60L-12 -36','#8f8a9c',4);
+// Something held up in the far hand, for the small full-body people.
+const heldUp=(on,d)=>(p,k,t,ps)=>{if(ps==='sew'||ps==='carry'||ps==='hold'||ps==='sleep')return;const j=J_();p.push(j.fhx+on[0],j.fhy+on[1],on[2]||0);d(p,t);p.pop()};
+const raise=(j,k,ps,t)=>{if(ps!=='idle')return;const y=-(k.leg+k.TH);j.fhx=k.tw+24;j.fhy=y+22+j.br;j.fex=k.tw+26;j.fey=y+56;j.fr=-2.7};
+const inkRim=(d,c,w=6)=>line(d,INK,w+8)+line(d,c,w);
+Object.assign(LOOKS,{
+  walter:{name:'Walter Black',w:84,b:82,shape:'long',skin:'#f0bd93',hair:'bald',hc:'#5a3a30',bc:null,bw:13,nose:'sharp',top:'shirt',short:1,c:'#a9cdf2',hand:()=>fist0('#a45fd0'),
+    rig:{legs:['#565a72','#2b2734','boot'],hand:'#a45fd0',noBlink:1},
+    headMid:()=>ring('#5a3a30')+line('M-34 -78Q-6 -88 24 -80M-22 -64Q0 -70 20 -65',shade('#f0bd93',-.25),5),
+    headTop:()=>sides(s=>`<rect x="${FX+s*XE-35}" y="-24" width="70" height="46" rx="9" fill="#eaf7ff" fill-opacity=".25" stroke-width="5"/>`)+line('M-3 -6H13M-72 -8L-80 -11M82 -8L88 -11',null,6),
+    bodyTop:()=>line('M-46 78L-58 -2M46 78L58 -2',INK,20)+line('M-46 78L-58 -2M46 78L58 -2','#33375e',9)+P('M-54 66H54L62 150Q88 160 88 196V320H-88V196Q-88 160 -62 150Z','#33375e')+dot(-46,78,8,'#ffc531',5)+dot(46,78,8,'#ffc531',5)
+      +P('M-22 158Q-38 142 -48 130Q-52 118 -42 120L-26 132L-30 104Q-26 94 -18 104L-10 126L-4 96Q4 88 10 98L10 126L24 102Q34 98 34 108L26 134L42 130Q50 134 42 142L22 160Q0 176 -22 158Z','#b56fe0','stroke="none"')+dot(-44,102,5,'#b56fe0')+dot(46,162,6,'#b56fe0')+line('M-60 210H60M0 210V300','#565c92',5)},
+  monty:{name:'Monty Fontana',w:78,b:68,dy:30,shape:'heart',skin:'#f4c39c',hair:'none',hc:'#38222e',bw:11,nose:'sharp',ex:['studs'],tall:.5,top:'suit',c:'#f0705f',rig:{legs:['#f0705f','#fff1d6']},
+    headMid:()=>P('M-88 16Q-110 -10 -100 -52Q-118 -84 -90 -108Q-104 -150 -52 -158Q-10 -196 54 -182Q120 -172 116 -116Q112 -76 90 -52Q100 -10 90 14L82 -8L80 -44Q40 -34 4 -58Q-40 -42 -74 -46L-80 -4Z','#38222e')+P('M-22 -72Q-28 -132 40 -160Q14 -124 26 -88Q36 -138 82 -150Q52 -118 60 -76Q24 -58 -22 -72Z','#fff8ee','stroke-width="5"')+line('M-72 -118Q-54 -142 -22 -148','#6b4456',8),
+    headTop:()=>line('M52 -62L62 -30M66 26L54 72M52 42L70 48','#9c2f38',9)+line('M52 -62L62 -30M66 26L54 72','#f08a84',3),
+    bodyTop:()=>P('M-40 96L0 72L34 96L40 320H-46Z','#f0705f','stroke="none"')+line('M-4 78L22 120V320',null,6)+P('M-30 -20L-56 -12L-40 44L-4 74Q-18 30 -30 -20ZM30 -20L56 -12L40 44L4 74Q18 30 30 -20Z','#1fa39a','stroke-width="6"')+line('M-22 14Q-14 50 0 66M22 14Q14 50 0 66','#ffc531',4)+inkRim('M0 66Q12 62 8 54Q0 48 -6 56M0 66L-26 88H26Z','#ffc531',5)+[[-26,136],[44,136],[-26,184],[44,184]].map(a=>dot(a[0],a[1],8,'#ffc531',5)).join('')+P('M48 92L58 80L64 90L72 82L74 96Z','#fff8ee','stroke-width="4"')},
+  tyke:{name:'Tyke Bison',w:116,b:96,hs:.94,dy:6,shape:'wide',skin:'#a5683f',hair:'none',hc:'#2c1f2b',bw:15,nose:'broad',tooth:'gap',top:'tank',c:'#33375e',
+    hand:()=>at(2,-6,P('M-38 10Q-46 -44 0 -48Q48 -46 44 4Q42 30 20 34H-18Q-34 32 -38 10Z','#e8343c')+P('M-34 -10Q-54 -14 -50 8Q-46 24 -26 18Q-14 6 -34 -10Z','#e8343c')+line('M4 -36Q26 -34 30 -14','#ff8a86',7)+P('M-20 30H22V44H-20Z','#fffaf2','stroke-width="6"')),
+    rig:{legs:['#33375e','#ffc531','boot'],hand:'#e8343c',handK:'glove',short:1,lw:24,pw:38,hip:22,noBlink:1},
+    headMid:()=>P('M-96 -2Q-106 -62 -80 -94Q-44 -120 0 -118Q46 -120 82 -94Q108 -62 98 -2L88 -16L84 -52Q40 -62 0 -58Q-44 -62 -84 -50L-88 -14Z','#2c1f2b')+line('M-58 -86Q-34 -98 -8 -98','#5b4456',7)+line('M58 -52L66 -30',shade('#a5683f',.1),6),
+    face:(m,stock)=>m!=='happy'?stock():sides(s=>at(5+s*42,0,line('M-26 8Q0 -24 26 8',null,10)))+sides(s=>line(`M${5+s*74} -34Q${5+s*42} -54 ${5+s*14} -38`,null,15))+mouth(LOOKS.tyke,'love')+sides(s=>`<ellipse cx="${5+s*66}" cy="38" rx="18" ry="12" fill="#ff6d70" stroke="none" opacity=".5"/>`),
+    bodyTop:()=>line('M-52 -4Q-44 62 -110 86M52 -4Q44 62 110 86M-34 -10Q0 74 34 -10','#ffc531',8)+line('M-96 206Q0 220 96 206',INK,42)+line('M-96 206Q0 220 96 206','#ffc531',30)},
+  labdex:{name:'Dex',w:76,b:62,dy:-4,hs:.86,shape:'heart',skin:'#f4c39c',hair:'none',hc:'#8a3f2c',bc:null,bw:10,nose:'sharp',top:'tee',c:'#3f5a43',c2:'#5b7a5e',hand:()=>fist0('#5aa2ee'),rig:{legs:['#565365','#33283f'],hand:'#5aa2ee'},
+    headMid:()=>P('M-90 14Q-112 -22 -100 -62L-120 -58Q-112 -92 -84 -104L-98 -118Q-50 -146 -8 -132Q40 -156 74 -122L96 -124L92 -104Q118 -70 100 -26L92 12L82 -8L80 -40Q58 -34 42 -54Q34 -30 6 -34Q12 -48 2 -58Q-24 -26 -60 -34L-50 -50Q-72 -38 -80 -4Z','#8a3f2c')+line('M-66 -84Q-34 -114 6 -104M20 -112Q58 -112 78 -84M-20 -74Q0 -82 16 -78','#c46a48',7),
+    bodyTop:()=>P('M-13 24H13V104H-13Z','#4b6a4f','stroke-width="5"')+[44,66,88].map(y=>dot(0,y,5,'#f3dcb4',3.5)).join('')},
+  weeknight:{name:'The Weeknight',w:84,b:70,dy:34,hs:.84,tall:.46,shape:'oval',skin:'#8f5636',hair:'afro',hc:'#33202c',bw:12,nose:'broad',top:'coat',c:'#7d2444',c2:'#2b2230',uc:'#2b2230',rig:{legs:['#33303c','#2b2230','flat'],long:0,noBlink:1,pose:(j,k,ps,t)=>raise(j,k,ps,t),
+      front:heldUp([2,-4,.22],p=>{p.path('M-4 -24H4L3 16H-3Z','#4a4752',4.4);p.disc(0,-32,10,'#c9c4d2',9);p.path('M-6 -36L4 -27M-1 -40L7 -32',null,2,'#8f8a9c')})},
+    headMid:()=>ring('#33202c'),
+    face:(m,stock)=>(m==='love'||m==='sweat'||m==='mad'||m==='sleep'?mouth(LOOKS.weeknight,m):m==='meh'?mouth(LOOKS.weeknight,m):line('M-16 76Q12 90 36 68',null,8))+sides(s=>brow(LOOKS.weeknight,m,s))+at(0,m==='sweat'?16:m==='love'?-4:0,P('M-78 -26Q-36 -32 0 -20Q6 -16 12 -20Q48 -32 90 -26L86 6Q80 34 52 34Q22 34 14 4Q6 -4 -2 4Q-10 34 -40 34Q-70 34 -74 6Z','#241a30')+flat('M-62 -14L-34 -18L-50 16Q-64 8 -62 -14ZM28 -16L56 -18L40 16Q28 8 28 -16Z','#7f9ee8',.8)),
+    bodyTop:()=>line('M0 40V300','#4a4052',5)+[70,110,150].map(y=>dot(0,y,5,'#5b5068',3)).join('')+P('M-68 98L-60 84L-52 94L-44 84L-40 100Z','#fff8ee','stroke-width="4"'),
+    prop:[-78,64,L=>at(6,-22,mic(),16)+fist(L.skin)]},
+  blake:{name:'Blake',w:108,b:104,hs:.92,shape:'square',skin:'#c98a5c',hair:'none',hc:'#2b1f2a',bw:14,nose:'broad',ex:['studs'],top:'puffer',c:'#86bdf0',uc:'#fff8ee',rig:{legs:['#33303c','#fff8ee']},
+    headMid:()=>flat('M-86 10L-90 -40L-74 -70L-66 -30L-76 8ZM88 10L92 -40L76 -70L68 -30L78 8Z','#6d4638',.75)+P('M-90 -34Q-100 -84 -76 -104Q-40 -122 0 -120Q46 -122 80 -104Q104 -84 92 -34L82 -52Q80 -58 70 -58H-68Q-78 -58 -80 -50Z','#2b1f2a')+line('M-56 -92Q-30 -104 0 -104','#5b4456',7)
+      +P('M-84 8Q-74 32 -62 40Q-40 34 -22 46Q4 38 30 46Q48 34 70 40Q80 30 86 8Q90 66 76 98Q46 128 4 128Q-40 128 -72 98Q-88 66 -84 8ZM4 58Q-26 52 -36 64Q-34 92 -16 98Q8 102 32 98Q48 90 48 62Q34 52 4 58Z','#2b1f2a','fill-rule="evenodd" stroke-width="6"'),
+    bodyTop:()=>Array.from({length:9},(_,i)=>{const a=Math.PI*(1-i/8);return dot(R(Math.cos(a)*40),R(18+Math.sin(a)*46),11,'#ffc531',6)}).join('')},
+  trevor:{name:'Trevor',w:92,b:84,dy:4,shape:'square',skin:'#e9ad84',bald:1,hair:'none',hc:'#4a3038',bw:15,nose:'hook',beard:'stubble',es:.95,torso:(L,N)=>sides(k=>bareArm(L,k)+sleeve(L,k,L.c,92))+under(L,N)+panels(L,L.c)+lapels(shade(L.c,.2),110),top:'vest',c:'#b3474a',uc:'#ecd3a0',arm:'s',sl:'#b3474a',rig:{legs:['#5d5866','#8a5232','boot']},
+    headBack:()=>P('M-74 -40L-112 -62L-98 -72L-116 -96L-88 -92L-84 -120L-62 -104L0 -110L66 -104L82 -122L88 -92L118 -98L100 -70L116 -58L78 -36Z','#4a3038'),
+    headMid:()=>P('M-88 14L-108 -8L-98 -18L-112 -44L-94 -48L-76 -66L-72 -30L-80 8ZM90 14L110 -8L100 -18L114 -44L96 -48L78 -66L74 -30L82 8Z','#4a3038')+line('M-44 -104Q-34 -130 -20 -132M-14 -108Q-2 -136 12 -138M18 -108Q34 -132 48 -130',INK,11)+line('M-44 -104Q-34 -130 -20 -132M-14 -108Q-2 -136 12 -138M18 -108Q34 -132 48 -130','#4a3038',4)+line('M-42 -76Q0 -86 46 -76M-34 -62Q2 -70 40 -62',shade('#e9ad84',-.25),5),
+    bodyTop:()=>sides(s=>line(`M${s*62} 96h${s*-22}v26h${s*22}`,shade('#b3474a',-.35),5))+flat('M-10 96q14 -8 20 6q-4 14 -18 8ZM8 152q12 -4 14 8q-10 10 -18 0Z','#c9a468')+line('M-70 188l8 14l8 -12M66 200l-8 12l-10 -10',shade('#b3474a',-.35),5)},
+  jason:{name:'Jason Lorito',w:106,b:86,hs:.86,dy:6,shape:'square',skin:'#e9ad84',hair:'buzz',hc:'#4a3038',hat:'cap',hatc:'#7d7a45',hatc2:'#7d7a45',bw:14,nose:'sharp',beard:'stubble',es:.94,top:'tank',c:'#b3aba6',rig:{legs:['#3a4a78','#8a5232','boot']},
+    bodyTop:()=>line('M-44 90V230M-22 100V236M22 100V236M44 90V230','#918a88',5)+line('M-26 -10Q-20 50 0 84Q20 50 26 -10',INK,9)+line('M-26 -10Q-20 50 0 84Q20 50 26 -10','#d9d5e0',4)+P('M-15 82H15Q18 82 18 86V116Q18 122 12 122H-12Q-18 122 -18 116V86Q-18 82 -15 82Z','#d9d5e0','stroke-width="6"')+line('M-8 96H8M-8 106H8','#8f8a9c',4)},
+  profzip:{name:'Prof. Zip',age:2,w:74,b:72,dy:44,hs:.84,tall:.46,shape:'long',skin:'#ecc6a6',hair:'none',hc:'#a5e8d8',bc:'#dff8f0',bw:12,nose:'hook',top:'coat',c:'#d3b0ec',c2:'#a45fd0',uc:'#33375e',rig:{legs:['#8a4fc0','#8a5232','flat'],long:38,b:44,noBlink:1,pose:(j,k,ps,t)=>raise(j,k,ps,t),
+      front:heldUp([4,-16],(p,t)=>{p.disc(0,0,19+Math.sin(t*4)*2,'rgba(140,240,70,.3)',0);p.path('M-9 -10H9V10H-9Z','#7be03a',4.4);p.path('M-7 -3L7 -6M-7 4L7 1',null,2.4,'#3f9c1e');p.path('M-12 -15H12V-9H-12ZM-12 9H12V15H-12Z','#e0a860',4)})},
+    headBack:()=>P('M-70 30L-128 44L-98 10L-152 2L-108 -26L-166 -56L-112 -64L-150 -118L-92 -98L-108 -164L-52 -118L-44 -186L0 -122L34 -178L48 -114L104 -138L82 -80L112 -64L78 -30Z','#8fdccb'),
+    headMid:()=>P('M-84 12L-104 -8L-92 -18L-116 -46L-90 -50L-106 -86L-74 -78L-72 -114L-42 -94L-22 -134L0 -98L32 -128L40 -92L78 -104L70 -74L100 -66L82 -44Q40 -72 0 -66Q-46 -66 -76 -38L-78 6Z','#a5e8d8')+line('M-92 -26L-70 -46M-78 -62L-58 -72M-36 -80L-22 -104M30 -82L32 -102','#e6fbf5',7)+line('M-62 26Q-42 38 -20 28M30 28Q52 38 72 24','#c98f86',5),
+    bodyTop:()=>P('M-28 -26Q0 -10 28 -26L32 6Q0 22 -32 6Z','#33375e','stroke-width="6"')+inkRim('M0 14V44','#c9c4d2',5)+P('M-9 44H9V70H-9Z','#ffc531','stroke-width="5"')+line('M50 118V94M62 118V98','#4a4752',8)+P('M40 114H72V148H40Z',shade('#d3b0ec',-.1),'stroke-width="5"'),
+    prop:[-64,76,L=>`<circle cx="0" cy="-46" r="54" fill="#8cf046" fill-opacity=".28" stroke="none"/>`+spool(0,-46,.95,-6)+fist(L.skin)]},
+  milo:{name:'Milo',age:0,w:62,b:56,dy:88,hs:.94,shape:'kid',skin:'#f8cda6',hair:'none',hc:'#8a4a34',bc:null,bw:7,nose:'button',top:'tee',c:'#ffc531',c2:'#e0a020',rig:{legs:['#3f7378','#3f8fd0'],noBlink:1},
+    headMid:()=>P('M-88 18Q-116 2 -106 -48Q-92 -126 0 -126Q96 -126 108 -48Q116 2 90 18L84 -14Q78 -34 62 -44Q36 -24 2 -36L10 -48Q-30 -30 -58 -44Q-78 -34 -82 -12Z','#8a4a34')+line('M-76 -58Q-60 -94 -24 -102','#b8704e',8),
+    // Always a little worried: round eyes that never quite agree on a direction.
+    face:(m,stock)=>m!=='happy'&&m!=='meh'?stock():sides(s=>at(5+s*40,-2,dot(0,0,32,'#fffaf0',8)+(m==='meh'?flat('M-31 -6A32 32 0 0 1 31 -6Z',shade('#f8cda6',-.18))+line('M-31 -6H31',null,7):'')+dot(s<0?-8:11,m==='meh'?8:-3,7,INK)))+sides(s=>line(`M${5+s*66} -52Q${5+s*44} -62 ${5+s*22} -56`,null,8))+(m==='happy'?line('M-22 66Q6 84 34 62',null,8)+drop(80,48,.62):line('M-18 74Q-6 66 4 74T28 72',null,8)),
+    bodyTop:()=>spool(0,104,.8)}
+});
 const WHEELS=[-40,74],CASTERS=[-36,0,36];
 let J_=()=>({fhx:52,fhy:-90});   // hero.js plugs its joints in here
 personArt.joints=f=>{J_=f};
