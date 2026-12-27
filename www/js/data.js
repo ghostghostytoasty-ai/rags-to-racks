@@ -91,12 +91,12 @@ const CREW=[
  {id:'human', n:'Definitely Human', r:'l',sk:['luck',.2],  d:'Hello fellow Earth buyers. I have knees.'},
  {id:'moreau',n:'Madame Moreau',    r:'l',sk:['trend',.25],d:'Old luxury. Older grudges.',boss:1},
  {id:'mega',  n:'Mr. Mega',         r:'l',sk:['drop',.25], d:'Copied his own résumé.',boss:1},
- // The parody crew. 'labdex' and 'dex' are two different people who are both called Dex.
+ // The parody crew. 'labdex' (Lab Dex) and 'dex' (the rival) are two different people.
  {id:'milo',  n:'Milo',             r:'c',sk:['tap',.15],  d:'Holds the thread. Also the panic.'},
  {id:'jason', n:'Jason Lorito',     r:'c',sk:['off',.06],  d:'Fixes boats, vans and zippers.'},
  {id:'monty', n:'Monty Fontana',    r:'r',sk:['shop',.08], d:'Say hello to his little hanger.'},
  {id:'tyke',  n:'Tyke Bison',       r:'r',sk:['tap',.25],  d:'Retired champ. Punches buttonholes.'},
- {id:'labdex',n:'Dex',              r:'r',sk:['trend',.08],d:'Blue gloves. Never misses a stain.'},
+ {id:'labdex',n:'Lab Dex',          r:'r',sk:['trend',.08],d:'Blue gloves. Never misses a stain.'},
  {id:'trevor',n:'Trevor',           r:'r',sk:['drop',.08], d:'Those jeans were not sold ripped.'},
  {id:'walter',n:'Walter Black',     r:'e',sk:['all',.06],  d:'Taught chemistry. Now he dyes shirts.'},
  {id:'weeknight',n:'The Weeknight', r:'e',sk:['hype',.12], d:'Only sings Monday to Thursday.'},
