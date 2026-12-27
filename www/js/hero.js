@@ -69,21 +69,23 @@ function heye(b,m,i){
  else if(m==='love')g=line('M-24 8Q0 -26 24 8',null,11)+(lash?line(`M${s*24} 6l${s*11} -5`,null,7):'');
  else{
   const wide=m==='sweat',low=m==='meh',mad=m==='mad';
-  const up=mad?(s>0?'M-25 -1Q2 -8 25 -17':'M-25 -17Q-2 -8 25 -1'):low?'M-26 -3Q0 -10 26 -3':wide?'M-24 -4Q0 -34 24 -4':'M-25 0C-17 -20 16 -21 25 -4';
+  const up=mad?(s>0?'M-25 -1Q2 -8 25 -17':'M-25 -17Q-2 -8 25 -1'):low?'M-26 -3Q0 -10 26 -3':wide?'M-24 -4Q0 -34 24 -4':lash?'M-25 0C-17 -20 16 -21 25 -4':'M-24 -5C-15 -19 14 -20 24 -7';
   const lo=mad||low?'Q22 21 0 21Q-22 21 ':wide?'Q26 24 0 24Q-26 24 ':'C23 14 12 18 0 18C-14 18 -23 13 ';
   const x0=up.match(/^M(-?[\d.]+) (-?[\d.]+)/);
   const id='he'+(++UID);
   g=`<clipPath id="${id}"><path d="${up}${lo}${x0[1]} ${x0[2]}Z"/></clipPath>`+flat(`${up}${lo}${x0[1]} ${x0[2]}Z`,'#fffaf2')
-   +`<g clip-path="url(#${id})">`+(wide?dot(3,-2,9,INK):`<ellipse cx="4" cy="0" rx="14.5" ry="16" fill="${EYEC[b]}" stroke="none"/><ellipse cx="4" cy="-1" rx="10" ry="11.5" fill="${INK}" stroke="none"/>`+dot(-.5,-5,4.8,'#fff')+dot(9,7,2.8,'#fff'))
+   +`<g clip-path="url(#${id})">`+(wide?dot(3,-2,9,INK):lash?`<ellipse cx="4" cy="0" rx="14.5" ry="16" fill="${EYEC[b]}" stroke="none"/><ellipse cx="4" cy="-1" rx="10" ry="11.5" fill="${INK}" stroke="none"/>`+dot(-.5,-5,4.8,'#fff')+dot(9,7,2.8,'#fff'):dot(3,1,13.5,EYEC[b])+dot(3,.5,8.5,INK)+dot(-1.5,-4.5,4.2,'#fff'))
    +flat(up+`L26 -40H-26Z`,'#000',0)+line(up,'#3a2440" opacity=".28',18)+'</g>'
-   +line(`M-18 ${low||mad||wide?18:15}Q0 ${low||mad||wide?25:22} 18 ${low||mad||wide?17:14}`,null,4.5)+line(up,null,lash?10.5:8.5)+line(lash?`M${s*25} ${mad?-15:-2}l${s*13} -8M${s*20} ${mad?-15:-11}l${s*9} -11`:`M${s*26} ${mad?-16:-2}l${s*2} -1`,null,lash?7:8);
+   +(lash?line(`M-18 ${low||mad||wide?18:15}Q0 ${low||mad||wide?25:22} 18 ${low||mad||wide?17:14}`,null,4.5):'')+line(up,null,lash?10.5:9)+(lash?line(`M${s*25} ${mad?-15:-2}l${s*13} -8M${s*20} ${mad?-15:-11}l${s*9} -11`,null,7):'');
  }
  return at(EX[i],EY,g,0,i?.96:1);
 }
 // Tapered brows: friendly by default, the right one a touch higher. That is the whole attitude.
 const HB={happy:[[-58,-24,-38,-39,-12,-29],[26,-33,50,-49,74,-30]],love:[[-58,-30,-38,-46,-12,-37],[26,-39,50,-54,74,-37]],meh:[[-60,-18,-38,-24,-12,-21],[26,-27,50,-46,74,-26]],
  sweat:[[-60,-22,-40,-38,-14,-44],[28,-46,52,-42,74,-24]],mad:[[-62,-30,-38,-28,-10,-12],[24,-12,50,-28,76,-32]],sleep:[[-58,-16,-38,-28,-12,-21],[26,-23,50,-32,74,-18]]};
-function hbrow(b,m,i,c){const [x0,y0,x1,y1,x2,y2]=(HB[m]||HB.happy)[i],w=b==='b'?8:13;
+const HBA={happy:[[-62,-23,-38,-33,-10,-23],[24,-26,50,-41,78,-26]],meh:[[-62,-18,-38,-23,-10,-18],[24,-24,50,-40,78,-24]]};   // him: lower, straighter, heavier
+function hbrow(b,m,i,c){const [x0,y0,x1,y1,x2,y2]=(b==='a'&&HBA[m]||HB[m]||HB.happy)[i],w=b==='b'?8:16;
+ if(b==='a'){const l=i?[x2,y2]:[x0,y0],n=i?[x0,y0]:[x2,y2];return flat(`M${n[0]} ${n[1]-w/2}Q${x1} ${y1-w*.7} ${l[0]} ${l[1]-w*.16}L${l[0]} ${l[1]+w*.26}Q${x1} ${y1+w*.62} ${n[0]-(i?-3:3)} ${n[1]+w/2}Q${n[0]+(i?-3:3)} ${n[1]+w/2} ${n[0]+(i?-3:3)} ${n[1]+2}Q${n[0]+(i?-4:4)} ${n[1]-w/2+1} ${n[0]} ${n[1]-w/2}Z`,c)}
  // thick at the nose side, thin at the temple
  const inn=i?[x0,y0]:[x2,y2],out=i?[x2,y2]:[x0,y0];
  return flat(`M${inn[0]} ${inn[1]-w/2}Q${x1} ${y1-w*.8} ${out[0]} ${out[1]}Q${x1} ${y1+w*.55} ${inn[0]} ${inn[1]+w/2}Q${inn[0]-(i?4:-4)} ${inn[1]} ${inn[0]} ${inn[1]-w/2}Z`,c)}
@@ -93,9 +95,10 @@ function hmouth(b,m){const lip=b==='b'?'#c9405c':null;
  if(m==='sweat')return line('M-14 74Q-4 66 6 73T26 73T42 70',null,8);
  if(m==='mad')return line('M-14 78Q12 62 40 74',null,9);
  if(m==='sleep')return P('M6 74Q14 66 22 74Q22 84 14 84Q6 84 6 74Z','#5b1c34','stroke-width="6"');
- return (lip?flat('M-14 66Q14 80 40 62Q34 88 14 88Q-6 86 -14 66Z',lip,.55):'')+line('M-20 64Q12 86 44 58',null,8)+line('M-23 67Q-23 62 -18 61M42 54Q47 56 47 61',null,6)+(lip?'':line('M8 90Q16 92 24 88','#000" opacity=".22',5));
+ if(!lip)return line('M-18 68Q12 82 43 62',null,8.5)+line('M41 58Q46 60 46 65',null,5)+line('M4 91Q15 94 26 90','#000" opacity=".2',5);
+ return (lip?flat('M-14 66Q14 80 40 62Q34 88 14 88Q-6 86 -14 66Z',lip,.55):'')+line('M-20 64Q12 86 44 58',null,8)+line('M-23 67Q-23 62 -18 61M42 54Q47 56 47 61',null,6);
 }
-const JAW={a:'L84 18C84 60 68 90 26 102Q4 108 -18 102C-62 90 -82 60 -83 18Z',b:'L83 16C82 54 52 90 14 103Q4 107 -6 103C-50 90 -80 54 -82 16Z'};
+const JAW={a:'L86 24C86 54 80 74 62 88Q46 101 30 105Q6 109 -18 105Q-38 101 -56 88C-76 73 -84 52 -85 24Z',b:'L83 16C82 54 52 90 14 103Q4 107 -6 103C-50 90 -80 54 -82 16Z'};
 const FACEP=b=>`M-84 -12C-94 -126 96 -126 85 -12`+JAW[b];
 
 // ---------- extras ----------
@@ -165,15 +168,15 @@ function headArt(L){
  const cid='fc'+(++UID),capHair=hat&&['topknot','buns','pony','puffs'].includes(L.hair);
  const back=H.b?(hat&&L.hair==='topknot'?'':hat&&L.hair==='afro'?at(0,34,H.b,0,.9):capHair&&L.hair!=='pony'?at(0,L.hair==='buns'?62:40,H.b):hat&&L.hair==='pony'?at(0,30,H.b):under('b')+H.b+'</g>'):'';
  if(L.part==='back')return H.b?`<g stroke="${INK}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">${back}</g>`:'';
- const blush=m==='love'?.55:m==='mad'?.5:.26;
+ const blush=m==='mad'?.5:b==='a'?(m==='love'?.3:0):m==='love'?.55:.26;
  return `<g stroke="${INK}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">${L.part?'':back}
  ${sides(k=>P(`M${k*80} -6Q${k*108} -14 ${k*106} 14Q${k*102} 40 ${k*80} 34Z`,s)+line(`M${k*88} 6Q${k*98} 4 ${k*95} 18`,sh,5))}
- ${has('hoops')?HX.hoops():line('M-93 32v.1',INK,13)+line('M-93 32v.1','#ffc531',6)}
+ ${has('hoops')?HX.hoops():b==='b'?line('M-93 32v.1',INK,13)+line('M-93 32v.1','#ffc531',6):''}
  <clipPath id="${cid}"><path d="${FACEP(b)}"/></clipPath>${P(FACEP(b),s,'stroke="none"')}
  <g clip-path="url(#${cid})" stroke="none"><path d="M90 -60V120H-30Q50 104 66 50Q76 6 70 -60Z" fill="${sh}"/><path d="M-96 -20Q0 ${hat?-14:FRINGE.includes(L.hair)?-26:-50} 96 -20V-120H-96Z" fill="${sh}"/>
  <ellipse cx="-52" cy="46" rx="19" ry="12" fill="${m==='mad'?'#ff2a1a':'#ff5a55'}" opacity="${blush}"/><ellipse cx="64" cy="46" rx="16" ry="12" fill="${m==='mad'?'#ff2a1a':'#ff5a55'}" opacity="${blush}"/><path d="M-70 40Q-66 74 -38 88" fill="none" stroke="${shade(s,.35)}" stroke-width="6" stroke-linecap="round" opacity=".5"/></g>
  ${P(FACEP(b))}
- ${has('plaster')?HX.plaster():''}${line(b==='a'?'M8 30Q26 44 6 50':'M10 34Q22 44 10 49',shade(s,-.5),7)}
+ ${has('plaster')?HX.plaster():''}${line(b==='a'?'M13 26L24 45Q16 52 2 48':'M10 34Q22 44 10 49',shade(s,-.5),7)}
  ${has('gum')&&m!=='sleep'?HX.gum():hmouth(b,m)}${heye(b,m,0)}${heye(b,m,1)}${hbrow(b,m,0,bc)}${hbrow(b,m,1,bc)}
  ${under('f')}${hat&&L.hair==='afro'?'':H.f}</g>
  ${has('round')?HX.round():has('shades')?HX.shades():has('hearts')?HX.hearts():''}
@@ -185,7 +188,7 @@ const HV=[-175,-196,350,400];   // head picture box: x y w h
 function heroHead(o={}){
  const L=look(o);return `<svg viewBox="${o.vb||'-150 -196 332 316'}" class="hhead${o.cls?' '+o.cls:''}" aria-hidden="true">${headArt(L)}</svg>`}
 function look(o){const H=(typeof S!=='undefined'&&S.hero)||{};const d=(k)=>o[k]!==undefined?o[k]:H[k];
- return{base:d('base')||'a',skin:d('skin')||'#c68e63',hair:d('hair')||'fade',hc:d('hc')||'#2c2230',extra:d('extra')||[],mood:o.mood||'happy',hat:design(d('hat')),top:design(d('top')),pants:design(d('pants')),flip:o.flip}}
+ return{base:d('base')||'a',skin:d('skin')||'#eab58a',hair:d('hair')||'fade',hc:d('hc')||'#2c2230',extra:d('extra')||[],mood:o.mood||'happy',hat:design(d('hat')),top:design(d('top')),pants:design(d('pants')),flip:o.flip}}
 const design=d=>!d?null:typeof d==='string'?(typeof S!=='undefined'&&S.designs?.[d])||null:d.garment?d:null;
 
 // ================= THE RIG =================
@@ -498,7 +501,7 @@ function bodySVG(who,o={}){
  const s=V.s;V.s='';return `<svg viewBox="${VB[o.vb]||o.vb||(ps==='cheer'||L?.tall||L?.mate?VB.jump:VB.full)}" class="hbody${o.cls?' '+o.cls:''}" aria-hidden="true">${o.shadow===false?'':'<ellipse cx="0" cy="1" rx="52" ry="8" fill="#23172c" opacity=".22"/>'}${s}</svg>`}
 const heroSVG=(o={})=>bodySVG('hero',o);
 const HERO={bases:[{id:'a',n:'Him'},{id:'b',n:'Her'}],
- skins:['#ffe0c7','#f6c39c','#e0a372','#c68e63','#9c6242','#7a4a33','#553327'],
+ skins:['#ffe0c7','#f6c39c','#eab58a','#e0a372','#c68e63','#9c6242','#7a4a33','#553327'],
  hairs:HAIRS.map(([id,n])=>({id,n})),
  hairColors:['#2c2230','#4b2f2a','#7a4a2c','#c4622d','#f2cd72','#e9e4f0','#ff6fae','#5b7be8','#3fb6a8','#8f5be0'],
  extras:EXTRAS,slot:id=>EXBY[id]?.slot,wear};

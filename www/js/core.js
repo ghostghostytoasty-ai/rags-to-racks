@@ -11,8 +11,8 @@ const dur=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=s%3600/60|0;return 
 
 const newFloor=design=>({lv:1,hired:false,boss:null,design:design||null,p:0});
 const fresh=()=>({v:3,started:false,brand:'',logo:null,cash:0,earned:0,gems:20,fans:0,city:0,fame:1,floors:[],designs:{},shop:{lv:1,boss:null},stock:0,till:0,
- hype:0,drops:0,dropBest:0,packs:0,crew:{},beaten:[],won:false,hero:{base:'a',skin:'#c68e63',hair:'fade',hc:'#2c2230',top:null,pants:null,hat:null,extra:[]},owned:[],
- boost:{x2:0,rush:0,rushX:3},goal:0,goalBase:{},daily:{day:'',n:0,claimed:''},missions:{day:'',list:[]},trend:null,flags:{},bulk:1,buys:{},
+ hype:0,drops:0,dropBest:0,packs:0,crew:{},beaten:[],won:false,hero:{base:'a',skin:'#eab58a',hair:'fade',hc:'#2c2230',top:null,pants:null,hat:null,extra:[]},owned:[],
+ boost:{x2:0,rush:0,rushX:3},goal:0,goalBase:{},daily:{day:'',n:0,claimed:''},missions:{day:'',list:[]},trend:null,flags:{skin2:1},bulk:1,buys:{},
  stats:{taps:0,sold:0,ups:0,hires:0,vips:0,ads:0,perfects:0,packs:0,play:0},savedAt:0,born:0});
 let S=fresh();
 RR.reset=()=>{S=fresh();S.born=now();tillAt=0;goalDone='';lastSave=0};
@@ -221,7 +221,7 @@ function repair(o){const f=fresh(),s=like({...f,...o},f);
  if(!AUTO[s.goalBase.k]||s.goalBase.k==='open'&&!FLOORS[s.goalBase.n-1]||(s.goalBase.k==='lv'||s.goalBase.k==='hire')&&!FLOORS[s.goalBase.i])s.goalBase={};
  return s}
 RR.load=()=>{const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};tillAt=0;goalDone='';
- const o=read(KEY);if(o&&o.started){S=repair(o);return'v3'}
+ const o=read(KEY);if(o&&o.started){S=repair(o);if(!S.flags.skin2){S.flags.skin2=1;if(S.hero.skin==='#c68e63')S.hero.skin='#eab58a'}return'v3'}   // skin2: the first look was replaced once, a later pick stays
  try{const v=read(OLDKEY);if(v&&v.started){RR.reset();S.brand=String(v.brand||'');S.logo=v.brandLogo||null;for(const d of arr(v.designs))if(d&&FLOORS.some(f=>f.g===d.garment))S.designs[d.garment]=d;S.gems+=200;S.packs=2;S.flags.old=1;return'v2'}}catch(e){}
  return null};
 if(typeof module!=='undefined')module.exports={RR,get S(){return S}};
