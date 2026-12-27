@@ -671,27 +671,11 @@ const ROOMS=(()=>{
   if(!calmMode()){const top=-bh-HEAD;if(k==='vanta'){if(Math.sin(t*3)>0)spotG(c,'#ff4fb0',28,top+3,9,.9)}else if(k==='mega'){const u=(t*2|0)%2;if(u)spotG(c,'#fff6c0',0,top+75,40,.22)}else if(k==='moreau')twinkle(c,0,top+3,5*Math.max(0,Math.sin(t*2)));else if(k==='grub'&&Math.sin(t*17)*Math.sin(t*2.3)>.7){c.fillStyle='rgba(30,20,40,.45)';c.fillRect(-44,top+9,88,30)}}
   c.restore()}
 
- /* ---------- the taller house behind the roof. x = middle, y = our roof line, m = storeys below it (more while a new floor is on its way down). Its top floor has one window: 84 wide, from y-386 to y-304 ---------- */
- const NBC={dusk:['#5f6cb4','#f7b267'],night:['#7a4aa8','#ff8ae0'],beach:['#f0907c','#fff1d6'],royal:['#7f8fd0','#ffe08a'],future:['#5a62c4','#8fffe0']},ARCH='M-42 -304V-362Q-42 -386 -18 -386H18Q42 -386 42 -362V-304Z';
- const nbWin=(x,y,lit,w)=>Q(x-13,y,26,30,2,lit?'#ffd27a':dk(w,.62),'stroke-width="1.6"')+(lit?F(`M${x-12} ${y+1}h9v16q-7 2 -9 9Z`,'#fff1d6',.6):F(`M${x-9} ${y+25}l12 -22h6l-12 22Z`,'#fff',.13))+L(`M${x} ${y}v30M${x-13} ${y+14}h26`,K,1.3)+Q(x-16,y+30,32,4.5,1,lt(w,.4),'stroke-width="1.4"');
- // Two pointed gables and a fish on the weather vane. Somebody up here likes fish.
- function nbTop(){const[w,t]=NBC[skyId()]||NBC.dusk,s=dk(w,.24),b=lt(w,.42);
-  return sides2(k=>P(`M${k*77} -396L${k*68} -425L${k*34} -399Z`,w)+F(`M${k*69} -401L${k*65} -415L${k*49} -401Z`,mix(w,'#ff8aa8',.62)))+L('M0 -400V-427',K,3.4)+L('M0 -400V-427','#c8a050',1.5)+P('M-13 -421Q-4 -430 7 -422L15 -428V-414L7 -420Q-4 -412 -13 -421Z',GOLD,'stroke-width="1.5"')+CF(-7,-422,1.2,K)+
-   QF(-78,-396,156,216,0,w)+F('M44 -396H78V-180H44Z',s)+L('M-78 -180V-396H78V-180',K,2.6)+each(26,m=>{const a=-74+R()*140,c=-388+R()*200;return Math.abs(a+5)<70&&c<-268&&c>-392?'':L(`M${n(a)} ${n(c)}h9v5h-9Z`,dk(w,.3),1)})+
-   P('M-83 -400H83V-391H-83Z',b)+L('M-80 -398H78',wh(b,.5),1.3)+
-   // her room: a warm lamp, a shelf and a heart on the wall
-   glow(0,-344,78,70,'#ffd98a',.7)+clip(ARCH,F(ARCH,lin([[0,'#ffb45e'],[.55,'#ffd88a'],[1,'#ffe9b4']]))+glow(0,-374,46,40,'#fffbe0',.95)+each(4,m=>F(`M${-36+m*21} -388h9v90h-9Z`,'#fff',.13))+L('M0 -388V-379',K,1.4)+P('M-9 -372Q-8 -380 0 -380Q8 -380 9 -372Z','#46c5bd','stroke-width="1.4"'))+
-   Q(-83,-271,166,8,1.5,b)+L('M-80 -269H80',wh(b,.5),1.2)+[-48,0,48].map((x,m)=>nbWin(x,-250,m===0,w)).join('')+[-48,0,48].map((x,m)=>nbWin(x,-206,m===2,w)).join('')}
- const nbBody=()=>{const[w]=NBC[skyId()]||NBC.dusk;return QF(10,0,156,166,0,w)+QF(132,0,34,166,0,dk(w,.24))+L('M10 0V166M166 0V166',K,2.6)+each(3,r=>[40,88,136].map((x,m)=>nbWin(x,10+r*55,(r*3+m)%7===4,w)).join(''))};
- const sides2=f=>f(-1)+f(1);
- // frame, shutters, valance and flower box: drawn over whoever sits inside
- const nbFront=()=>{const[w,t]=NBC[skyId()]||NBC.dusk,sh=mix('#46c5bd',w,.12);return sides2(k=>P(`M${k*49} -382H${k*70}V-306H${k*49}Z`,sh)+L(each(6,m=>`M${k*53} ${-373+m*12}H${k*66}`),dk(sh,.4),1.6)+CF(k*52,-344,1.4,GOLD))+
-   P('M-42 -389H42V-379q-7 7 -14 0q-7 7 -14 0q-7 7 -14 0q-7 7 -14 0q-7 7 -14 0q-7 7 -14 0Z','#f95348','stroke-width="1.6"')+L('M-30 -383H30','#ff9a8a',1.4)+
-   `<path d="M-50 -302V-364Q-50 -394 -20 -394H20Q50 -394 50 -364V-302Z${ARCH}" fill="${CREAM}" fill-rule="evenodd" stroke-width="2.4"/>`+L('M-46.5 -306V-363Q-46.500 -390.500 -20 -390.500H8','#fff',1.6)+
-   Q(-56,-305,112,8,2,CREAM,'stroke-width="2.2"')+L('M-52 -303H50','#fff',1.2)+P('M-46 -297H46L42 -281H-42Z','#c98a52')+L('M-42 -293H42',lt('#c98a52',.5),1.3)+L('M-15 -296V-282M15 -296V-282',dk('#c98a52',.35),1.2)+
-   [-41,-33,-25,25,33,41].map((x,m)=>L(`M${x} -297q${m%2?3:-3} -5 0 -9`,'#3fae5c',2)+E(x+(m<3?4:-4),-300,4,2.4,'#5ccf78','stroke-width="1"')+at(x,-307-(m%2)*2,1,[0,1,2,3,4].map(a=>CF(Math.cos(a*1.257)*3,Math.sin(a*1.257)*3,2.5,m%3===0?'#ff8aa8':m%3===1?'#fff6dc':'#b79cff')).join('')+CF(0,0,1.9,GOLD))).join('')};
- function neighbour(c,x,y,m=2){const a=pic('nbt','nbt:'+skyId(),()=>at(88,432,1,nbTop()),176,252,31),b=pic('nbb','nbb:'+skyId(),nbBody,176,166,32);if(b)for(let k=0;k<m;k++)c.drawImage(b,x-88,y-182+k*166,176,166.5);blit(c,a,x-88,y-432,176,252)}
- const neighbourFront=(c,x,y)=>blit(c,pic('nbf','nbf:'+skyId(),()=>at(88,432,1,nbFront()),176,160,33),x-88,y-432,176,160);
+ /* ---------- a far tower that hides behind the sign on our roof. Drawn like the background city, but it has cat ears, and somebody lives in the small window at y-165. x = middle, y = our roof line ---------- */
+ const farC=()=>{const c=SKY[skyId()]||SKY.dusk;return[mix(c.mid,c.near,.45),c]};
+ const farTop=()=>{const[w,c]=farC(),ar='M15.500 34V27.500Q15.500 20 22 20Q28.500 20 28.500 27.500V34Z';return`<g stroke="none">`+F('M7 15L8.500 3.500L18 14ZM37 15L35.500 3.500L26 14Z',w)+QF(6,13,32,47,0,w)+QF(29,13,9,47,0,dk(w,.16))+QF(4.5,12.5,35,2.4,.6,lt(w,.22))+glow(22,28,15,14,'#ffd98a',.5)+F('M14 35.500V27.500Q14 18.500 22 18.500Q30 18.500 30 27.500V35.500Z',lt(w,.5))+F(ar,'#ffcf7a')+glow(22,24,6,5,'#fff6d0',.9)+lights(9,41,27,18,8,10,c.lit,.3,3.5,5)+'</g>'};
+ const farBody=()=>{const[w,c]=farC();return`<g stroke="none">`+QF(6,0,32,120,0,w)+QF(29,0,9,120,0,dk(w,.16))+lights(9,1,27,118,8,10,c.lit,.3,3.5,5)+'</g>'};
+ function neighbour(c,x,y,h){const a=pic('fart','fart:'+skyId(),farTop,44,60,31),b=pic('farb','farb:'+skyId(),farBody,44,120,32);if(b)for(let v=y-133;v<y+h;v+=120)c.drawImage(b,x-22,v,44,120.4);blit(c,a,x-22,y-193,44,60)}
 
  /* ---------- the roof: 170 high, its bottom edge sits on the highest floor. Right side stays low so the rival shows ---------- */
  function roofArt(){const n=S.floors.length,gold=n>=8,rim=gold?GOLD:'#c98a52',bo=n>=5;
@@ -747,6 +731,6 @@ const ROOMS=(()=>{
  const roomKey=(i,T)=>`f:${i}:${T}:${skyId()}`;
  const roomPic=(i,T)=>pic('f'+i,roomKey(i,T),()=>shell(i,T,TH[FLOORS[i].g](T,skyId())),402,152,11+i*7+T);
  function floor(c,i,x,y,T,t){if(!blit(c,roomPic(i,T),x,y,402,152)){c.fillStyle='#3d2f50';c.fillRect(x,y,400,150)}else if(!calmMode())live(c,i,x,y,T,t)}
- const API={floor,station,front,shop,counter,racks,stageOf,sky,rival,neighbour,neighbourFront,roof,next,street,lift,ROOF_H:170,RING:false,KEEP:false,TH,doc,SKY};
+ const API={floor,station,front,shop,counter,racks,stageOf,sky,rival,neighbour,roof,next,street,lift,ROOF_H:170,RING:false,KEEP:false,TH,doc,SKY};
  return API;
 })();

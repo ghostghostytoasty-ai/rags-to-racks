@@ -25,8 +25,8 @@ const F=[];                                   // what each floor looks like righ
 let roofY=0,build=null,nextIn=1,combo=0,comboT=0,layers=0,skip=0,uiT=0,slowT=0,frac=0,full=false,calm=false,rush=false,incNow=0;
 // The secret cat: a shadow that sneaks past at night. One reused object, st 0 walks in, 1 stands and looks, 2 runs off.
 const cat={on:0,x:0,y:9,dir:1,st:0,t:0,go:0,ph:0,force:0};let catT=120+Math.random()*240,catOn=false;
-// The house behind the roof and who lives at the top. Scroll all the way up; three taps on the window start a story.
-const nb={x:134,y:0,own:false,n:0,at:-9e9,t:9,wig:0,bub:9,kind:0,love:0,hop:9,ex:0,ey:0,tx:0,ty:0,look:0,blink:2,flick:3},SKYUP=320;
+// Well hidden: a far tower peeks over the sign on the roof, with a tiny lit window. Scroll all the way up; three taps on it start a story.
+const nb={x:222,y:0,own:false,n:0,at:-9e9,bub:9,kind:0,love:0,hop:9,ex:0,tx:0,look:0,blink:2},NBY=165,SKYUP=190;
 let vip=null,vipT=40,lifeT=7,till=0,tillShow=0,spawnT=.6,hudX=60,hudY=40,shopSq=0,shopFlash=0,shopCheer=0,boxes=0,dropLook=false;
 const hero={at:'shop',x:345,y:SW,tx:345,dir:-1,ride:0,y0:0,pose:'idle',poseT:0,idleT:4,busy:0,mood:'happy'};
 const pool=(n,mk)=>Array.from({length:n},mk);
@@ -185,16 +185,11 @@ function catchCat(){if(!cat.on)return;cat.on=0;const n=calm?6:26;for(let j=0;j<n
  SFX.play('pop');SFX.buzz(20);RR.catchCat(!!cat.force)}
 
 /* ---------- the window at the very top ---------- */
-const nbSeen=()=>!demo&&nb.y-430<topY+uH&&(build?nb.y+316:nextFloor()!=null?nb.y+152:nb.y-20)>topY;   // the scaffolding is open, so the house shows through it
-function moveNb(dt){nb.y=mix(nb.y,roofTo(),1-Math.exp(-dt*3));nb.t+=dt;nb.bub+=dt;nb.hop+=dt;nb.love-=dt;nb.wig*=Math.exp(-dt*3.4);
- if((nb.look-=dt)<0){nb.look=2.5+R()*3;nb.tx=(R()-.5)*1.6;nb.ty=(R()-.4)*.9}                                    // nobody tapped for a while: she looks around
- const q=1-Math.exp(-dt*9);nb.ex=mix(nb.ex,nb.tx,q);nb.ey=mix(nb.ey,nb.ty,q);
- if((nb.blink-=dt)<-.16)nb.blink=1.8+R()*3.4;if((nb.flick-=dt)<-.7)nb.flick=2.5+R()*4}
-function tapWindow(x,y){if(demo||build)return false;const dx=x-nb.x,dy=y-(nb.y-345),d=Math.hypot(dx,dy)||1;nb.tx=dx/d*Math.min(1,d/60);nb.ty=dy/d*Math.min(1,d/60);nb.look=2.6;
- if(Math.abs(dx)>54||dy<-50||dy>62)return false;
- const at=performance.now();nb.n=at-nb.at<2500?nb.n+1:1;nb.at=at;nb.t=nb.hop=0;nb.wig=1;nb.blink=1.5;SFX.play('pop');SFX.buzz(10);
- if(nb.n<3){nb.kind=nb.n;nb.bub=0;if(nb.n===2){nb.love=2.6;sparks(nb.x+(dx>0?20:-20),nb.y-350,5,nb.own?'#ff8aa0':'#b79cff')}}
- else{nb.n=0;nb.bub=9;nb.love=1.5;sparks(nb.x,nb.y-345,14,'#ffe27a');RR.aidaDate?.()}
+const nbSeen=()=>!demo&&nb.y-NBY-28<topY+uH&&(build?nb.y+316:nextFloor()!=null?nb.y+152:nb.y-20)>topY;   // the scaffolding is open, so the tower shows through it
+function moveNb(dt){nb.y=mix(nb.y,roofTo(),1-Math.exp(-dt*3));nb.bub+=dt;nb.hop+=dt;nb.love-=dt;if((nb.look-=dt)<0){nb.look=2.5+R()*3;nb.tx=(R()-.5)*1.6}nb.ex=mix(nb.ex,nb.tx,1-Math.exp(-dt*9));if((nb.blink-=dt)<-.16)nb.blink=1.8+R()*3.4}
+function tapWindow(x,y){if(demo||build)return false;const dx=x-nb.x,dy=y-(nb.y-NBY);if(Math.abs(dx)>25||Math.abs(dy)>25)return false;   // small to see, big enough for a thumb
+ const at=performance.now();nb.n=at-nb.at<2500?nb.n+1:1;nb.at=at;nb.hop=0;nb.blink=1.5;SFX.play('pop');SFX.buzz(10);
+ if(nb.n<3){nb.kind=nb.n;nb.bub=0;if(nb.n===2)nb.love=2.6}else{nb.n=0;nb.bub=9;nb.love=1.5;sparks(nb.x,nb.y-NBY,10,'#ffe27a');RR.aidaDate?.()}
  return true}
 
 /* ---------- taps ---------- */
@@ -384,39 +379,17 @@ function drawCat(){if(!cat.on)return;const sit=cat.st===1,x=sit?0:23,y=sit?-39:-
  cx.beginPath();cx.ellipse(e-6,y,W,h,.22,0,TAU);cx.moveTo(e+6+W,y);cx.ellipse(e+6,y,W,h,-.22,0,TAU);cx.fill();
  if(h>1){cx.fillStyle='#120a20';cx.beginPath();cx.ellipse(e-5.6,y,sit?1.7:1.1,h*.82,0,0,TAU);cx.moveTo(e+8,y);cx.ellipse(e+5.6,y,sit?1.7:1.1,h*.82,0,0,TAU);cx.fill()}
  unsave()}
-// Aida at home. If you have her you see her. If not: a dark shape behind the curtain, and two golden eyes.
-const PUPIL=/<ellipse cx="1" cy="0"[^>]*\/><circle cx="-6"[^>]*\/>/g,HS=.25,BS=.264;let headCut=null;
-const nbHead=m=>sprite('w~nb:'+m,()=>{const s=personHead('aida',{mood:m});if(m!=='happy')return s;const o=s.replace(PUPIL,'');headCut=o!==s;return o},88,88);
-const nbBust=()=>sprite('w~nb:b',()=>`<svg viewBox="-110 -60 220 130"><g stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${LOOKS.aida.torso({})}</g></svg>`,60,36);
-function drape(s,own,w){const a=s*42,sw=calm?0:Math.sin(T*1.1+s)*.6,v=calm?0:Math.sin(nb.t*24)*7*w,top=own?17:19,mid=(own?7:12)+sw+v*.7,bot=(own?12:17)-sw-v;   // one curtain, tied back when you are welcome
- const path=()=>{cx.beginPath();cx.moveTo(a+s*3,-84);cx.lineTo(a-s*top,-84);cx.bezierCurveTo(a-s*top,-56,a-s*mid,-50,a-s*mid,-34);cx.quadraticCurveTo(a-s*(mid+1),-14,a-s*bot,3);cx.lineTo(a+s*3,3);cx.closePath()};
- path();ink('#f95348',2);cx.strokeStyle='#c8323c';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(a-s*top*.62,-78);cx.quadraticCurveTo(a-s*top*.5,-50,a-s*mid*.55,-34);cx.lineTo(a-s*bot*.6,1);cx.moveTo(a-s*top*.3,-78);cx.lineTo(a-s*mid*.25,-34);cx.stroke();
- cx.strokeStyle='#ff9a8a';cx.beginPath();cx.moveTo(a-s*(top-3),-72);cx.quadraticCurveTo(a-s*(top-5),-56,a-s*(mid-2.4),-38);cx.stroke();
- if(own){rr(Math.min(a-s*(mid+2),a+s*2),-37,mid+4,6,2);ink('#ffc531',1.6)}}
-function drawNb(){room('neighbour',nb.x,nb.y,build?3:2);const wy=nb.y-304;if(wy-86>topY+uH||wy+30<topY)return;
- const own=nb.own,w=nb.wig<.02?0:nb.wig,hop=nb.hop<.36&&!calm?Math.sin(nb.hop/.36*3.14)*5:0,ex=calm?0:nb.ex,ey=calm?0:nb.ey,shut=nb.blink<0&&nb.love<=0,fl=calm?0:nb.flick<0?Math.sin(nb.flick*18)*5:Math.sin(T*1.5)*1.6;
- cx.save();cx.translate(nb.x,wy);cx.lineCap=cx.lineJoin='round';cx.save();rr(-42,-82,84,86,[24,24,0,0]);cx.clip();
- const hx=ex*2.4,hy=(own?-42:-36)-hop+ey*1.2;
- if(own){const b=nbBust(),h=nbHead('happy'),z=nbHead('sleep'),l=nbHead('love');if(b)cx.drawImage(b,-110*BS,hy+118*HS*.98-60*BS,220*BS,130*BS);
-  cx.save();cx.translate(hx,hy);cx.rotate(ex*.05);const p=nb.love>0&&l?l:shut&&z?z:h;if(p)cx.drawImage(p,-100*HS/.6,-112*HS/.6,200*HS/.6,200*HS/.6);
-  if(p&&p===h&&headCut)for(const s of[-1,1]){const x=s*43*HS+ex*1.7+.2,y=.5+ey*1.1;cx.fillStyle=INK;cx.beginPath();cx.ellipse(x,y,2.6,4.7,0,0,TAU);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x-1.7,y-2,1.4,0,TAU);cx.fill()}
-  cx.restore()}
- else{const z=1.72;cx.save();cx.translate(hx,hy);cx.scale(z,z);
-  for(const o of[1.6,0]){cx.fillStyle=cx.strokeStyle=o?CATR:CATC;cx.beginPath();cx.moveTo(-5,7);cx.bezierCurveTo(-6,13,-12,15,-12,26);cx.lineTo(12,26);cx.bezierCurveTo(12,15,6,13,5,7);cx.closePath();cx.fill();if(o){cx.lineWidth=o;cx.stroke()}catFace(0,0);cx.fill();if(o)cx.stroke()}
-  cx.restore();
-  cx.fillStyle='#ffdca0';cx.globalAlpha=.14;cx.fillRect(-42,-84,84,90);cx.globalAlpha=.1;for(let j=-3;j<4;j++){cx.fillRect(j*11-2+(calm?0:Math.sin(T*.9+j)*.8+w*Math.sin(nb.t*24+j)*2),-84,3.2,90)}cx.globalAlpha=1;
-  const h=shut?.7:nb.love>0?9.4:8,W=7.8;cx.translate(hx,hy);cx.fillStyle='#ffc928';cx.beginPath();cx.ellipse(-10.3,0,W,h,.22,0,TAU);cx.moveTo(10.3+W,0);cx.ellipse(10.3,0,W,h,-.22,0,TAU);cx.fill();
-  if(!shut){const pw=nb.love>0?5:2.8;cx.fillStyle='#120a20';cx.beginPath();cx.ellipse(-9.8+ex*2.6,ey*1.2,pw,h*.8,0,0,TAU);cx.moveTo(9.8+ex*2.6+pw,ey*1.2);cx.ellipse(9.8+ex*2.6,ey*1.2,pw,h*.8,0,0,TAU);cx.fill();cx.fillStyle='#fff6d0';cx.beginPath();cx.arc(-11.8+ex*2.6,-3,1.4,0,TAU);cx.arc(7.8+ex*2.6,-3,1.4,0,TAU);cx.fill()}
-  cx.translate(-hx,-hy)}
- drape(-1,own,w);drape(1,own,w);unsave();unsave();
- room('neighbourFront',nb.x,nb.y);
- // paws on the sill, and a tail that hangs out and never quite keeps still
- cx.save();cx.translate(nb.x,wy);cx.lineCap=cx.lineJoin='round';const c1=own?'#9ba7b9':CATC,c0=own?INK:CATR,tip=own?'#75839a':CATC;
- const tail=()=>{cx.beginPath();cx.moveTo(19,0);cx.bezierCurveTo(26,1,27,12,24+fl*.3,20);cx.bezierCurveTo(22+fl*.6,28,28+fl,34,34+fl*1.6,29+Math.abs(fl)*.3)};
- tail();cx.lineWidth=own?10.5:9.5;cx.strokeStyle=c0;cx.stroke();tail();cx.lineWidth=own?6.6:7.4;cx.strokeStyle=c1;cx.stroke();if(own){cx.beginPath();cx.moveTo(29+fl*1.1,31.4);cx.lineTo(34+fl*1.6,29+Math.abs(fl)*.3);cx.strokeStyle=tip;cx.stroke()}
- for(const s of[-1,1]){rr(s*10-6,-7,12,10,5);cx.fillStyle=c1;cx.fill();cx.lineWidth=2;cx.strokeStyle=c0;cx.stroke();if(own){cx.lineWidth=1.2;cx.beginPath();cx.moveTo(s*10-2,3);cx.lineTo(s*10-2,-.5);cx.moveTo(s*10+2,3);cx.lineTo(s*10+2,-.5);cx.stroke()}}
+// Aida at home. If you have her you see her. If not: a dark shape and two golden eyes.
+const nbHead=m=>sprite('w~nb:'+m,()=>personHead('aida',{mood:m}),24,24);
+function drawNb(){room('neighbour',nb.x,nb.y,build?316:152);const wy=nb.y-NBY;if(wy-40>topY+uH||wy+30<topY)return;
+ const own=nb.own,hop=nb.hop<.36&&!calm?Math.sin(nb.hop/.36*3.14)*1.4:0,ex=calm?0:nb.ex,shut=nb.blink<0&&nb.love<=0,fl=calm?0:Math.sin(T*1.5)*1.1;
+ cx.save();cx.translate(nb.x,wy);cx.lineCap=cx.lineJoin='round';cx.save();rr(-6.5,-8,13,14.2,[6.5,6.5,0,0]);cx.clip();cx.translate(ex*.6,-hop);
+ if(own){cx.fillStyle='#9ba7b9';cx.beginPath();cx.ellipse(0,8,4.6,4.5,0,0,TAU);cx.fill();const p=(nb.love>0&&nbHead('love'))||(shut&&nbHead('sleep'))||nbHead('happy');if(p)cx.drawImage(p,-8.6,-8.4,17.2,17.2)}
+ else{cx.fillStyle=CATC;cx.beginPath();cx.ellipse(0,8.5,4.4,6,0,0,TAU);cx.fill();cx.save();cx.scale(.4,.4);catFace(0,1);cx.fill();cx.restore();const h=shut?.25:nb.love>0?2:1.7;cx.fillStyle='#ffc928';cx.beginPath();cx.ellipse(-2.3,.1,1.55,h,.2,0,TAU);cx.moveTo(3.85,.1);cx.ellipse(2.3,.1,1.55,h,-.2,0,TAU);cx.fill();
+  if(!shut){cx.fillStyle='#120a20';cx.beginPath();cx.ellipse(-2.2+ex*.5,.1,.55,h*.8,0,0,TAU);cx.moveTo(2.75+ex*.5,.1);cx.ellipse(2.2+ex*.5,.1,.55,h*.8,0,0,TAU);cx.fill()}}
+ cx.restore();cx.lineWidth=1.7;cx.strokeStyle=own?'#9ba7b9':CATC;cx.beginPath();cx.moveTo(3.6,6.4);cx.bezierCurveTo(5.4,7,5.2,10,4.8+fl*.3,11.5);cx.quadraticCurveTo(5+fl*.7,13.6,6.6+fl,12.8);cx.stroke();   // her tail hangs out
  // what she thinks about being tapped
- if(nb.bub<1.7){const z=calm?1:nb.bub<.25?back(nb.bub/.25):nb.bub>1.5?(1.7-nb.bub)/.2:1;cx.translate(52,-78);cx.scale(z,z);cx.beginPath();cx.moveTo(-10,6);cx.lineTo(-19,17);cx.lineTo(-2,13);cx.closePath();ink('#fffaf0',2.6);cx.beginPath();cx.arc(0,0,15,0,TAU);ink('#fffaf0',2.6);cx.beginPath();cx.moveTo(-9,7);cx.lineTo(-3,12);cx.lineTo(-2,6);cx.fillStyle='#fffaf0';cx.fill();
+ if(nb.bub<1.7){const z=.62*(calm?1:nb.bub<.25?back(nb.bub/.25):nb.bub>1.5?(1.7-nb.bub)/.2:1);cx.translate(17,-17);cx.scale(z,z);cx.beginPath();cx.moveTo(-10,6);cx.lineTo(-19,17);cx.lineTo(-2,13);cx.closePath();ink('#fffaf0',2.6);cx.beginPath();cx.arc(0,0,15,0,TAU);ink('#fffaf0',2.6);cx.beginPath();cx.moveTo(-9,7);cx.lineTo(-3,12);cx.lineTo(-2,6);cx.fillStyle='#fffaf0';cx.fill();
   if(nb.kind===1)inkText('?',0,1,20,'#ffc531',4);else{cx.beginPath();cx.moveTo(0,9);cx.bezierCurveTo(-16,-2,-9,-12,0,-4.500);cx.bezierCurveTo(9,-12,16,-2,0,9);cx.closePath();ink(own?'#f95348':'#a06bff',2.4)}}
  unsave()}
 function drawFx(dt){const bot=topY+uH;
@@ -521,7 +494,7 @@ const punch=(e,c)=>{if(!e)return;e.classList.remove(c);void e.offsetWidth;e.clas
 Object.assign(RR.anchor,{
  floor:v=>D.f[+v]?.buy||null,tap:v=>D.f[+v]?.spot||null,   // tap:i is the machine itself
  hire:v=>D.f[+v]?.hire.firstChild||null,unlock:()=>D.nb||null,shop:()=>D.shop?.buy||null,boss:()=>D.roof?.firstChild||null,city:()=>D.roof?.firstChild||null});
-return{init,frame,focus,shake,say:(at,txt)=>{const o=at==='hero'||at==null?hero:F[+String(at).split(':')[1]]?.bo;if(o)say(o,txt,100,3)},cost,vip:()=>{vipT=0},cat:peek=>{if(!peek)catIn(1);return cat},aidaWindow:()=>{const y=(nb.y-345-topY)*k;return ready&&!demo&&y>0&&y<H?{x:rootX+nb.x*k,y,w:100*k,h:100*k,own:nb.own}:null},street:k=>{life.k='';lifeT=0;lifeNext=k||''},rebuild,get cam(){return cam},
+return{init,frame,focus,shake,say:(at,txt)=>{const o=at==='hero'||at==null?hero:F[+String(at).split(':')[1]]?.bo;if(o)say(o,txt,100,3)},cost,vip:()=>{vipT=0},cat:peek=>{if(!peek)catIn(1);return cat},aidaWindow:()=>{const y=(nb.y-NBY-topY)*k;return ready&&!demo&&y>0&&y<H?{x:rootX+nb.x*k,y,w:50*k,h:50*k,own:nb.own}:null},street:k=>{life.k='';lifeT=0;lifeNext=k||''},rebuild,get cam(){return cam},
  // Is this storey on screen, clear of the bars? The HUD can hide a reminder when the thing itself is in view.
  sees:at=>{const[a,v]=String(at).split(':'),y=a==='shop'?-SHOP_H/2:v!=null?floorTop(+v)+FLOOR_H/2:roofTo();return y>topY+padT&&y<topY+uH-padB}}
 })();
