@@ -4,6 +4,7 @@
 RR.world=(()=>{
 const SHOP_H=214,FLOOR_H=150,SLAB=12,SHOPW=26,ROOF_H=170,STREET=38,LIFT=19,STX=[108,160,212,264],TILL=262,FACE="Lilita,'Arial Rounded MT Bold',sans-serif";
 const R=Math.random,TAU=6.2832,mix=(a,b,k)=>a+(b-a)*k,ease=k=>1-(1-k)*(1-k),back=k=>{k=Math.min(1,k)-1;return 1+2.7*k*k*k+1.7*k*k},pick=a=>a[Math.floor(R()*a.length)];
+const met=c=>c.r!=='s'||crewLv(c.id)>0;            // a secret person is never seen before you have them
 const floorTop=i=>-(SHOP_H+FLOOR_H*(i+1)),floorWalk=i=>floorTop(i)+FLOOR_H-SLAB,SW=-SHOPW;
 
 /* ---------- things people say ---------- */
@@ -22,6 +23,8 @@ let root,cv,cx,ui,W=400,H=800,k=1,uH=800,padT=70,padB=140,DPR=2,ready=false,T=0,
 const cam={y:STREET,v:0,to:null,drag:false,sh:0};
 const F=[];                                   // what each floor looks like right now (progress, workers, bounce, flash)
 let roofY=0,build=null,nextIn=1,combo=0,comboT=0,layers=0,skip=0,uiT=0,slowT=0,frac=0,full=false,calm=false,rush=false,incNow=0;
+// The secret cat: a shadow that sneaks past at night. One reused object, st 0 walks in, 1 stands and looks, 2 runs off.
+const cat={on:0,x:0,y:9,dir:1,st:0,t:0,go:0,ph:0,force:0};let catT=120+Math.random()*240,catOn=false;
 let vip=null,vipT=40,lifeT=7,till=0,tillShow=0,spawnT=.6,hudX=60,hudY=40,shopSq=0,shopFlash=0,shopCheer=0,boxes=0,dropLook=false;
 const hero={at:'shop',x:345,y:SW,tx:345,dir:-1,ride:0,y0:0,pose:'idle',poseT:0,idleT:4,busy:0,mood:'happy'};
 const pool=(n,mk)=>Array.from({length:n},mk);
@@ -95,7 +98,7 @@ function sync(i,quiet){const f=S.floors[i],w=F[i]||(F[i]=newF()),n=stationsAt(f.
  if(f.hired)for(let j=0;j<n;j++)if(!w.wk[j])w.wk[j]={x:quiet?STX[j]:LIFT,y:0,tx:STX[j],wait:quiet?0:j*.35,wave:quiet?0:.8,who:face(i*4+j+S.city*9),ph:R()*9};
  if(w.boss!==f.boss){w.boss=f.boss;w.bossT=quiet?-9:T}
  return w}
-function rebuild(){fitRails();F.length=0;S.floors.forEach((f,i)=>sync(i,true));build=null;nextIn=1;roofY=roofTo();SLOT.fill(-1);for(const c of cust)c.on=0;for(const p of pieces)p.on=0;queue.length=0;boxes=0;tillShow=0;vip=null;for(const l of [pops,bubbles,coins])for(const p of l)p.on=0;
+function rebuild(){fitRails();F.length=0;S.floors.forEach((f,i)=>sync(i,true));build=null;nextIn=1;roofY=roofTo();SLOT.fill(-1);for(const c of cust)c.on=0;for(const p of pieces)p.on=0;queue.length=0;boxes=0;tillShow=0;vip=null;cat.on=0;for(const l of [pops,bubbles,coins])for(const p of l)p.on=0;
  frac=clamp(S.stock/stockMax(),0,1);if(S.floors.some(f=>f.hired))for(let n=rackWant();n-->0;)putRack(stockedFloor());
  hero.at=heroHome();hero.x=hero.tx=hero.at==='shop'?heroX():heroNook();hero.y=walkOf(hero.at);if(ui)makeDom()}
 const slots=()=>S.floors.length+(nextFloor()!=null?1:0);
@@ -132,7 +135,7 @@ function spawn(force){let c=null,n=0,look=0;for(const q of cust){if(!q.on)c=c||q
  if(!c||(!force&&(n>=crowdMax()||look>rackN+1||look>4)))return null;
  // Everybody gets their own spot at the rack and nobody has a double in the shop.
  let sp=R()*4|0,j=0;for(;j<4&&cust.some(q=>q.on&&q.spot===sp);j++)sp=(sp+1)%4;if(j===4){if(!force)return null;sp=-1}
- const g=R()<.12?pick(CREW):null;let who=g&&g.id!==S.shop.boss&&typeof LOOKS!=='undefined'&&LOOKS[g.id]?g.id:face(R()*FACES|0);for(j=0;j<5&&cust.some(q=>q.on&&q.who===who);j++)who=face(R()*FACES|0);
+ const g=R()<.12?pick(CREW):null;let who=g&&met(g)&&g.id!==S.shop.boss&&typeof LOOKS!=='undefined'&&LOOKS[g.id]?g.id:face(R()*FACES|0);for(j=0;j<5&&cust.some(q=>q.on&&q.who===who);j++)who=face(R()*FACES|0);
  c.on=1;c.who=who;c.spot=sp;c.lane=0;c.guest=typeof c.who==='string';c.x=-30-R()*20;c.y=LANE[0];c.dir=1;c.st=0;c.t=0;c.tx=sp<0?100+R()*120:SPOTS[sp]+R()*8-4;c.sp=62+R()*22+Math.min(26,S.shop.lv*.6);c.mood='happy';c.i=-1;c.top=c.pants=c.hat=c.carry=null;c.ph=R()*9;c.h=87+R()*7;return c}
 const wear=c=>{const d=S.floors[c.i]?.design;if(!d)return;const g=G0(d.garment);if(g==='pants')c.pants=d;else if(g==='top')c.top=d;else c.hat=d};
 function moveCust(dt){spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.5,2.6/(1+S.shop.lv*.05+S.floors.length*.15))*(.7+R()*.6)*(rush?.5:1)}
@@ -165,9 +168,19 @@ function moveLife(dt){if(!S.floors.length)return;
  if(!life.k){lifeT-=dt;if(lifeT<0){lifeT=9+R()*9;const kinds=['taxi','skate','walk','walk'];if(rackN>3)kinds.push('bird','bird');life.k=lifeNext||pick(kinds);lifeNext='';life.t=0;life.got=0;life.said=0;const l=R()<.5;life.v=(l?1:-1)*({taxi:150,skate:135,walk:44,bird:0}[life.k]);life.x=l?-70:470;life.y=life.k==='taxi'?35:life.k==='skate'?24:14;life.who=face(R()*FACES|0);if(life.k==='bird'){life.x=-30;life.y=-120;life.s=R()*PER|0}}}
  else{life.t+=dt;if(life.k==='bird'){const a=slotX(life.s+PER)+4,q=life.t;if(q<1.6){life.x=mix(-30,a,ease(q/1.6));life.y=mix(-190,SW-34,ease(q/1.6))+Math.sin(q*9)*4}else if(q<3){life.got=q>2.3?1:0;if(q>2.3&&!life.said){life.said=1;if(shopVis){say(life,pick(SAY.thief),34,2);SFX.play('thief')}}}else{life.x+=(-90-(q-3)*120)*dt;life.y-=95*dt;if(life.x<-60)life.k=''}}
   else{life.x+=life.v*dt;if(!life.said&&life.k==='skate'&&life.x>140&&life.x<240&&R()<.02){life.said=1;say(life,pick(SAY.skate),92,1.6)}if(life.x<-80||life.x>480)life.k=''}}}
-function moveVip(dt){if(!vip){if(S.drops<1||build)return;vipT-=dt;if(vipT<0){vipT=60+R()*40;const l=R()<.5,c=pick(CREW.filter(c=>whereIs(c.id)==null));vip={who:c.id,n:c.n,x:l?-40:440,y:10,dir:l?1:-1,t:0,got:0,life:12};if(shopVis)SFX.play('bell')}return}
+function moveVip(dt){if(!vip){if(S.drops<1||build)return;vipT-=dt;if(vipT<0){vipT=60+R()*40;const l=R()<.5,c=pick(CREW.filter(c=>met(c)&&whereIs(c.id)==null));vip={who:c.id,n:c.n,x:l?-40:440,y:10,dir:l?1:-1,t:0,got:0,life:12};if(shopVis)SFX.play('bell')}return}
  vip.t+=dt;const v=480/vip.life;vip.x+=vip.dir*(vip.got?v*2.2:v)*dt;if(R()<dt*9)bit(3,vip.x+(R()-.5)*44,vip.y-20-R()*80,0,-18,0,.6,4,'#ffe27a');if(vip.x<-60||vip.x>460)vip=null}
 function catchVip(){if(!vip||vip.got)return;vip.got=1;const n=steady()*30;S.stats.vips++;RR.earn(n,'vip');pop('+'+money(n),vip.x,vip.y-158,26,'#ffe27a',1.6);party(vip.x,vip.y-70,26);say(vip,pick(['Best shop in town!','Keep the change!','No photos. OK, one photo.','I was never here.']),106,2);SFX.play('cash',1);SFX.buzz(25);UI.fly('coin',{x:rootX+vip.x*k,y:(vip.y-70-topY)*k},10);RR.emit('vip',{n})}
+
+// She waits until the street is in view and nothing covers it. Missed her? She comes back much later.
+function catIn(force){cat.on=1;cat.force=force;cat.dir=R()<.5?1:-1;cat.x=cat.dir>0?-46:446;cat.go=cat.dir>0?150+R()*50:200+R()*50;cat.st=cat.t=cat.ph=0;catT=480+R()*360}
+function moveCat(dt){if(!cat.on){if(catOn&&!build&&(catT-=dt)<0){catT=0;if(shopVis&&!layers&&!vip)catIn(0)}return}
+ cat.t+=dt;if(cat.st===1){if(cat.t>1.6){cat.st=2;cat.t=0}return}
+ const v=(cat.st?135:72)*dt;cat.x+=cat.dir*v;cat.ph+=v*(cat.st?.17:.2);
+ if(!cat.st&&(cat.go-cat.x)*cat.dir<=0){cat.x=cat.go;cat.st=1;cat.t=0}
+ if(cat.x<-60||cat.x>460)cat.on=0}
+function catchCat(){if(!cat.on)return;cat.on=0;const n=calm?6:26;for(let j=0;j<n;j++){const a=R()*TAU,v=20+R()*80;bit(j%2?4:3,cat.x+(R()-.5)*34,cat.y-24+(R()-.5)*24,Math.cos(a)*v,Math.sin(a)*v-20,0,.5+R()*.5,j%2?5+R()*8:4+R()*4,j%2?'#2a1b45':j%3?'#b79cff':'#ffd23c')}
+ SFX.play('pop');SFX.buzz(20);RR.catchCat(!!cat.force)}
 
 /* ---------- taps ---------- */
 let rootX=0;
@@ -184,6 +197,7 @@ function tapFloor(i,x,y){const f=S.floors[i],w=F[i];if(!f||!w||(build&&build.i==
  else if(f.hired&&w.wk[j]&&Math.abs(x-sx)<20&&y<wy-34&&combo<3&&R()<.6&&!talking(w.wk[j])){w.wk[j].y=wy;say(w.wk[j],pick(SAY.worker),118)}}
 const near=(o,x,y,w,h)=>Math.abs(x-o.x)<w&&y<(o.wy??o.y)+10&&y>(o.wy??o.y)-h;
 function tapAt(px,py){const x=px/k,y=py/k+topY;
+ if(cat.on&&Math.abs(x-cat.x)<48&&y>cat.y-80&&y<cat.y+28){catchCat();return}
  if(vip&&!vip.got&&near(vip,x,y,40,130)){catchVip();return}
  if(life.k&&near(life,x,y,life.k==='taxi'?60:28,life.k==='bird'?44:100)){SFX.play(life.k==='taxi'?'phone':'pop');if(life.k==='bird'&&!life.got){life.t=Math.max(life.t,3);life.got=0}else if(life.k==='taxi')say(life,pick(SAY.taxi),60);else say(life,pick(life.k==='skate'?SAY.skate:SAY.cust),98);sparks(x,y,6);return}
  if(y>-SHOP_H){shopSq=.6;
@@ -328,6 +342,32 @@ function drawLife(){if(!life.k)return;const l=life;if(l.k==='taxi'){const s=art(
  else{const s=art('bird',BIRD,40,33),q=art('sock',SOCK,16,18);if(!s)return;const fly=l.t<1.6||l.t>3;cx.save();cx.translate(l.x,l.y);if(l.t>3)cx.scale(-1,1);if(fly)cx.rotate(Math.sin(T*22)*.12);cx.drawImage(s,-20,-32,40,33);if(l.got&&q)cx.drawImage(q,14,-26,16,18);unsave()}}
 function drawVip(){if(!vip)return;const v=vip,x=v.x,y=v.y;cx.globalAlpha=.55+Math.sin(T*6)*.2;cx.fillStyle='#ffe27a';cx.beginPath();cx.ellipse(x,y,36,8,0,0,TAU);cx.fill();cx.beginPath();for(let a=0;a<8;a++){const q=a*.785+T*.7;cx.moveTo(x,y-52);cx.lineTo(x+Math.cos(q)*66,y-52+Math.sin(q)*66);cx.lineTo(x+Math.cos(q+.26)*66,y-52+Math.sin(q+.26)*66)}cx.globalAlpha=.3;cx.fill();cx.globalAlpha=1;
  person(v.who,x,y-(v.got&&v.t%0.5<.3?6:0),102,v.dir,v.got?'cheer':'walk',T,'love');if(!v.got){const b=Math.abs(Math.sin(T*5))*5;rr(x-31,y-138-b,62,25,9);ink('#ffc531',3.4);cx.beginPath();cx.moveTo(x-6,y-114-b);cx.lineTo(x,y-106-b);cx.lineTo(x+6,y-114-b);ink('#ffc531',3);cx.fillStyle='#ffc531';cx.fillRect(x-6,y-118-b,12,5);inkText('VIP! TAP!',x,y-125-b,13.5,'#fff',3.6)}}
+// Drawn with plain lines, no picture. Walking she is low and long, when she stops she sits down and faces you. Faces right, mirrored for left.
+const CATC='#1c1330',CATR='#6b57a0';
+function catLeg(x,a){cx.moveTo(x,-17);cx.quadraticCurveTo(x+a*2,-9,x+a*8,-2)}
+// o = outline: the same shape is drawn once wider in a lighter color, then dark on top.
+function catShape(o){const run=cat.st===2,p=cat.ph,A=run?1.35:.75,w=calm?0:Math.sin(T*(run?6:2.6));
+ if(cat.st===1){
+  cx.beginPath();cx.moveTo(9,-3);cx.bezierCurveTo(26,0,34,-8,28,-17+w*1.5);cx.lineWidth=5+o;cx.stroke();
+  cx.beginPath();cx.moveTo(-5,-30);cx.bezierCurveTo(-11,-20,-16,-9,-12,0);cx.lineTo(12,0);cx.bezierCurveTo(16,-9,11,-20,5,-30);cx.closePath();cx.fill();cx.lineWidth=o||.1;cx.stroke()}
+ else{
+  cx.beginPath();catLeg(-17,Math.sin(p)*A);catLeg(-12,Math.sin(p+3.1)*A);catLeg(9,Math.sin(p+2.2)*A);catLeg(14,Math.sin(p+5.3)*A);cx.lineWidth=4.8+o;cx.stroke();
+  cx.beginPath();cx.moveTo(-17,-22);if(run)cx.bezierCurveTo(-30,-27,-38,-30+w*2,-50,-25+w*3);else cx.bezierCurveTo(-31,-18,-41,-26,-37+w*2,-40+w);cx.lineWidth=4.6+o;cx.stroke();
+  cx.beginPath();cx.moveTo(-15,-19);cx.quadraticCurveTo(-2,run?-25:-21,14,-22);cx.lineWidth=13+o;cx.stroke()}
+ // head: wide cheeks, two small ears folded forward
+ const x=cat.st===1?0:23,y=cat.st===1?-39:-31;
+ cx.beginPath();cx.moveTo(x-11,y-7);cx.quadraticCurveTo(x-12,y-16,x-5,y-14);cx.quadraticCurveTo(x,y-12,x+5,y-14);cx.quadraticCurveTo(x+12,y-16,x+11,y-7);cx.quadraticCurveTo(x+17,y,x+13,y+5);cx.quadraticCurveTo(x+7,y+11,x,y+11);cx.quadraticCurveTo(x-7,y+11,x-13,y+5);cx.quadraticCurveTo(x-17,y,x-11,y-7);cx.closePath();cx.fill();if(o){cx.lineWidth=o;cx.stroke()}}
+function drawCat(){if(!cat.on)return;const sit=cat.st===1,x=sit?0:23,y=sit?-39:-31;cx.save();cx.translate(cat.x,cat.y);if(cat.dir<0)cx.scale(-1,1);cx.lineCap=cx.lineJoin='round';
+ cx.globalAlpha=.28;cx.fillStyle=INK;cx.beginPath();cx.ellipse(0,1,sit?22:30,4.5,0,0,TAU);cx.fill();cx.globalAlpha=1;
+ if(!sit&&!calm)cx.translate(0,-Math.abs(Math.sin(cat.ph))*(cat.st?2.6:.9));
+ cx.fillStyle=cx.strokeStyle=CATR;catShape(3);cx.fillStyle=cx.strokeStyle=CATC;catShape(0);
+ cx.strokeStyle=CATR;cx.lineWidth=1.1;cx.beginPath();cx.moveTo(x-9,y+4);cx.lineTo(x-20,y+2);cx.moveTo(x-9,y+6);cx.lineTo(x-19,y+8);cx.moveTo(x+9,y+4);cx.lineTo(x+20,y+2);cx.moveTo(x+9,y+6);cx.lineTo(x+19,y+8);cx.moveTo(x-8,y-12);cx.lineTo(x-5,y-8);cx.lineTo(x-10,y-7);cx.moveTo(x+8,y-12);cx.lineTo(x+5,y-8);cx.lineTo(x+10,y-7);cx.stroke();
+ // eyes: almonds that glow, wide open when she looks at you, with one slow blink
+ const e=x+(sit?0:1.5),h=sit?(cat.t>.8&&cat.t<.95?.5:4.6):3.2,W=sit?4.6:4;
+ cx.fillStyle='#ffc928';cx.globalAlpha=sit?.06:.05;cx.beginPath();cx.ellipse(e,y,14,8,0,0,TAU);cx.fill();cx.globalAlpha=1;
+ cx.beginPath();cx.ellipse(e-6,y,W,h,.22,0,TAU);cx.moveTo(e+6+W,y);cx.ellipse(e+6,y,W,h,-.22,0,TAU);cx.fill();
+ if(h>1){cx.fillStyle='#120a20';cx.beginPath();cx.ellipse(e-5.6,y,sit?1.7:1.1,h*.82,0,0,TAU);cx.moveTo(e+8,y);cx.ellipse(e+5.6,y,sit?1.7:1.1,h*.82,0,0,TAU);cx.fill()}
+ unsave()}
 function drawFx(dt){const bot=topY+uH;
  for(const p of pieces)if(p.on&&p.y>topY-40&&p.y<bot+10){const sp=F[p.i]?.sp;if(!sp)continue;const z=p.st===0?Math.min(1,.5+p.t*2.5):1;cx.drawImage(sp,p.x-15*z,p.y-16*z,30*z,33*z)}
  for(const b of bits)if(b.on){b.t+=dt;if(b.t>=b.life){b.on=0;continue}b.vy+=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.k===4){b.vx*=1-dt*3;b.vy*=1-dt*2}if(b.y<topY-20||b.y>bot+20)continue;const q=1-b.t/b.life;cx.fillStyle=b.c;
@@ -355,7 +395,7 @@ function drawRoof(bot){if(roofY>topY-10&&roofY-ROOF_H-60<bot&&!room('roof',0,roo
 /* ---------- one frame ---------- */
 function sim(dt){
  calm=calmNow;rush=S.boost.rush>now();
- if((slowT-=dt)<0){slowT=.25;const m=stockMax();frac=clamp(S.stock/m,0,1);full=!demo&&shopFull();calmNow=calmMode();let b=-1,bi=-1;if(S.trend)for(let i=0;i<S.floors.length;i++)if(trendParts(S.floors[i].design)===0){const v=S.floors[i].hired?floorInc(i):0;if(v>b){b=v;bi=i}}bestLook=bi;
+ if((slowT-=dt)<0){slowT=.25;const m=stockMax();frac=clamp(S.stock/m,0,1);full=!demo&&shopFull();catOn=!demo&&!!RR.catNight?.();calmNow=calmMode();let b=-1,bi=-1;if(S.trend)for(let i=0;i<S.floors.length;i++)if(trendParts(S.floors[i].design)===0){const v=S.floors[i].hired?floorInc(i):0;if(v>b){b=v;bi=i}}bestLook=bi;
   if(rackN<rackWant()&&S.floors.some(f=>f.hired)&&R()<.5)putRack(stockedFloor())}
  boxes=full?Math.min(9,boxes+dt*1.6):Math.max(0,boxes-dt*6);
  if(F.length>S.floors.length)rebuild();
@@ -364,7 +404,7 @@ function sim(dt){
    if(f.hired&&g){if(g.wait>0)g.wait-=dt;else if(g.wave>0&&g.x>LIFT+16){g.wave-=dt}else if(g.x<g.tx)g.x=Math.min(g.tx,g.x+95*dt);
     if(g.x===g.tx){w.p[j]+=dt*(rush?2:1)/FLOORS[i].cyc;if(w.p[j]>=1){w.p[j]-=1;w.show[j]=0;makePiece(i,STX[j])}}w.show[j]=w.p[j]}
    else if(j===0){const p=f.p;w.show[0]=p<w.show[0]-.02?p:mix(w.show[0],p,1-Math.exp(-dt*16))}}}
- movePieces(dt);moveCust(dt);moveHero(dt);moveLife(dt);moveVip(dt);
+ movePieces(dt);moveCust(dt);moveHero(dt);moveLife(dt);moveVip(dt);moveCat(dt);
  if(tillShow>0&&(tillT-=dt)<0)showSale(tillShow);
  shopSq=Math.max(0,shopSq-dt*7);shopFlash=Math.max(0,shopFlash-dt*1.6);shopCheer-=dt;
  roofY=mix(roofY,roofTo()-(build&&build.t<.8?230:0),1-Math.exp(-dt*(build?8:6)));if(nextIn<1)nextIn=Math.min(1,nextIn+dt*2);
@@ -386,7 +426,7 @@ function frame(dt){if(!ready)return;const fs=document.body.dataset.full;if(fs===
  for(let i=0;i<n;i++)if(F[i].vis||build&&build.i===i)drawFloor(i);
  if(build)drawRoof(bot);                                     // the roof is lifted out of the way, in front of the new storey
  if(hero.ride>0){room('lift',0,hero.y);person('hero',LIFT,hero.y,84,1,'cheer',T,'happy')}
- if(shopVis){drawLife();drawVip()}
+ if(shopVis){drawLife();drawVip();drawCat()}
  drawFx(dt);
  const y=Math.round(-topY*k*DPR)/DPR,x=(cam.sx||0)*k;if(y!==ui._ty||x!==ui._tx){ui._ty=y;ui._tx=x;ui.style.transform=`translate3d(${x}px,${y}px,0)`}
  if((uiT-=dt)<0||Math.abs(topY-uiTop)>30){uiT=.12;uiTop=topY;tickDom()}
@@ -429,7 +469,7 @@ const punch=(e,c)=>{if(!e)return;e.classList.remove(c);void e.offsetWidth;e.clas
 Object.assign(RR.anchor,{
  floor:v=>D.f[+v]?.buy||null,tap:v=>D.f[+v]?.spot||null,   // tap:i is the machine itself
  hire:v=>D.f[+v]?.hire.firstChild||null,unlock:()=>D.nb||null,shop:()=>D.shop?.buy||null,boss:()=>D.roof?.firstChild||null,city:()=>D.roof?.firstChild||null});
-return{init,frame,focus,shake,say:(at,txt)=>{const o=at==='hero'||at==null?hero:F[+String(at).split(':')[1]]?.bo;if(o)say(o,txt,100,3)},cost,vip:()=>{vipT=0},street:k=>{life.k='';lifeT=0;lifeNext=k||''},rebuild,get cam(){return cam},
+return{init,frame,focus,shake,say:(at,txt)=>{const o=at==='hero'||at==null?hero:F[+String(at).split(':')[1]]?.bo;if(o)say(o,txt,100,3)},cost,vip:()=>{vipT=0},cat:peek=>{if(!peek)catIn(1);return cat},street:k=>{life.k='';lifeT=0;lifeNext=k||''},rebuild,get cam(){return cam},
  // Is this storey on screen, clear of the bars? The HUD can hide a reminder when the thing itself is in view.
  sees:at=>{const[a,v]=String(at).split(':'),y=a==='shop'?-SHOP_H/2:v!=null?floorTop(+v)+FLOOR_H/2:roofTo();return y>topY+padT&&y<topY+uH-padB}}
 })();

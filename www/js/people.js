@@ -459,9 +459,14 @@ const catHead=(each,c)=>(c.back||'')+P('M0 -92C46 -92 90 -76 100 -22Q104 -2 115 
 const catBack=(c,x='')=>line('M-50 146Q-124 186 -121 114Q-119 72 -143 46',INK,40)+line('M-50 146Q-124 186 -121 114Q-119 72 -143 46',c.fur,27)+x;
 const catBody=(L,c,b,x)=>P(`M-26 -24Q-50 -8 -55 30Q-58 90 ${-b} 170V320H${b}V170Q58 90 55 30Q50 -8 26 -24Z`,c.fur)+flat(`M-40 14Q-38 46 -46 70Q-36 70 -32 88Q-40 130 -38 320H38Q40 130 32 88Q36 70 46 70Q38 46 40 14Z`,c.lite)
   +(L._na?'':sides(k=>flat(`M${k*48} 14Q${k*78} 36 ${k*86} 110V320H${k*47}Q${k*45} 150 ${k*52} 88Z`,k>0?c.sh:c.fur)+line(`M${k*47} 4Q${k*78} 30 ${k*86} 110V320M${k*52} 88Q${k*45} 150 ${k*47} 320`,null,7)))+x;
+// The same cat with real shoulders: round caps that run into the arms, and a tufted chest. w = shoulder width.
+const catBust=(L,c,w,x)=>P(`M-27 -24Q-32 -4 -${w-34} 4Q-${w+2} 16 -${w} 66Q-${w} 120 -${w-7} 170V320H${w-7}V170Q${w} 120 ${w} 66Q${w+2} 16 ${w-34} 4Q32 -4 27 -24Z`,c.fur)
+  +flat(`M${w-26} 11Q${w-3} 24 ${w-4} 66Q${w-4} 120 ${w-11} 170V320H${w-42}V170Q${w-38} 120 ${w-36} 88Q${w-22} 52 ${w-26} 11Z`,c.sh)
+  +flat('M-34 8Q-38 34 -52 54L-40 56L-50 78L-36 78L-42 102Q-46 150 -44 320H44Q46 150 42 102L36 78L50 78L40 56L52 54Q38 34 34 8Z',c.lite)
+  +(L._na?'':line(`M-${w-38} 92Q-${w-43} 150 -${w-41} 320M${w-38} 92Q${w-43} 150 ${w-41} 320`,null,7)+line(`M-${w-14} 40Q-${w-20} 26 -${w-34} 20`,c.hi||c.lite,7))+x;
 // Full body for hero.js: its own torso picture without a hem, a two-part tail and round paws. a = shoulders, b = tummy, H = torso length.
 function catRig(c,o){
-  const {a,b,H}=o,s=k=>`${k*14} -8Q${k*(a-2)} -4 ${k*a} 12C${k*(a+2)} 34 ${k*b} ${H*.52} ${k*b} ${H*.76}Q${k*b} ${H-2} ${k*(o.hip+14)} ${H+9}`,PAW='M-10 -4Q-15 7 -12 15Q-8 23 1 23Q11 23 13.5 14Q15 7 10 -4';
+  const {a,b,H}=o,s=k=>`${k*14} -8Q${k*(a-(o.round?1:2))} ${o.round?-7:-4} ${k*a} 12C${k*(a+2)} 34 ${k*b} ${H*.52} ${k*b} ${H*.76}Q${k*b} ${H-2} ${k*(o.hip+14)} ${H+9}`,PAW='M-10 -4Q-15 7 -12 15Q-8 23 1 23Q11 23 13.5 14Q15 7 10 -4';
   const body=`M${s(-1)}L${o.hip+14} ${H+9}Q${b} ${H-2} ${b} ${H*.76}C${b} ${H*.52} ${a+2} 34 ${a} 12Q${a-2} -4 14 -8Z`;
   const art=()=>`<svg viewBox="-78 -44 156 190"><g stroke="${INK}" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round">${flat(body,c.fur)}${flat(`M${a-2} 8C${a} 34 ${b-2} ${H*.52} ${b-2} ${H*.76}Q${b-2} ${H-3} ${o.hip+12} ${H+8}H12Q${b-6} ${H*.8} ${a-9} 20Z`,c.sh)}${flat(`M0 14Q-${a-6} 16 -${b-14} ${H*.62}Q-${b-12} ${H-4} 0 ${H-2}Q${b-12} ${H-4} ${b-14} ${H*.62}Q${a-6} 16 0 14Z`,c.lite)}${o.marks||''}${line(`M${s(-1)}M${s(1)}M0 ${H+10}V${H+4}`,null,4.6)}<g transform="translate(0 2) scale(.43)">${o.neck}</g></g></svg>`;
   return {fur:c.fur,lids:1,shoe:'paw',hip:o.hip,pw:o.pw,leg:o.leg,TH:H,b,
@@ -479,7 +484,7 @@ function catRig(c,o){
     },
     front(p,k){const j=J_(),far=k.puff===undefined?k.slF:c.fur;for(const f of [1,-1]){p.push(f>0?j.fhx:j.nhx,f>0?j.fhy:j.nhy,f>0?j.fr:j.nr,-f,1);p.path('M-8 -9'+PAW.replace('M','L')+'L8 -9Z',f>0?far:c.fur,0);p.path(PAW,null,4);p.path('M-4 21V14M5 21V14',null,3);p.pop()}}};
 }
-const AIDA={fur:'#9ba7b9',sh:'#8290a4',dk:'#75839a',lite:'#dde3ec',iris:'#ffc928',lid:'#e88f1a',
+const AIDA={hi:'#b9c4d4',fur:'#9ba7b9',sh:'#8290a4',dk:'#75839a',lite:'#dde3ec',iris:'#ffc928',lid:'#e88f1a',
   marks:flat('M-6 -88H6L1 -54H-1ZM-33 -84L-22 -88Q-18 -68 -11 -56Q-27 -66 -33 -84ZM33 -84L22 -88Q18 -68 11 -56Q27 -66 33 -84Z','#75839a')+line('M84 -2Q92 4 99 12M80 18Q88 24 94 32M-84 -2Q-92 4 -99 12M-80 18Q-88 24 -94 32','#75839a',6),
   ears:sides(s=>flat(`M${s*30} -86L${s*98} -56Q${s*88} -48 ${s*80} -38Q${s*72} -34 ${s*67} -43Q${s*54} -64 ${s*30} -86Z`,'#75839a')+P(`M${s*28} -90Q${s*46} -111 ${s*74} -105Q${s*102} -96 ${s*105} -61Q${s*94} -56 ${s*85} -47Q${s*78} -42 ${s*72} -51Q${s*56} -73 ${s*28} -90Z`,'#8a97ab')+line(`M${s*48} -96Q${s*78} -101 ${s*91} -74`,'#b9c4d4',7))};
 const CHONK={fur:'#f6a24b',sh:'#dd8431',dk:'#c86a1e',lite:'#fff1d6',iris:'#a9d84e',lid:'#5e9e34',
@@ -514,9 +519,9 @@ Object.assign(LOOKS,{
     headArt:each=>`<g transform="scale(1.05 1)">${catHead(each,CHONK)}</g>`,bodyBack:()=>catBack(CHONK,line('M-94 172L-88 148M-134 124L-108 122M-131 92L-107 94M-143 66L-121 56','#c86a1e',12)),
     torso:(L,N)=>catBody(L,CHONK,84,L._na?'':line('M-82 112L-66 116M-83 142L-64 144M82 112L66 116M83 142L64 144','#c86a1e',12)+TAG)},
   // Aida: a gray Scottish Fold. Round head, small ears folded forward, golden almond eyes.
-  aida:{name:'Aida',w:61,b:74,dy:50,hs:.95,skin:'#9ba7b9',hc:'#75839a',top:'fur',c:'#9ba7b9',hand:catPaw,rig:catRig(AIDA,{a:24,b:33,H:84,hip:13,pw:21,leg:46,sw:17,tw:14.5,tempo:1.7,neck:BOW}),rigBack:()=>'',
+  aida:{name:'Aida',w:82,b:86,dy:50,hs:.95,skin:'#9ba7b9',hc:'#75839a',top:'fur',c:'#9ba7b9',hand:catPaw,rig:catRig(AIDA,{a:33,b:34,H:84,hip:13,pw:21,leg:46,sw:22,tw:14.5,tempo:1.7,neck:BOW,round:1,marks:flat('M-20 26L-27 40L-20 41L-25 53L-17 53ZM20 26L27 40L20 41L25 53L17 53Z',AIDA.lite)}),rigBack:()=>'',
     headArt:each=>catHead(each,AIDA),bodyBack:()=>catBack(AIDA,line('M-126 74Q-131 58 -143 46',AIDA.dk,27)),
-    torso:(L,N)=>catBody(L,AIDA,70,L._na?'':BOW)},
+    torso:(L,N)=>catBust(L,AIDA,96,L._na?'':BOW)},
   gerald:{name:'Gerald',w:78,b:86,dy:34,hs:.92,skin:'#8f9bc4',hc:'#6f7aa6',top:'suit',c:'#33407a',tie:'#f95348',hand:wing,rig:{legs:['#33407a','#ff8a6a'],leg:64,TH:88,shoe:'bird',pw:24,handK:'wing',noBlink:1,b:44,pose:(j,k,ps)=>{if(ps==='walk')j.nhx*=.84},
       tail:(p,k,t,hy)=>p.path(`M-26 ${hy-30}L-84 ${hy+14}L-70 ${hy+18}L-74 ${hy+28}L-56 ${hy+26}L-54 ${hy+36}L-18 ${hy+6}Z`,'#6f7aa6',4.6)},
     // A soft feathered neck: green shimmer, then purple, ending in a scalloped edge over the collar.

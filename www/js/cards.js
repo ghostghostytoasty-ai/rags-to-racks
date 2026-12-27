@@ -22,7 +22,7 @@ const skillText=(id,lv=1)=>{const c=crewById(id);return SK[c.sk[0]][1](pct(c,lv)
 const SHORT={tina:'Tina',nana:'Nana',prof:'Prof Plume',chef:'Chef Tomo',coach:'Bruna',dj:'DJ Lowbat',twin:'Bo and Jo',ninja:'Loud Ninja',turbo:'Turbo',mime:'Pascal',wifi:'Wi-Fi Wiz',sock:'Sir Oddsock',baron:'Von Button',yeti:'Kevin',human:'Human (?)',moreau:'Moreau',walter:'Walter',monty:'Monty',jason:'Jason',weeknight:'Weeknight'};
 const HINT={tina:'Knows your size before you do.',nana:'Lives next door. Hears everything.',toby:'Four wheels, zero fear.',rex:'Says he forgot his wallet.',prof:'Looking for his glasses.',chef:'Smells like soup.',coach:'You can hear her from here.',chonk:'Heavy. Furry. Judging you.',
  gerald:'He came for the crumbs.',mika:'Already posted about you.',dj:'Awake only after midnight.',goth:'Writes poems about rain.',biker:'Vroom. Then a hug.',twin:'You see two. So do they.',ninja:'You heard him coming.',turbo:'Faster than the bus.',mime:'He will not tell you.',
- critic:'She gave the sun two stars.',aida:'Golden eyes. Tiny folded ears.',zed:'Nods once a year.',wifi:'Five bars. One beard.',sock:'Left foot blue, right foot brave.',baron:'Click, click, button.',star:'Everybody knows this voice.',yeti:'Big feet. Cold hands.',baby:'The boss is teething.',human:'Totally normal. Do not check.',
+ critic:'She gave the sun two stars.',aida:'Only comes out at night.',zed:'Nods once a year.',wifi:'Five bars. One beard.',sock:'Left foot blue, right foot brave.',baron:'Click, click, button.',star:'Everybody knows this voice.',yeti:'Big feet. Cold hands.',baby:'The boss is teething.',human:'Totally normal. Do not check.',
  milo:'Nervous about this card.',jason:'Smells like the beach.',monty:'Big hair. Bigger lapels.',tyke:'Two red gloves. One gap.',labdex:'He saw the stain first.',trevor:'You will hear yelling.',walter:'Purple gloves. No questions.',weeknight:'Sunglasses. At night. Inside.',profzip:'Something is glowing.',blake:'He has feelings about this.'};
 const MOOD={walter:'meh',trevor:'meh',goth:'meh',critic:'meh',moreau:'meh'};
 const tiny=n=>n<=132;
@@ -57,40 +57,45 @@ const SHAPE={
  c:'M36 6H364Q394 6 394 36V524Q394 554 364 554H36Q6 554 6 524V36Q6 6 36 6Z',
  r:'M42 4H358L396 42V518L358 556H42L4 518V42Z',
  e:'M38 6H164L200 -8L236 6H362L394 38V248L406 280L394 312V522L362 554H236L200 568L164 554H38L6 522V312L-6 280L6 248V38Z',
- l:'M46 4Q110 10 146 0Q200 -26 254 0Q290 10 354 4Q358 42 396 46Q390 140 400 280Q390 420 396 514Q358 518 354 556Q290 550 254 560Q200 586 146 560Q110 550 46 556Q42 518 4 514Q10 420 0 280Q10 140 4 46Q42 42 46 4Z'};
+ l:'M46 4Q110 10 146 0Q200 -26 254 0Q290 10 354 4Q358 42 396 46Q390 140 400 280Q390 420 396 514Q358 518 354 556Q290 550 254 560Q200 586 146 560Q110 550 46 556Q42 518 4 514Q10 420 0 280Q10 140 4 46Q42 42 46 4Z',
+ s:'M34 2L120 8L200 -20L280 8L366 2L398 34L392 150L407 280L392 410L398 526L366 558L280 552L200 574L120 552L34 558L2 526L8 410L-7 280L8 150L2 34Z'};
+const HOLO=['#ff5f9e','#ffb13c','#ffe45c','#4dffb1','#4db8ff','#b86bff','#ff5f9e'];
 const PALC={
  c:{fr:['#fff1cf','#ecd3a0','#dcbd84'],hi:'#fffbe9',sc:['#c9ecf8','#7fb7d6'],pl:'#fffaf0',rb:'#4f97bf',rd:'#2f6d92'},
  r:{fr:['#d9ffe4','#4fd58a','#1b8f56','#a8f7c3','#2fae6c','#0f6b40'],hi:'#eafff0',sc:['#c5ffd6','#1f9a62'],pl:'#0f4634',rb:'#2fb672',rd:'#0f6b40'},
  e:{fr:['#e9c7ff','#a45cf5','#4d1d9c','#c98bff','#6a2fd0','#34106f'],hi:'#f3deff',sc:['#ff9bf0','#5a1fb5'],pl:'#2a1150',rb:'#c637c9',rd:'#6f1791'},
  g:{fr:['#d8fffa','#5fd6cc','#2a9a98'],hi:'#efffff',sc:['#fff6cf','#ffc94d'],pl:'#fffaf0',rb:'#2fb0a8',rd:'#17706f'},
- l:{fr:['#fff6bf','#ffcf3d','#c97a0c','#fff0a0','#f3a91f','#a35a06'],hi:'#fffbe0',sc:['#fff3b0','#ff9d2e'],pl:'#3a1230',rb:'#e8324a',rd:'#8f1431'}};
+ l:{fr:['#fff6bf','#ffcf3d','#c97a0c','#fff0a0','#f3a91f','#a35a06'],hi:'#fffbe0',sc:['#fff3b0','#ff9d2e'],pl:'#3a1230',rb:'#e8324a',rd:'#8f1431'},
+ s:{fr:HOLO,hi:'#0f0919',sc:['#6a3bb8','#0a0618'],pl:'#1a1030',rb:'#2b1a4a',rd:'#0f0820'}};
 const rays=(cx,cy,n,R,f,o=1)=>{let d='';for(let i=0;i<n;i++){const a=i/n*6.283,b=a+3.1416/n;d+=`M${cx} ${cy}L${(cx+Math.cos(a)*R).toFixed(1)} ${(cy+Math.sin(a)*R).toFixed(1)}L${(cx+Math.cos(b)*R).toFixed(1)} ${(cy+Math.sin(b)*R).toFixed(1)}Z`}return `<path d="${d}" fill="${f}" stroke="none" opacity="${o}"/>`};
 const star4=(x,y,s,f='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -20Q3 -3 20 0Q3 3 0 20Q-3 3 -20 0Q-3 -3 0 -20Z" fill="${f}" stroke="none"/>`;
 const SCENE={
  c:()=>{let d='';for(let i=0;i<9;i++)d+=`M${26+i*44} 40V350M26 ${50+i*44}H374`;return `<path d="${d}" stroke="#fff" stroke-width="14" opacity=".32"/><path d="M26 262Q120 226 210 256T374 240V350H26Z" fill="#5fa0c4" stroke="none" opacity=".45"/>`},
  r:()=>rays(200,215,14,330,'#eafff0',.34)+[[62,96],[342,120],[70,250],[336,262]].map((a,i)=>`<path transform="translate(${a}) scale(${i%2?.8:1})" d="M0 -20L17 0L0 20L-17 0Z" fill="#d9ffe4" stroke="#0f6b40" stroke-width="4"/>`).join(''),
  e:()=>rays(200,215,22,330,'#ffd0fb',.3)+`<g stroke="#2a1150" stroke-width="6" fill="#ffe45c"><path d="M74 78L44 150H66L46 214L98 134H74L94 78Z"/><path d="M340 150L310 222H332L314 286L364 206H340L360 150Z"/></g>`+[[110,70],[292,88],[56,270],[352,100],[92,300]].map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="${5+i%3*3}" fill="#fff" stroke="none" opacity=".85"/>`).join(''),
- l:()=>rays(200,215,18,340,'#ff5d7a',.55)+rays(200,215,18,130,'#fff8d0',.8)+[[66,92,1.5],[336,104,1.8],[56,216,1.1],[346,236,1.3],[108,284,1]].map(a=>star4(...a)).join('')};
+ l:()=>rays(200,215,18,340,'#ff5d7a',.55)+rays(200,215,18,130,'#fff8d0',.8)+[[66,92,1.5],[336,104,1.8],[56,216,1.1],[346,236,1.3],[108,284,1]].map(a=>star4(...a)).join(''),
+ s:()=>rays(200,215,16,340,'#b98bff',.2)+`<circle cx="318" cy="104" r="30" fill="#fff3c4" stroke="none"/><circle cx="331" cy="95" r="27" fill="#3b2170" stroke="none"/>`+[[70,96,1.3,'#ff9bd0'],[250,72,.8,'#9fe0ff'],[52,196,.9,'#ffe27a'],[350,206,1.2,'#9dffcf'],[96,286,1,'#d9a8ff'],[318,290,.8,'#ff9bd0']].map(a=>star4(...a)).join('')+[[118,66],[160,100],[44,140],[362,160],[70,250],[340,256],[214,60],[290,150]].map((a,i)=>`<circle cx="${a[0]}" cy="${a[1]}" r="${2.5+i%3}" fill="#fff" stroke="none" opacity=".8"/>`).join('')};
 SCENE.g=()=>rays(200,195,16,330,'#fff',.5);SHAPE.g=SHAPE.c;
 const BADGE={
  g:'<circle r="25" fill="#ffd23c"/><path d="M0 -13V13M-13 0H13" stroke-width="9"/>',
  c:'<circle r="25" fill="#8fd0ee"/><circle r="16" fill="#6bb4d8" stroke-width="3"/><path d="M-5 -5h0M5 -5h0M-5 5h0M5 5h0" stroke-width="6"/>',
  r:'<path d="M-15 -23H15L29 0L15 23H-15L-29 0Z" fill="#57e08f"/><path d="M-15 -23L-7 -8H7L15 -23M-29 0L-7 -8M29 0L7 -8M-7 -8L0 23L7 -8" stroke-width="3"/><path d="M-13 -19H13L7 -9H-7Z" fill="#dcffe8" stroke="none"/>',
  e:'<path d="M0 -34L10 -12L32 -14L18 4L28 26L4 18L-10 33L-14 10L-34 2L-14 -10Z" fill="#d66bff"/><path d="M0 -17L5 -5L16 -4L6 4L8 15L-1 9L-10 13L-7 2L-14 -5L-4 -6Z" fill="#fff" stroke="none"/>',
- l:'<path d="M-32 -14L-18 0L0 -28L18 0L32 -14L26 22H-26Z" fill="#ffd23c"/><path d="M-24 13H24" stroke-width="4"/><circle cy="4" r="6" fill="#ff4f6d" stroke-width="3"/>'};
+ l:'<path d="M-32 -14L-18 0L0 -28L18 0L32 -14L26 22H-26Z" fill="#ffd23c"/><path d="M-24 13H24" stroke-width="4"/><circle cy="4" r="6" fill="#ff4f6d" stroke-width="3"/>',
+ s:'<circle r="27" fill="#0d0818"/><circle r="21" stroke="#ff6fd8" stroke-width="3"/><path d="M-8 -6Q-8 -15 1 -15Q10 -15 10 -7Q10 -1 1 2V5M1 13h.1" stroke="#ff6fd8" stroke-width="11" opacity=".45"/><path d="M-8 -6Q-8 -15 1 -15Q10 -15 10 -7Q10 -1 1 2V5M1 13h.1" stroke="#fff6b0"/>'};
 const grad=(id,cs,x2=1,y2=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${cs.map((c,i)=>`<stop offset="${i/(cs.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const wrapF=(defs,art)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -28 432 620" width="432" height="620"><defs>${defs}</defs><g fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`);
 const WIN='M50 44H350Q376 44 376 70V350H24V70Q24 44 50 44Z';
 function frameBack(r,locked){const p=PALC[r],g=locked?['#8d7ba6','#6d5a88','#574570']:p.fr,sc=locked?['#6a5487','#3f2d59']:p.sc;
  return wrapF(grad('f',g)+`<radialGradient id="s" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="${sc[0]}"/><stop offset="1" stop-color="${sc[1]}"/></radialGradient><clipPath id="w"><path d="${WIN}"/></clipPath>`,
- `<path d="${SHAPE[r]}" transform="translate(0 10)" fill="${INK}"/><path d="${SHAPE[r]}" fill="url(#f)"/><path d="${SHAPE[r]}" transform="translate(200 280) scale(.955 .968) translate(-200 -280)" stroke="${locked?'#a897bf':p.hi}" stroke-width="5" opacity=".9"/>`
+ `<path d="${SHAPE[r]}" transform="translate(0 10)" fill="${INK}"/><path d="${SHAPE[r]}" fill="url(#f)"/><path d="${SHAPE[r]}" transform="translate(200 280) scale(.955 .968) translate(-200 -280)" stroke="${locked?'#a897bf':p.hi}" stroke-width="5" ${r==='s'?`fill="${p.hi}"`:'opacity=".9"'}/>`
  +(r==='c'&&!locked?`<path d="M36 24H364Q376 24 376 36V524Q376 536 364 536H36Q24 536 24 524V36Q24 24 36 24Z" stroke="#c79a58" stroke-width="4" stroke-dasharray="13 10"/>`:'')
  +`<g clip-path="url(#w)"><path d="${WIN}" fill="url(#s)" stroke="none"/>${locked?'<path d="M26 60L374 300M26 200L374 440M26 -80L374 160" stroke="#fff" stroke-width="40" opacity=".05"/>':SCENE[r]()}<path d="M24 70Q24 44 50 44H350Q376 44 376 70" stroke="#000" stroke-width="26" opacity=".16"/></g><path d="${WIN}" stroke-width="8"/>`)}
 function frameFront(r,locked){const p=PALC[r],rb=locked?'#77618f':p.rb,rd=locked?'#4b3960':p.rd,pl=locked?'#3b2a52':p.pl;
- return wrapF(grad('p',r==='c'||r==='g'||locked?[pl,pl]:[pl,shade(pl,-.35)],0,1)+grad('b',[shade(rb,.28),rb,rb],0,1),
+ return wrapF(grad('p',r==='c'||r==='g'||locked?[pl,pl]:[pl,shade(pl,-.35)],0,1)+grad('b',[shade(rb,.28),rb,rb],0,1)+(r==='s'?grad('h',HOLO,1,0):''),
  `<path d="M24 340H376V514Q376 536 354 536H46Q24 536 24 514Z" fill="url(#p)" stroke-width="7"/>`
- +(r==='c'||r==='g'?'':`<path d="M34 386V512Q34 526 48 526H352Q366 526 366 512V386" stroke="${p.fr[1]}" stroke-width="3" opacity=".55"/>`)
- +`<path d="M-8 344L20 330V396L-8 384ZM408 344L380 330V396L408 384Z" fill="${rd}" stroke-width="7"/><path d="M-8 322Q200 306 408 322V378Q200 364 -8 378Z" fill="url(#b)" stroke-width="8"/><path d="M6 332Q200 317 394 332" stroke="#fff" stroke-width="4" opacity=".55"/>`
+ +(r==='c'||r==='g'?'':`<path d="M34 386V512Q34 526 48 526H352Q366 526 366 512V386" stroke="${r==='s'?'url(#h)':p.fr[1]}" stroke-width="${r==='s'?4:3}" opacity="${r==='s'?.9:.55}"/>`)
+ +`<path d="M-8 344L20 330V396L-8 384ZM408 344L380 330V396L408 384Z" fill="${rd}" stroke-width="7"/><path d="M-8 322Q200 306 408 322V378Q200 364 -8 378Z" fill="url(#b)" stroke-width="8"/><path d="M6 332Q200 317 394 332" stroke="${r==='s'?'url(#h)':'#fff'}" stroke-width="${r==='s'?5:4}" opacity="${r==='s'?1:.55}"/>${r==='s'?'<path d="M6 370Q200 356 394 370" stroke="url(#h)" stroke-width="5"/>':''}`
  +(r==='l'&&!locked?[[22,22],[378,22],[22,538],[378,538]].slice(2).map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="17" fill="#ff4f6d" stroke-width="6"/><circle cx="${a[0]-5}" cy="${a[1]-6}" r="5" fill="#fff" stroke="none"/>`).join(''):'')
  +(r==='e'&&!locked?[[20,20],[380,540],[20,540]].slice(1).map(a=>`<path transform="translate(${a})" d="M0 -20L15 0L0 20L-15 0Z" fill="#ff9bf0" stroke-width="6"/>`).join(''):'')
  +`<g transform="translate(${r==='c'?42:40} ${r==='c'?42:40}) scale(1.12)" stroke-width="6">${locked?'<circle r="25" fill="#6d5a88"/><path d="M-8 -5v-5q0 -8 8 -8t8 8v5" stroke-width="5"/><path d="M-12 -5H12V12H-12Z" fill="#ffc531" stroke-width="5"/>':BADGE[r]}</g>`)}
@@ -99,18 +104,20 @@ function backArt(){let d='';for(let y=0;y<8;y++)for(let x=0;x<6;x++)d+=`<g trans
  return wrapF(grad('k',['#5d3a86','#3d2360'])+'<clipPath id="q"><path d="M34 26H366V534H34Z"/></clipPath>',`<path d="${SHAPE.c}" transform="translate(0 10)" fill="${INK}"/><path d="${SHAPE.c}" fill="#ffc531"/><path d="M40 22H360Q378 22 378 40V520Q378 538 360 538H40Q22 538 22 520V40Q22 22 40 22Z" fill="url(#k)" stroke-width="7"/><g clip-path="url(#q)">${d}</g><path d="M46 38H354V522H46Z" stroke="#ffc531" stroke-width="4" stroke-dasharray="14 11"/>
  <circle cx="200" cy="280" r="112" fill="${INK}"/><circle cx="200" cy="274" r="108" fill="#ffc531"/><circle cx="200" cy="274" r="86" fill="#f95348" stroke-width="7"/><path d="M130 230Q150 200 190 192" stroke="#fff" stroke-width="7" opacity=".7"/>
  <g transform="translate(200 284) scale(2.35) translate(-24 -26)" stroke-width="3.6"><path d="M17 7q7 6 14 0l12 6-4 12-6-2v18H15V23l-6 2-4-12Z" fill="#fffaf0"/><path d="M24 18l2.6 5.2 5.4.8-4 4 1 5.8-5-2.7-5 2.7 1-5.8-4-4 5.4-.8Z" fill="#ffc531" stroke-width="2"/></g>`)}
-const css=document.createElement('style');css.textContent=['c','r','e','l','g'].map(r=>`.cc-${r}{--fb:url("${frameBack(r)}");--ff:url("${frameFront(r)}")}`).join('')+`.cc.lock{--fb:url("${frameBack('c',1)}");--ff:url("${frameFront('c',1)}")}.cc-back{--fb:url("${backArt()}")}`;document.head.appendChild(css);
+const css=document.createElement('style');css.textContent=['c','r','e','l','s','g'].map(r=>`.cc-${r}{--fb:url("${frameBack(r)}");--ff:url("${frameFront(r)}")}`).join('')+`.cc.lock:not(.cc-s){--fb:url("${frameBack('c',1)}");--ff:url("${frameFront('c',1)}")}.cc-back{--fb:url("${backArt()}")}`;document.head.appendChild(css);
 
 /* ---------- the card ---------- */
 const fit=(s,max,room)=>Math.min(max,room/Math.max(1,s.length)/.53).toFixed(2);
 function bar(id,lv,n){const need=CREWUP[lv];if(!need)return'<div class="cc-n max"><b>MAX LEVEL</b></div>';const ok=n>=need;
  return `<div class="cc-n ${ok?'ok':''}" data-n="${n}" data-need="${need}"><i style="transform:scaleX(${Math.min(1,n/need)})"></i><b>${ok?'LEVEL UP!':n+' / '+need}</b></div>`}
-function crewCard(id,o={}){const c=crewById(id);if(!c)return'';const w=o.size||160,mini=o.mini??tiny(w),lv=o.lv||crewLv(id)||1,n=o.n??S.crew[id]?.n??0,lk=!!o.locked,r=c.r,sk=SK[c.sk[0]],nm=lk?'???':mini?SHORT[id]||c.n:c.n;
- return `<div class="cc cc-${r}${mini?' mini':''}${lk?' lock':''}${o.cls?' '+o.cls:''}" data-id="${id}" style="font-size:${(w/20).toFixed(3)}px"><div class="cc-in"><div class="cc-b"></div>${!lk&&(r==='l'||/sway/.test(o.cls||'')&&r!=='c')?'<div class="cc-holo"></div>':''}${crewFace(id,{locked:lk,mood:o.mood,hi:w>210})}<div class="cc-f"></div>
+// Somebody secret shows no face, no shape and no name. Only how many nights you caught the shadow.
+const secretHint=(id,mini)=>{const n=RR.catCount();return mini?n?`${n} / ${CATNIGHTS}<br>nights`:'Only comes<br>out at night':`${esc(HINT[id])}${n?`<div class="cc-mo" aria-label="${n} of ${CATNIGHTS} nights">${Array.from({length:CATNIGHTS},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`:''}`};
+function crewCard(id,o={}){const c=crewById(id);if(!c)return'';const w=o.size||160,mini=o.mini??tiny(w),lv=o.lv||crewLv(id)||1,n=o.n??S.crew[id]?.n??0,lk=!!o.locked,r=c.r,sk=SK[c.sk[0]],nm=lk?r==='s'?'SECRET':'???':mini?SHORT[id]||c.n:c.n;
+ return `<div class="cc cc-${r}${mini?' mini':''}${lk?' lock':''}${o.cls?' '+o.cls:''}" data-id="${id}" style="font-size:${(w/20).toFixed(3)}px"><div class="cc-in"><div class="cc-b"></div>${r==='s'||!lk&&(r==='l'||/sway/.test(o.cls||'')&&r!=='c')?'<div class="cc-holo"></div>':''}${lk&&r==='s'?'<div class="cc-q"></div>':crewFace(id,{locked:lk,mood:o.mood,hi:w>210})}<div class="cc-f"></div>
  <div class="cc-name"><span style="font-size:${fit(nm,mini?2.7:2.3,17.4)}em">${esc(nm)}</span></div>
- ${lk?`<div class="cc-hint">${c.boss?`Beat them in<br>${esc(CITIES.find(x=>x.boss===id)?.n||'battle')}`:mini?`<b class="q">?</b>`:esc(HINT[id]||'Who is this?')}</div>`
+ ${lk?`<div class="cc-hint">${c.boss?`Beat them in<br>${esc(CITIES.find(x=>x.boss===id)?.n||'battle')}`:r==='s'?secretHint(id,mini):mini?`<b class="q">?</b>`:esc(HINT[id]||'Who is this?')}</div>`
  :`<div class="cc-lv"><small>LV</small>${lv}</div><div class="cc-x"><span>${mini?'':'Floor '}</span><b${mini?` style="font-size:${fit(X(multAt(c,lv)),3.3,8.6)}em"`:''}>${X(multAt(c,lv))}</b></div><div class="cc-sk">${icon(sk[0])}<span>${mini?`+${pct(c,lv)}%`:sk[1](pct(c,lv))}</span></div>${mini?'':`<div class="cc-pip"><i style="width:${lv/CREWUP.length*100}%"></i></div>`}${bar(id,lv,n)}`}
- ${lk||r==='c'?'':'<div class="cc-foil"></div>'}${o.isNew?'<div class="cc-new">NEW!</div>':''}</div></div>`}
+ ${lk&&r!=='s'||r==='c'?'':'<div class="cc-foil"></div>'}${o.isNew?'<div class="cc-new">NEW!</div>':''}</div></div>`}
 // Gems, money and boosts use the same card body in teal.
 function gift(c,w){const t={gems:['gem','+'+c.n,'Gems','Hire people you choose'],cash:['cash','+'+money(steady()*60*(c.min||1)),'Fast Cash',`${c.min} minutes of money, now`],boost:['bolt','x2','Double Money',`Everything pays double for ${c.min} min`]}[c.k]||['gift','+1','Gift','A little something'];
  return `<div class="cc cc-c cc-g cc-gift g-${c.k}" style="font-size:${(w/20).toFixed(3)}px"><div class="cc-in"><div class="cc-b"></div><div class="cc-art">${icon(t[0])}</div><div class="cc-f"></div><div class="cc-name"><span style="font-size:${fit(t[2],2.3,17)}em">${t[2]}</span></div><div class="cc-x"><b>${t[1]}</b></div><div class="cc-txt">${t[3]}</div></div></div>`}
@@ -161,7 +168,7 @@ async function rip(){if(P?.state!=='pack')return;const me=P;me.state='busy';
  const had={};for(const k in S.crew)had[k]={...S.crew[k]};
  const got=RR.openPack();if(!got)return UI.close(me.w);
  me.cards=got.map(g=>{const h=had[g.id],o=h?{lv:h.lv,from:h.n,n:h.n+1}:{lv:1,from:0,n:0};had[g.id]={lv:o.lv,n:o.n};crewFace(g.id);return{...g,...o,r:crewById(g.id).r}});
- const best='lerc'.split('').find(r=>me.cards.some(c=>c.r===r));
+ const best='slerc'.split('').find(r=>me.cards.some(c=>c.r===r));
  const p=me.w.querySelector('.pk3');p.classList.remove('wob','hold');p.style.setProperty('--t',1);sfx('snip');sfx('whoosh');SFX.buzz(25);
  anim(p.querySelector('.pkFlap'),[{transform:'none'},{transform:'translate(30%,-60%) rotate(28deg)',opacity:1,offset:.6},{transform:'translate(70%,-40%) rotate(80deg)',opacity:0}],{duration:420,fill:'forwards'});
  p.querySelector('.pkSeam').classList.add('go');const [x,y]=mid(p);sparks(x,y-p.offsetHeight*.38,16,['#ffe27a','#fff','#c98bff']);await wait(170);if(P!==me)return;
@@ -172,9 +179,10 @@ async function rip(){if(P?.state!=='pack')return;const me=P;me.state='busy';
  const cx=innerWidth/2,cy=mid(st)[1];[...d.children].forEach((el,i)=>{const [ex,ey]=mid(el);setTimeout(()=>sfx('card'),i*70);anim(el,[{transform:`translate(${cx-ex}px,${cy-ey}px) scale(.35) rotate(${(i-1)*40}deg)`,opacity:0},{opacity:1,offset:.3},{transform:'none'}],{duration:330,delay:i*70,fill:'backwards',easing:'cubic-bezier(.2,1.3,.4,1)'})});
  if(best!=='c')me.w.dataset.r=best;
  await wait(300);if(P!==me)return;me.state='cards';foot(`<button class="btn big wide" data-act="pkAll" data-quiet="1">Flip all</button>`)}
+const top=r=>r==='l'||r==='s';                                         // these get the full-screen moment
 async function flip(i){const me=P,c=me?.cards?.[i];if(!c||c.up)return;c.up=1;const el=me.w.querySelectorAll('.pkC')[i],inn=el.querySelector('.pkIn');
  el.classList.add('up');
- if(c.r==='l'){await moment(c.id,{isNew:c.isNew,n:c.n,from:c.from,lv:c.lv});if(P!==me)return;face(me,c,el,inn);anim(el,[{transform:'scale(1.25)'},{transform:'none'}],240)}
+ if(top(c.r)){await moment(c.id,{isNew:c.isNew,n:c.n,from:c.from,lv:c.lv});if(P!==me)return;face(me,c,el,inn);anim(el,[{transform:'scale(1.25)'},{transform:'none'}],240)}
  else{sfx('flip');await anim(inn,[{transform:'none'},{transform:'scale(1.08) rotateY(90deg)'}],{duration:110,easing:'ease-in'});if(P!==me)return;face(me,c,el,inn);
   if(c.r!=='c'){sfx('rare');const [x,y]=mid(el);sparks(x,y,c.r==='e'?26:14,c.r==='e'?['#ff9bf0','#c98bff','#fff']:['#a8f7c3','#57e08f','#fff']);SFX.buzz(c.r==='e'?[20,30,40]:18)}
   await anim(inn,[{transform:'scale(1.08) rotateY(-90deg)'},{transform:'scale(1.1) rotateY(0)',offset:.6},{transform:'none'}],{duration:190})}
@@ -188,25 +196,28 @@ function finish(me){const up=me.cards.filter(c=>RR.canLevel(c.id)).length,nw=me.
  me.w.querySelector('.pkLeft').innerHTML=icon('pack')+(S.packs?S.packs+' left':'All open')}
 RR.act.pkFlip=v=>{if(P?.state==='cards')flip(+v);else if(P?.state==='done')openOne(P.cards[+v].id)};
 RR.act.pkAll=async()=>{const me=P;if(me?.state!=='cards')return;me.w.querySelector('.pkFoot').innerHTML='';const rest=me.cards.map((c,i)=>i).filter(i=>!me.cards[i].up);
- for(const i of rest.filter(i=>me.cards[i].r!=='l')){flip(i);await wait(170)}
- for(const i of rest.filter(i=>me.cards[i].r==='l')){if(P!==me)return;await flip(i)}};
+ for(const i of rest.filter(i=>!top(me.cards[i].r))){flip(i);await wait(170)}
+ for(const i of rest.filter(i=>me.cards[i].r==='l').concat(rest.filter(i=>me.cards[i].r==='s'))){if(P!==me)return;await flip(i)}};
 RR.act.pkNext=()=>{if(P&&S.packs)newPack()};
 RR.act.pkDone=()=>{if(P)UI.close(P.w)};
 RR.act.pkCrew=()=>{if(P)UI.close(P.w);RR.openCrew()};
 RR.act.pkOdds=()=>{const o=odds(),t=v=>{const p=v*100;return(p<10?p.toFixed(1):Math.round(p))+'%'};
- UI.modal({id:'odds',cls:'ccOdds',close:true,back:true,html:`<h2>What is in a pack?</h2><p>3 crew cards. Each card has these odds:</p>${['c','r','e','l'].map(r=>`<div class="odR o-${r}"><span>${RAR[r].n}</span><i><em style="width:${Math.max(2,o[r]*100)}%"></em></i><b>${t(o[r])}</b></div>`).join('')}<p>Every 2nd pack has a Rare or better.<br>Every 8th pack has an Epic or better.</p><p class="odF">Packs are only earned by playing. We never sell them. Rivals are not in packs: you beat them.${skill('luck')?' Your crew\'s pack luck is already counted.':''}</p>`})};
+ UI.modal({id:'odds',cls:'ccOdds',close:true,back:true,html:`<h2>What is in a pack?</h2><p>3 crew cards. Each card has these odds:</p>${['c','r','e','l','s'].map(r=>`<div class="odR o-${r}"><span>${RAR[r].n}</span><i><em style="width:${Math.max(2,o[r]*100)}%"></em></i><b>${t(o[r])}</b></div>`).join('')}<p>Every 2nd pack has a Rare or better.<br>Every 8th pack has an Epic or better.</p><p class="odF">Packs are only earned by playing. We never sell them. Rivals are not in packs: you beat them.${skill('luck')?' Your crew\'s pack luck is already counted.':''}</p>`})};
 
 /* ---------- the full-screen legendary moment (also used when you hire someone) ---------- */
-function moment(id,o={}){return new Promise(ok=>{const c=crewById(id),big=c.r==='l',size=Math.floor(Math.min(VW()*.68,(VH()-safe('--sat')-safe('--sab')-190)/1.4,290));let over=0;
- const w=layer('moment','klg klg-'+c.r,`<div class="pkBg">${raysSVG}</div><div class="lgC" style="width:${size}px;height:${size*1.4}px">${back(size)}</div><div class="lgT"></div>`);
- const end=()=>{if(over)return;over=1;clearTimeout(t);UI.close(w);ok()};let t=setTimeout(end,big?3600:2600),ready=0;
+function moment(id,o={}){return new Promise(ok=>{const c=crewById(id),sec=c.r==='s',big=sec||c.r==='l',size=Math.floor(Math.min(VW()*.68,(VH()-safe('--sat')-safe('--sab')-190)/1.4,290));let over=0;
+ const w=layer('moment','klg klg-'+c.r,`<div class="pkBg">${raysSVG}</div><div class="lgC" style="width:${size}px;height:${size*1.4}px">${back(size)}</div><div class="lgT">${sec?'<span class="lgW">Who is there...?</span>':''}</div>`);
+ const end=()=>{if(over)return;over=1;clearTimeout(t);UI.close(w);ok()};let t=setTimeout(end,sec?7000:big?3600:2600),ready=0;
  w.addEventListener('click',()=>ready&&end());
- crewFace(id,{hi:size>210});sfx(big?'legendary':'rare');SFX.buzz(big?[30,40,30,40,80]:20);const box=w.querySelector('.lgC');
- anim(box,big?[{transform:'scale(.3)'},{transform:'scale(1) rotate(-3deg)',offset:.4},{transform:'scale(1.02) rotate(3deg)',offset:.55},{transform:'scale(1.05) rotate(-4deg)',offset:.7},{transform:'scale(1.08) rotate(4deg)',offset:.85},{transform:'scale(1.1) rotateY(90deg)'}]:[{transform:'scale(.4)'},{transform:'scale(1.05)',offset:.6},{transform:'rotateY(90deg)'}],big?520:300).then(()=>{ready=1;if(over)return;
-  w.classList.add('on');box.innerHTML=crewCard(id,{size,lv:o.lv||1,n:o.from??o.n??0,isNew:o.isNew,mood:'love',cls:'sway'});if(!o.isNew)fill(box,o.lv||1,o.from??0,o.n??0);const [x,y]=mid(box);sparks(x,y,big?46:22,big?['#ffd23c','#fff','#ff5d7a','#ffe27a']:['#fff',RAR[c.r].col]);if(big)UI.confetti(50);
+ crewFace(id,{hi:size>210});sfx(sec?'heartbeat':big?'legendary':'rare');SFX.buzz(sec?[20,90,20,90,30,60,120]:big?[30,40,30,40,80]:20);const box=w.querySelector('.lgC');
+ anim(box,big?[{transform:'scale(.3)'},{transform:'scale(1) rotate(-3deg)',offset:.4},{transform:'scale(1.02) rotate(3deg)',offset:.55},{transform:'scale(1.05) rotate(-4deg)',offset:.7},{transform:'scale(1.08) rotate(4deg)',offset:.85},{transform:'scale(1.1) rotateY(90deg)'}]:[{transform:'scale(.4)'},{transform:'scale(1.05)',offset:.6},{transform:'rotateY(90deg)'}],sec?1500:big?520:300).then(()=>{ready=1;if(over)return;
+  w.classList.add('on');box.innerHTML=crewCard(id,{size,lv:o.lv||1,n:o.from??o.n??0,isNew:o.isNew,mood:'love',cls:'sway'});if(!o.isNew)fill(box,o.lv||1,o.from??0,o.n??0);const [x,y]=mid(box);if(sec){sfx('legendary');sparks(x,y,70,[...HOLO,'#fff'])}else sparks(x,y,big?46:22,big?['#ffd23c','#fff','#ff5d7a','#ffe27a']:['#fff',RAR[c.r].col]);if(big)UI.confetti(sec?130:50);
   w.querySelector('.lgT').innerHTML=`<b>${RAR[c.r].n.toUpperCase()}</b><span>${esc(c.d)}</span><small>Tap to go on</small>`;
   anim(box,[{transform:'scale(1.1) rotateY(-90deg)'},{transform:'scale(1.16)',offset:.5},{transform:'none'}],320)})})}
 RR.crewMoment=moment;
+// The shadow at night: a whisper for each catch, the full moment for the last one.
+RR.on('cat',({n,done})=>{if(!done)return UI.toast(`Something was watching... ${n}\u00a0of\u00a0${CATNIGHTS}`,'moon');
+ FLOW.add(async()=>{await moment(CREW.find(c=>c.r==='s').id,{isNew:true});draw()})});
 
 /* ---------- after a drop: keep one of three ---------- */
 function why(c){if(c.k!=='crew')return['','Use it now'];const o=S.crew[c.id],cr=crewById(c.id);
@@ -217,7 +228,7 @@ RR.pickCards=list=>new Promise(ok=>{list=(list||[]).filter(Boolean);if(!list.len
  const w=layer('pick','kpick',`<div class="pkBg">${raysSVG}</div><header class="pickH"><h2>Keep one card</h2><p>Tap the one you want</p></header><div class="pkDeal pickD" style="width:${cw*2+16}px">${list.map((c,i)=>{const y=why(c);return `<button class="pickC" data-act="pickOne" data-v="${i}" data-quiet="1" style="width:${cw}px"><span class="pickIn" style="height:${cw*1.4}px">${c.k==='crew'?crewCard(c.id,{size:cw,mini:cw<=150,n:S.crew[c.id]?.n||0}):gift(c,cw)}${c.k==='crew'&&c.n>1?`<span class="pickX">x${c.n} cards</span>`:''}</span><span class="pickW ${y[0]}">${y[1]}</span></button>`}).join('')}</div>`);
  const el=[...w.querySelectorAll('.pickC')];el.forEach((e,i)=>{setTimeout(()=>sfx('deal'),i*110);const cx=innerWidth/2,[ex]=mid(e);anim(e,[{transform:`translate(${cx-ex}px,${VH()*.8}px) rotate(${(i-1)*30}deg) scale(.7)`},{transform:'none'}],{duration:380,delay:i*110,fill:'backwards',easing:'cubic-bezier(.2,1.25,.4,1)'})});
  const t0=performance.now();                                         // taps left over from the drop must not choose a card
- w._pick=async i=>{if(done||!list[i]||performance.now()-t0<(calmMode()?0:420))return;done=1;const c=list[i],me=el[i];RR.takeCard(c);w.classList.add('chosen');sfx(c.k==='crew'&&crewById(c.id).r==='l'?'legendary':c.k==='crew'&&crewById(c.id).r!=='c'?'rare':'perfect');SFX.buzz(20);
+ w._pick=async i=>{if(done||!list[i]||performance.now()-t0<(calmMode()?0:420))return;done=1;const c=list[i],me=el[i];RR.takeCard(c);w.classList.add('chosen');sfx(c.k==='crew'&&top(crewById(c.id).r)?'legendary':c.k==='crew'&&crewById(c.id).r!=='c'?'rare':'perfect');SFX.buzz(20);
   el.forEach((e,k)=>k!==i&&burn(e));me.classList.add('sel');if(c.k==='crew'){if(c.isNew)me.querySelector('.cc-in').insertAdjacentHTML('beforeend','<div class="cc-new">NEW!</div>');else{const o=S.crew[c.id];fill(me,o.lv,Math.max(0,o.n-(c.n||1)),o.n)}}
   const [x,y]=mid(me);sparks(x,y,24,['#ffe27a','#fff','#46c5bd']);
   await anim(me,[{transform:'none'},{transform:`translate(${innerWidth/2-x}px,${(innerHeight*.46-y)}px) scale(1.18)`,offset:.35},{transform:`translate(${innerWidth/2-x}px,${(innerHeight*.46-y)}px) scale(1.2)`}],{duration:780,easing:'cubic-bezier(.2,1.1,.4,1)',fill:'forwards'});
@@ -253,13 +264,13 @@ const diff=t=>{const u=t.b>=t.a;return `<span class="crD ${t.b===t.a?'':u?'up':'
 /* ---------- the album ---------- */
 let A={tab:'album',f:'all',s:'r'};
 const owned=()=>CREW.filter(c=>crewLv(c.id)), ready=()=>CREW.filter(c=>RR.canLevel(c.id));
-const RANK='crel';
+const RANK='crels';
 RR.openCrew=(o={})=>{if(o.floor!=null&&(o.floor==='shop'||S.floors[o.floor]))return openPlace(o.floor);
  if(o.tab)A.tab=o.tab;else A.tab='album';const w=UI.sheet('crewSheet','My crew','');w.querySelector('.sheetIn').classList.add('crTall');draw(w);return w};
 const sheet=()=>document.querySelector('#layers .sheet.crewSheet:not(.bye)');
 const cardW=()=>Math.floor((Math.min(VW(),520)-8-28-20)/3);
-function draw(w=sheet()){if(!w)return;const b=w.querySelector('.body'),y=b.scrollTop,own=owned().length,rd=ready().length,bo=RR.board(),best=own?bestGain():null;
- b.innerHTML=`<div class="crTop"><div class="crProg"><b>${own}<small>/${CREW.length}</small></b><div class="bar"><i style="width:${own/CREW.length*100}%"></i></div><span>${own===CREW.length?'You met everybody!':'people in your crew'}</span></div>
+function draw(w=sheet()){if(!w)return;const b=w.querySelector('.body'),y=b.scrollTop,all=owned(),own=all.length,sec=all.filter(c=>c.r==='s').length,reg=own-sec,tot=CREW.filter(c=>c.r!=='s').length,rd=ready().length,bo=RR.board(),best=own?bestGain():null;
+ b.innerHTML=`<div class="crTop"><div class="crProg"><b>${reg}<small>/${tot}</small></b><div class="bar"><i style="width:${reg/tot*100}%"></i></div><span>${sec?`${reg===tot?'Everybody':'your crew'} <em>+${sec} secret</em>`:reg===tot?'Everybody... right?':'people in your crew'}</span></div>
  ${S.packs?`<button class="btn violet" data-act="crPacks">${icon('pack')}Open ${S.packs}</button>`:`<button class="btn ${best?.more?'green':'grey'}" data-act="crBest">${icon(best&&!best.more?'check':'up')}<span>Best team${best?.gain?`<small>+${money(best.gain)}/s</small>`:best&&!best.more?'<small>is at work</small>':''}</span></button>`}</div>
  <div class="crTabs"><button data-act="crTab" data-v="album" class="${A.tab==='album'?'on':''}">Album${rd?`<span class="dot">${rd}</span>`:''}</button><button data-act="crTab" data-v="board" class="${A.tab==='board'?'on':''}">For hire today</button></div>`
  +(A.tab==='board'?board(bo):album(own,rd,best));b.scrollTop=y}
@@ -290,6 +301,7 @@ function openOne(id){if(D)UI.close(D.w);const w=layer('crewCard','kone',`<div cl
 function oneCard(mood){const {w,id}=D,c=crewById(id),H=VH()-safe('--sat')-safe('--sab'),size=Math.floor(Math.min(VW()*.64,(H-(H<620?262:330))/1.4,280)),lk=!crewLv(id);w.dataset.r=lk?'':c.r;const b=w.querySelector('.oneC');b.style.cssText=`width:${size}px;height:${size*1.4}px`;b.innerHTML=crewCard(id,{size,locked:lk,mini:false,mood,cls:'sway'});if(!b._t){b._t=1}tilt(b)}
 function onePanel(){const {w,id,view}=D,c=crewById(id),lv=crewLv(id),p=w.querySelector('.oneP'),cr=S.crew[id],need=CREWUP[lv],can=RR.canLevel(id),at=lv?whereIs(id):null,b=RR.board().find(x=>x.id===id);
  if(view==='place'){p.innerHTML=`<h3>Put ${esc(SHORT[id]||c.n)} in charge of</h3><div class="crL">${places().map(k=>[k,trial(id,k)]).map(([k,t])=>`<button class="crR ${t.here?'me':''}" data-act="crPut" data-v="${k}"><span class="crI">${k==='shop'?icon('shop'):icon('shirt')}</span><span class="crM"><b>${placeShort(k)}</b><small>${t.here?'Works here now':t.cur?(t.old!=null?'Swaps with ':'Takes over from ')+esc(SHORT[t.cur]||crewById(t.cur).n):'Nobody in charge yet'}</small></span>${diff(t)}</button>`).join('')}</div><button class="ccBtn" data-act="crInfo">Back</button>`;return}
+ if(!lv&&c.r==='s'){const k=RR.catCount();p.innerHTML=`<h3>Nobody knows who <span class="tag t-s">${RAR.s.n}</span></h3><p class="joke">Makes a floor ${X(RAR.s.mult)} from day one</p><p class="crP">Only about 1 crew card in ${(+(1/odds().s).toPrecision(2)).toLocaleString('en-US')} is a secret one. Or stay up late: on some nights, between 9 pm and 5 am, something sneaks past your shop. Tap it on ${CATNIGHTS} different nights.${k?`<br><b>Caught on ${k} of ${CATNIGHTS} nights.</b>`:''}</p>`;return}
  if(!lv){p.innerHTML=`<h3>${c.boss?'A rival':'Someone new'} <span class="tag t-${c.r}">${RAR[c.r].n}</span></h3><p class="joke">${c.boss?'Not a fan of yours. Yet.':`Makes a floor ${X(RAR[c.r].mult)} from day one`}</p><p class="crP">${c.boss?`Beat them to recruit them, in ${esc(CITIES.find(x=>x.boss===id)?.n||'the next city')}.`:b&&!b.sold?'For hire today, or find them in a crew pack.':'Find them in crew packs. They also look for work sometimes.'}</p>${b&&!b.sold?`<button class="btn blue big wide" data-act="crHire" data-v="${id}">Hire for ${icon('gem')}${b.cost}</button>`:''}`;return}
  p.innerHTML=`<p class="joke">"${esc(c.d)}" <span class="tag t-${c.r}">${RAR[c.r].n}</span></p>
  <div class="oneS"><div><small>In charge of a floor</small><b>${X(multAt(c,lv))} money${need?`<em>${icon('up')}${X(multAt(c,lv+1))}</em>`:''}</b></div><div><small>Always, even off duty</small><b>${SK[c.sk[0]][1](pct(c,lv))}${need?`<em>${icon('up')}+${pct(c,lv+1)}%</em>`:''}</b></div></div>

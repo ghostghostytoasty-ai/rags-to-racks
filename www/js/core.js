@@ -92,9 +92,9 @@ RR.addCrew=(id,n=1)=>{if(!crewById(id)||!(n>0))return false;const c=S.crew[id];i
 RR.canLevel=id=>{const c=S.crew[id];return !!c&&c.lv<CREWUP.length&&c.n>=CREWUP[c.lv]};
 RR.levelCrew=id=>{if(!RR.canLevel(id))return false;const c=S.crew[id];c.n-=CREWUP[c.lv];c.lv++;RR.emit('crewLevel',{id,lv:c.lv});RR.save();return true};
 // Odds are the same for every pack and are shown on the pack itself. luck skill lifts rare and better.
-const odds=()=>{const l=1+skill('luck'),w={c:RAR.c.w,r:RAR.r.w*l,e:RAR.e.w*l,l:RAR.l.w*l},t=w.c+w.r+w.e+w.l;for(const k in w)w[k]/=t;return w};
-RR.rollCrew=(min)=>{const w=odds();let x=Math.random(),r='c';for(const k of ['l','e','r','c']){if(x<w[k]){r=k;break}x-=w[k]}
- if(min&&'crel'.indexOf(r)<'crel'.indexOf(min))r=min;const pool=CREW.filter(c=>c.r===r&&!c.boss);return rndOf(pool).id};
+const odds=()=>{const l=1+skill('luck'),w={c:RAR.c.w,r:RAR.r.w*l,e:RAR.e.w*l,l:RAR.l.w*l,s:RAR.s.w*l},t=w.c+w.r+w.e+w.l+w.s;for(const k in w)w[k]/=t;return w};
+RR.rollCrew=(min)=>{const w=odds();let x=Math.random(),r='c';for(const k of ['s','l','e','r','c']){if(x<w[k]){r=k;break}x-=w[k]}
+ if(min&&'crels'.indexOf(r)<'crels'.indexOf(min))r=min;const pool=CREW.filter(c=>c.r===r&&!c.boss);return rndOf(pool).id};
 const rndOf=a=>a[Math.floor(Math.random()*a.length)];
 RR.addPack=(n=1)=>{S.packs+=n;RR.emit('packs',{n});RR.save()};
 // Three cards. The very first pack is fixed so everyone starts with a strong helper.
@@ -108,6 +108,16 @@ RR.board=()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;cons
  return out.map(c=>({id:c.id,cost:RECRUIT[c.r],sold:S.flags['bd'+c.id]===today()}))};
 RR.recruit=id=>{const b=RR.board().find(x=>x.id===id);if(!b||b.sold||!RR.spendGems(b.cost))return false;S.flags['bd'+id]=today();RR.addCrew(id);RR.save(true);return true};
 RR.buyNight=()=>{if(S.buys.night||!RR.spendGems(NIGHTCOST))return false;S.buys.night=1;RR.save(true);return true};
+
+/* ---------- the shadow cat ---------- */
+// On some nights, between 9 in the evening and 5 in the morning, a shadow sneaks past the shop. Catch it on CATNIGHTS different nights and Aida moves in.
+const isNight=()=>{const h=new Date().getHours();return h>=21||h<5};
+const nightKey=()=>{const d=new Date(now()-6*36e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};   // one evening and the morning after it are the same night
+// The date decides, so she is out on the same nights for every player.
+RR.catOut=()=>{let h=0x811c9dc5;for(const c of nightKey())h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return((h^h>>>15)>>>0)%CATEVERY===0};
+RR.catCount=()=>Math.floor(num(obj(S.flags.cat).n,0,0,CATNIGHTS));
+RR.catNight=()=>S.started&&S.drops>0&&isNight()&&RR.catOut()&&!crewLv('aida')&&obj(S.flags.cat).d!==nightKey();
+RR.catchCat=force=>{if(crewLv('aida')||!force&&!RR.catNight())return null;const n=Math.min(CATNIGHTS,RR.catCount()+1),done=n>=CATNIGHTS;S.flags.cat={n,d:nightKey()};if(done)RR.addCrew('aida');RR.emit('cat',{n,done});RR.save(true);return{n,done}};
 
 /* ---------- hype and drops ---------- */
 function addHype(x){if(S.hype>=1)return;S.hype=Math.min(1,S.hype+x*(1+skill('hype')));if(S.hype>=1)RR.emit('hypeFull',{})}

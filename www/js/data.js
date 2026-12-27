@@ -52,8 +52,10 @@ const RAR={
  c:{n:'Common',   col:'#7fb7d6',mult:1.5, w:70},
  r:{n:'Rare',     col:'#57c785',mult:2,   w:22},
  e:{n:'Epic',     col:'#b277f0',mult:2.5, w:7},
- l:{n:'Legendary',col:'#ffb52e',mult:3.5, w:1}
+ l:{n:'Legendary',col:'#ffb52e',mult:3.5, w:1},
+ s:{n:'Secret',   col:'#ff6fd8',mult:12,  w:.1}   // stronger than a fully leveled legendary, about 1 card in 1,000. Never on the hiring board, unseen in the game until you have them
 };
+const CATNIGHTS=5, CATEVERY=4;                    // catch the shadow cat on 5 nights and Aida moves in. She is only out on about 1 night in 4, about 3 weeks in all
 // Copies needed to reach the next crew level.
 const CREWUP=[0,2,4,8,14,22,34,50,70,100];
 // sk = passive skill that works as soon as you own them: [kind, amount per level]
@@ -78,7 +80,7 @@ const CREW=[
  {id:'mime',  n:'Pascal the Mime',  r:'r',sk:['drop',.08], d:'...'},
  {id:'grub',  n:'Mr. Grub',         r:'r',sk:['shop',.08], d:'Ex-landlord. Now he pays YOU.',boss:1},
  {id:'critic',n:'Ms. Vale',         r:'e',sk:['trend',.12],d:'Feared critic. Secret slippers.'},
- {id:'aida',  n:'Aida',             r:'e',sk:['luck',.1],  d:'Folded ears. Still hears every snack.'},
+ {id:'aida',  n:'Aida',             r:'s',sk:['luck',.3],  d:'Folded ears. Still hears every snack.'},
  {id:'zed',   n:'Zed',              r:'e',sk:['luck',.1],  d:'Collector of few words.'},
  {id:'wifi',  n:'The Wi-Fi Wizard', r:'e',sk:['off',.12],  d:'Turned it off and on again. In 1342.'},
  {id:'sock',  n:'Sir Oddsock',      r:'e',sk:['all',.06],  d:'Knight of every sock you ever lost.'},

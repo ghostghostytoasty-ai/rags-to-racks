@@ -144,8 +144,8 @@ function planLine(o){ // who comes, in which order
  for(const t of known){if(t.id===theme?.use)continue;if(t.id==='thief'){if(chance(.45))thief.push(2+Math.floor(Math.random()*(N-4)));continue}if(chance(t.id==='crew'?.75:.38))put(t.id,t.id==='gold'&&chance(.5)?N-1:null)}
  return{N,line,news,theme,thief}}
 function castGuest(kind,used){
- const ok=id=>LOOKS[id]&&!used.has(id);let who='any',look=null,look2=null;
- if(kind==='crew'){const pool=CREW.filter(c=>!c.boss&&c.r!=='l'&&ok(c.id));if(pool.length){const w=pool.flatMap(c=>Array({c:5,r:3,e:1}[c.r]).fill(c.id));who=rnd(w)}else kind='any'}
+ const ok=id=>LOOKS[id]&&!used.has(id)&&(crewById(id)?.r!=='s'||crewLv(id)>0);let who='any',look=null,look2=null;
+ if(kind==='crew'){const pool=CREW.filter(c=>!c.boss&&c.r!=='l'&&ok(c.id));if(pool.length){const w=pool.flatMap(c=>Array({c:5,r:3}[c.r]||1).fill(c.id));who=rnd(w)}else kind='any'}
  else if(CASTS[kind]){const p=CASTS[kind].filter(ok);if(p.length&&chance(.8))who=rnd(p)}
  else if(kind==='pair'){if(ok('twin')&&chance(.35))who='twin';else look2=randomLook(Math.random()*1e6|0)}
  else if(chance(.3)){const p=CREW.filter(c=>!c.boss&&ok(c.id)&&SAY[c.id]&&c.id!=='twin');if(p.length)who=rnd(p).id}

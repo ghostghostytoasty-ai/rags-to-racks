@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),{describe,test}=require('node:test'),fs=require('fs'),vm=require('vm'),path=require('path');
 const dir=path.join(__dirname,'../www/js/'),read=f=>fs.readFileSync(dir+f,'utf8'),{many}=require('./sim.cjs');
 const script=new vm.Script(read('data.js')+'\n'+read('core.js')+`
-;globalThis.G={get S(){return S},RR,FLOORS,CITIES,CREW,CREWUP,STEPS,GOALS,DAILY,OFFERS,GEMPACKS,RAR,NIGHTCOST,DROPSEC,OFFRATE,MISSION,upCost,shopCost,lvMult,floorInc,shopCap,autoInc,income,steady,stockMax,globalMult,bulkFor,nextFloor,bossReady,offCap,offRate,whereIs,crewLv,short,odds,trendParts,newFloor}`);
+;globalThis.G={get S(){return S},RR,FLOORS,CITIES,CREW,CREWUP,STEPS,GOALS,DAILY,OFFERS,GEMPACKS,RAR,NIGHTCOST,DROPSEC,OFFRATE,MISSION,RECRUIT,CATNIGHTS,upCost,shopCost,lvMult,floorInc,shopCap,autoInc,income,steady,stockMax,globalMult,bulkFor,nextFloor,bossReady,offCap,offRate,whereIs,crewLv,short,odds,trendParts,newFloor}`);
 // A fresh copy of the game with its own clock, its own dice and its own saved data.
 function game(store={},seed=1){const env={t:new Date(2027,0,5,12).getTime(),store};let sd=seed*7919;const M=Object.create(Math);for(const k of Object.getOwnPropertyNames(Math))M[k]=Math[k];M.random=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;
  const FD=class extends Date{constructor(...a){a.length?super(...a):super(env.t)}static now(){return env.t}};
@@ -54,9 +54,36 @@ test('packs are only ever earned: never sold for gems or money',()=>{
  for(const fn of read('core.js').split(/\n(?=RR\.|const |function )/))if(/spendGems\(|usd/.test(fn)&&!fn.startsWith('RR.spendGems'))assert.ok(!/addPack|rollCrew|S\.packs/.test(fn),fn.slice(0,60))});
 test('packs: fixed first pack, an epic at least every 8th, fair odds, board stable for the day',()=>{
  const g=game().start(1);assert.equal(g.RR.openPack(),null);g.S.packs=400;assert.deepEqual(plain(g.RR.openPack().map(x=>x.id)),['toby','nana','gerald']);let rare=0,n=0;const rar=id=>g.CREW.find(c=>c.id===id).r;
- while(g.S.packs){const o=g.RR.openPack();assert.equal(o.length,3);if(g.S.stats.packs%8===0)assert.ok(o.some(x=>'el'.includes(rar(x.id))));for(const x of o){assert.ok(!g.CREW.find(c=>c.id===x.id).boss);n++;if(rar(x.id)!=='c')rare++}}assert.ok(rare/n>.3&&rare/n<.75);
+ while(g.S.packs){const o=g.RR.openPack();assert.equal(o.length,3);if(g.S.stats.packs%8===0)assert.ok(o.some(x=>'els'.includes(rar(x.id))));for(const x of o){assert.ok(!g.CREW.find(c=>c.id===x.id).boss);n++;if(rar(x.id)!=='c')rare++}}assert.ok(rare/n>.3&&rare/n<.75);
  near(Object.values(g.odds()).reduce((a,b)=>a+b,0),1);const b=JSON.stringify(g.RR.board());g.env.t+=6*36e5;assert.equal(JSON.stringify(g.RR.board()),b);const days=new Set();for(let i=0;i<60;i++){g.env.t+=864e5;const x=g.RR.board();assert.equal(new Set(x.map(y=>y.id)).size,4);days.add(x.map(y=>y.id).join())}assert.ok(days.size>50);
  g.S.crew={toby:{lv:1,n:g.CREWUP[1]}};assert.equal(g.RR.levelCrew('toby'),true);assert.equal(g.RR.levelCrew('toby'),false)});
+test('secret rank: about 1 card in 1,000, far rarer than a legendary, and it does show up',()=>{
+ const g=game().start(1),o=g.odds(),rar=id=>g.CREW.find(c=>c.id===id).r;near(Object.values(o).reduce((a,b)=>a+b,0),1);assert.deepEqual(Object.keys(o).sort(),['c','e','l','r','s']);assert.ok(o.s>.0009&&o.s<.0011,'secret '+o.s);near(o.l/o.s,10);
+ assert.ok(g.RAR.s.mult>g.RAR.l.mult);assert.deepEqual(plain(g.CREW.filter(c=>c.r==='s').map(c=>c.id)),['aida']);
+ const N=2e5,n={c:0,r:0,e:0,l:0,s:0};for(let i=0;i<N;i++)n[rar(g.RR.rollCrew())]++;for(const k in n){const want=N*o[k];assert.ok(Math.abs(n[k]-want)<5*Math.sqrt(want),`${k}: ${n[k]} cards, expected ${want.toFixed(0)}`)}
+ for(const min of['r','e'])for(let i=0;i<3000;i++)assert.ok('crels'.indexOf(rar(g.RR.rollCrew(min)))>='crels'.indexOf(min));
+ g.S.crew.human={lv:5,n:0};const p=g.odds();near(Object.values(p).reduce((a,b)=>a+b,0),1);assert.ok(p.s>o.s&&p.l>p.s*9.99)});
+test('secret rank: never for hire, has no price, and people who already had Aida keep her',()=>{
+ const g=game().start(1);assert.ok(!('s' in g.RECRUIT));for(let i=0;i<200;i++){for(const b of g.RR.board()){assert.notEqual(g.CREW.find(c=>c.id===b.id).r,'s');assert.ok(b.cost>0)}g.env.t+=864e5}g.S.gems=1e6;assert.equal(g.RR.recruit('aida'),false);assert.equal(g.crewLv('aida'),0);
+ const store={},a=game(store).start(2,{hired:true});a.S.crew={aida:{lv:4,n:7},nana:{lv:2,n:1}};a.RR.assign('aida',1);a.RR.save(true);const b=game(store);assert.equal(b.RR.load(),'v3');assert.deepEqual(plain(b.S.crew),{aida:{lv:4,n:7},nana:{lv:2,n:1}});assert.equal(b.whereIs('aida'),1);healthy(b,'old Aida')});
+// The clock of a test game starts at noon on 5 January 2027.
+test('shadow cat: only at night, once a night, and 5 different nights bring Aida exactly once',()=>{
+ const H=36e5,g=game().start(1),day0=g.env.t,go=(d,h)=>{g.env.t=day0+d*24*H+(h-12)*H},out=[],off=[];for(let d=0;d<730;d++){go(d,22);(g.RR.catOut()?out:off).push(d)}
+ assert.ok(out.length>730/5&&out.length<730/3,out.length+' cat nights in two years');assert.ok(Math.max(...out.slice(1).map((d,i)=>d-out[i]))<=10,'never a long wait');
+ const at=(k,h)=>go(out[k],h);let got=[];g.RR.on('cat',e=>got.push(plain(e)));
+ at(0,22);assert.equal(g.RR.catNight(),false,'not before the first drop');g.S.drops=1;
+ for(const h of[5,8,12,17,20.99]){at(0,h);assert.equal(g.RR.catNight(),false,h+' h is day');assert.equal(g.RR.catchCat(),null)}for(const h of[21,23.5,24,26,28.9]){at(0,h);assert.equal(g.RR.catNight(),true,h+' h is night')}
+ for(const d of off.slice(0,40)){go(d,23);assert.equal(g.RR.catNight(),false,'she stays home');assert.equal(g.RR.catchCat(),null)}assert.equal(got.length,0);assert.equal(g.RR.catCount(),0);
+ for(let d=0;d<g.CATNIGHTS;d++){at(d,d%2?26:21.5);const last=d===g.CATNIGHTS-1;assert.equal(g.crewLv('aida'),0);assert.deepEqual(plain(g.RR.catchCat()),{n:d+1,done:last});assert.equal(g.RR.catCount(),d+1);
+  for(const h of[23,28.5]){at(d,h);assert.equal(g.RR.catNight(),false,'same night');assert.equal(g.RR.catchCat(),null)}}
+ assert.equal(g.CATNIGHTS,5);assert.deepEqual(got.map(e=>e.n),[1,2,3,4,5]);assert.deepEqual(got.filter(e=>e.done).length,1);assert.deepEqual(plain(g.S.crew.aida),{lv:1,n:0});
+ for(let d=6;d<12;d++){at(d,23);assert.equal(g.RR.catNight(),false);assert.equal(g.RR.catchCat(),null);assert.equal(g.RR.catchCat(true),null)}assert.deepEqual(plain(g.S.crew.aida),{lv:1,n:0});assert.equal(got.length,5);healthy(g,'cat')});
+test('shadow cat: progress is saved, broken progress is harmless, testers can force it',()=>{
+ const H=36e5,store={},g=game(store).start(1),next=x=>{do x.env.t+=24*H;while(!x.RR.catOut())};g.S.drops=1;g.env.t+=10*H;next(g);g.RR.catchCat();next(g);assert.equal(g.RR.catchCat().n,2);
+ const b=game(store);b.env.t=g.env.t+H;assert.equal(b.RR.load(),'v3');assert.equal(b.RR.catCount(),2);assert.equal(b.RR.catNight(),false,'same night after a reload');next(b);assert.equal(b.RR.catchCat().n,3);
+ for(const cat of[null,7,'x',[],[1,2],{},{n:'9',d:5},{n:-3},{n:NaN},{n:1e9},{n:2.7,d:null},{n:null}]){const st={},w=game(st).start(1);w.S.drops=1;w.S.flags.cat=cat;w.RR.save(true);const x=game(st);x.env.t+=10*H;next(x);assert.equal(x.RR.load(),'v3');const n=x.RR.catCount(),why=JSON.stringify(cat);
+  assert.ok(Number.isInteger(n)&&n>=0&&n<=x.CATNIGHTS,why+' gives '+n);assert.equal(x.RR.catNight(),true,why);const c=x.RR.catchCat();assert.ok(c.n>=1&&c.n<=x.CATNIGHTS&&c.done===(c.n===x.CATNIGHTS),why);assert.equal(!!x.crewLv('aida'),c.done,why);healthy(x,why)}
+ const t=game().start(1);let r;for(let i=1;i<=t.CATNIGHTS;i++){r=t.RR.catchCat(true);assert.equal(r.n,i)}assert.equal(r.done,true);assert.equal(t.crewLv('aida'),1);assert.equal(t.RR.catchCat(true),null)});
 test('daily gift and jobs across midnight',()=>{
  const g=game().start(1,{hired:true});assert.equal(g.RR.claimDaily(),null);g.S.drops=1;for(let d=0;d<9;d++){assert.ok(g.RR.claimDaily());assert.equal(g.RR.claimDaily(),null);g.env.t+=864e5*(d===4?5:1)}assert.equal(g.S.daily.n,9);
  const m=g.RR.missions();assert.equal(m.length,3);assert.equal(g.RR.claimMission(0),false);const p=g.S.packs;for(const k in g.S.stats)g.S.stats[k]+=500;g.S.drops+=50;for(const j of[0,1,2])assert.equal(g.RR.claimMission(j),true);assert.equal(g.RR.claimMission(0),false);assert.equal(g.S.packs,p+1);g.env.t+=864e5;assert.ok(g.RR.missions().every(x=>!x.done&&x.have===0))});
