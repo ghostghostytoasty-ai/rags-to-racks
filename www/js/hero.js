@@ -347,17 +347,17 @@ function crewKit(who,td,pd,hd,flip){
  const HL=hd?{...L,hat:null,_hat:hd}:L,F=personArt.prep(HL);
  k.head=(m,part)=>`<svg viewBox="-180 -270 360 485">${personArt.head(HL,m,part)}${hd&&part!=='back'?`<g stroke="${INK}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" transform="translate(-4 4)">${hatArt(hd,!!flip)}</g>`:''}</svg>`;
  k.back=/<path|<g t|<circle/.test(personArt.head(HL,'happy','back'));k.HB=[-180,-270,360,485];
- k.lids=L.glass||L.eyes||L.face||L.headArt&&!R.lids||R.noBlink?null:[5-42*(F.sp||1),5+42*(F.sp||1),-3,30*(F.es||1),24*(F.es||1)];
+ k.lids=L.glass||L.eyes||L.face||L.headArt&&!R.lids||R.noBlink?null:[5-42*(F.sp||1),5+42*(F.sp||1),-1,32*(F.es||1),28*(F.es||1)];
  k.fbH='M-84 -12C-94 -146 96 -146 85 -12C84 60 58 100 0 104C-60 100 -82 60 -84 -12Z';k.fbHC=L.hc&&L.hair!=='bald'?L.hc:skin;
  return k}
 
 // ---------- posing ----------
 // One reused set of joints, so nothing is allocated per frame. n = near side (viewer's left), f = far side.
-const J={by:0,jump:0,lean:0,tilt:0,hx:0,hy:0,br:0, nhx:0,nhy:0,nex:0,ney:0,nr:0,nk:'fist', fhx:0,fhy:0,fex:0,fey:0,fr:0,fk:'fist', nfx:0,nfy:0,nfr:0,nkx:0,nky:0, ffx:0,ffy:0,ffr:0,fkx:0,fky:0, front:0,flip:0};
+const J={by:0,jump:0,lean:0,tilt:0,hx:0,hy:0,br:0, nhx:0,nhy:0,nex:0,ney:0,nr:0,nk:'fist', fhx:0,fhy:0,fex:0,fey:0,fr:0,fk:'fist', nfx:0,nfy:0,nfr:0,nkx:0,nky:0, ffx:0,ffy:0,ffr:0,fkx:0,fky:0, front:0,flip:0,fold:0};
 const sin=Math.sin,cos=Math.cos,abs=Math.abs;
 function pose(k,p,t){
  const j=J,sw=k.tw-4,SY=-(k.leg+k.TH)+14,HP=-k.leg,AL=k.TH*.8+4,h=k.hip;
- j.by=j.jump=j.lean=j.tilt=j.hx=j.hy=0;j.br=sin(t*2.1);j.nk=j.fk=k.handK||'fist';j.front=0;j.flip=0;
+ j.by=j.jump=j.lean=j.tilt=j.hx=j.hy=0;j.br=sin(t*2.1);j.nk=j.fk=k.handK||'fist';j.front=0;j.flip=0;j.fold=0;
  // relaxed stand, feet a little apart, near foot turned out
  j.nfx=-h-3;j.ffx=h+1;j.nfy=j.ffy=0;j.nfr=j.ffr=0;j.nkx=-h-3;j.fkx=h+3;j.nky=j.fky=HP/2;
  j.nhx=-sw-13;j.nhy=SY+AL;j.nex=-sw-20;j.ney=SY+AL*.5;j.nr=.12;j.fhx=sw+12;j.fhy=SY+AL;j.fex=sw+20;j.fey=SY+AL*.5;j.fr=-.12;
@@ -379,7 +379,7 @@ function pose(k,p,t){
   else{j.nhy+=j.br*.8;j.fhy+=j.br*.8}
  }
  else if(p==='sew'){const a=t*11,b=sin(a),c=sin(a*.5);j.by=abs(b)*-1.2;j.lean=.07;j.tilt=.05+c*.015;j.hx=5;j.hy=2;j.front=1;
-  j.nhx=sw*.6+c*5;j.nhy=SY+k.TH*.5+b*2.6;j.nex=-sw-16;j.ney=SY+AL*.86;j.nr=-1.3;j.fhx=sw+17-c*5;j.fhy=SY+k.TH*.46-b*2.6;j.fex=sw+15;j.fey=SY+AL*.86;j.fr=-1.2}
+  j.nhx=sw*.6+c*5;j.nhy=SY+k.TH*.5+b*2.6;j.nex=-sw-16;j.ney=SY+AL*.86;j.nr=-1.3;j.fhx=sw+30-c*5;j.fhy=SY+k.TH*.52-b*2.6;j.fex=sw-1;j.fey=SY+AL*.84;j.fr=-1.45;j.fold=1}
  else if(p==='cheer'){const a=t*6.4,u=abs(sin(a)),q=sin(a*2);j.jump=-u*u*30;j.by=u<.3?(.3-u)*16:0;const y=SY-52-u*10;
   j.nhx=-sw-30+q*3;j.nhy=y;j.nex=-sw-32;j.ney=SY-2;j.nr=2.75;j.fhx=sw+30+q*3;j.fhy=y-2;j.fex=sw+32;j.fey=SY-2;j.fr=-2.75;j.nk=j.fk=k.handK||'open';
   j.nfy=j.ffy=u*5;j.nfx-=u*5;j.ffx+=u*5;j.nfr=u*.35;j.ffr=u*.35;j.nkx-=u*8;j.fkx+=u*8;j.tilt=q*.04}
@@ -410,11 +410,17 @@ function leg(p,k,hx,hy,kx,ky,fx,fy,r,flip,i){
 }
 const sh2=new Map(),shade2=c=>{let v=sh2.get(c);if(!v)sh2.set(c,v=shade(c,lum(c)<.25?.16:.12));return v};
 function arm(p,k,sx,sy,ex,ey,hx,hy,r,kind,far){
+ if(far&&J.fold){J.fold=0;const w=k.len==='l'?k.sw*.94:k.aw,c=k.len==='l'?k.slF:k.skF,q=.5;
+  if(k.len!=='l'){p.disc(sx,sy,w*.5,c,LB);p.limb(sx,sy,(sx+ex)*q,(sy+ey)*q,ex,ey,0,1,w,w,c,LB)}
+  const u=k.sw,uc=k.len==='n'?null:k.slF;if(uc){const e=k.len==='s'?.55:1;p.disc(sx,sy,u*.5,uc,LB);p.limb(sx,sy,(sx+ex)*q,(sy+ey)*q,ex,ey,0,e,u,k.len==='s'?u*1.04:w,uc,LB);p.disc(sx,sy,u*.5,uc)}
+  p.push(hx,hy,r,kind==='glove'?-1.75:-1,kind==='glove'?1.75:1);p.img('hd~'+k.hand+kind,()=>handArt(k.hand,kind),-18,-12,36,38,.7,k.keep,'h'+kind,'M-9 -6Q-13 5 -10 13Q-4 20 4 18Q12 15 11 5L9 -6Z',k.hand);p.pop();
+  p.disc(ex,ey,w*.5,c,LB);p.limb(ex,ey,(ex+hx)*q,(ey+hy)*q,hx,hy,0,k.cuff?.86:.96,w,w*.86,c,LB);p.disc(ex,ey,w*.5,c);
+  if(k.cuff)p.limb(ex,ey,(ex+hx)*q,(ey+hy)*q,hx,hy,.74,.97,w*.8,w*.78,k.cuff,LW*1.7);return}
  const w=k.sw,aw=k.aw,c=far?k.slF:k.sl;
  const gl=kind==='glove'?1.75:1;p.push(hx,hy,r,far?-gl:gl,gl);p.img('hd~'+k.hand+kind,()=>handArt(k.hand,kind),-18,-12,36,38,.7,k.keep,'h'+kind,'M-9 -6Q-13 5 -10 13Q-4 20 4 18Q12 15 11 5L9 -6Z',k.hand);p.pop();
  if(k.len!=='l'){
-  if(k.len==='n')p.disc(sx,sy,aw*.56,far?k.skF:k.skin,LB);
-  p.limb(sx,sy,ex,ey,hx,hy,0,1,aw+1,aw-1.5,far?k.skF:k.skin,LB);p.limb(sx,sy,ex,ey,hx,hy,.05,1,aw*.3,aw*.28,k.skD,0,-1.15);
+  if(k.len==='n')p.disc(sx,sy,aw*.6,far?k.skF:k.skin,LB);
+  p.limb(sx,sy,ex,ey,hx,hy,0,1,aw+1,aw-1.5,far?k.skF:k.skin,LB);if(k.len==='n')p.disc(sx,sy,aw*.6,far?k.skF:k.skin);p.limb(sx,sy,ex,ey,hx,hy,.05,1,aw*.3,aw*.28,k.skD,0,-1.15);
   if(k.len==='s'){p.disc(sx,sy,w*.46,c,LB);p.limb(sx,sy,ex,ey,hx,hy,0,.5,w*.92,w*1.06,c,LB);p.disc(sx,sy,w*.46,c);p.limb(sx,sy,ex,ey,hx,hy,.04,.5,w*.28,w*.32,k.slD,0,-1.14);p.limb(sx,sy,ex,ey,hx,hy,.43,.455,w,w,k.slD)}}
  else{
   p.disc(sx,sy,w*.5,c,LB);p.limb(sx,sy,ex,ey,hx,hy,0,k.cuff?.86:.96,w,w*.98,c,LB);p.disc(sx,sy,w*.5,c);p.limb(sx,sy,ex,ey,hx,hy,.04,k.cuff?.86:.96,w*.28,w*.28,k.slD,0,-1.25);
