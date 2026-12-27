@@ -263,7 +263,7 @@ const TOG=[['sound','Sounds'],['music','Music'],['haptics','Vibration'],['calm',
 RR.openSettings=()=>{const row=(a,t,ic,v='')=>`<button class="m-row" data-act="${a}" data-v="${v}">${icon(ic)}<span>${t}</span><svg viewBox="0 0 20 20" class="m-go"><path d="M7 3l7 7-7 7" fill="none" stroke="#23172c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
  const w=UI.sheet('settings','Settings',`<div class="card m-togs">${TOG.map(([k,t,d])=>`<button class="m-tg" role="switch" aria-checked="${!!CFG[k]}" data-act="mTog" data-v="${k}"><span>${t}${d?`<small>${d}</small>`:''}</span><i></i></button>`).join('')}</div>
  <div class="card m-rows">${row('mRestore','Restore purchases','gift')}${row('mPage','Help and support','fan','support')}${row('mPage','Privacy policy','lock','privacy')}${row('mPage','Credits','star','credits')}</div>
- <button class="mLink red" data-act="mErase">Erase my progress</button><p class="mTiny" data-act="mVer" data-quiet="1" data-fast="1">Version 1</p>`);w.classList.add('mny');return w};
+ <button class="mLink red" data-act="mErase">Erase my progress</button><p class="mTiny" data-act="mVer" data-quiet="1" data-fast="1">Rags to Racks 3.1</p>`);w.classList.add('mny');return w};
 // Owner's code for testing: five quick taps on the version line. Browser version only, so the store app has no hidden features.
 let verN=0,verT=0;const codeOf=t=>{let h=0x811c9dc5;for(const c of t.toUpperCase().replace(/[^A-Z0-9]/g,''))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
 RR.unlockCrew=()=>{let n=0;for(const c of CREW)if(!crewLv(c.id)){S.crew[c.id]={lv:1,n:0};n++}if(n)RR.emit('crew',{id:CREW[0].id,n:0,isNew:false});RR.save(true);return n};
