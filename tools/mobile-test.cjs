@@ -125,6 +125,11 @@ test('index.html: every script and style exists, once, and the drawing files loa
  const www=path.join(dir,'..'),html=fs.readFileSync(path.join(www,'index.html'),'utf8'),js=[...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(m=>m[1]),css=[...html.matchAll(/<link[^>]*\shref="([^"]+)"/g)].map(m=>m[1]);
  assert.ok(js.length>10);for(const f of[...js,...css])assert.ok(fs.existsSync(path.join(www,f)),f+' is missing');assert.equal(new Set(js).size,js.length,'a script loads twice');
  const at=f=>{const i=js.indexOf(`js/${f}.js`);assert.ok(i>=0,f+'.js has no script tag');return i};assert.ok(at('garment')<at('logos')&&at('logos')<at('ideas'));for(const f of fs.readdirSync(dir).filter(f=>/^ideas-.*\.js$/.test(f)))assert.ok(at('ideas')<at(f.slice(0,-3)),f+' before ideas.js');for(const f of['garment','data','core'])assert.ok(at(f)<at('main'))});
+test('publishing: every file gets the version in its address, the phone app version gets none',()=>{
+ const {stamp}=require('./stamp.cjs'),src=fs.readFileSync(path.join(dir,'../index.html'),'utf8'),tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'rr-stamp-')),v='a1b2c3d4e5f6';
+ try{assert.ok(src.includes('<meta name="build" content="">')&&!src.includes('?v='),'index.html in the project must stay unstamped');fs.writeFileSync(path.join(tmp,'index.html'),src);const n=stamp(tmp,v),out=fs.readFileSync(path.join(tmp,'index.html'),'utf8');
+  const all=[...out.matchAll(/<(?:script|link)[^>]*\s(?:src|href)="([^"]+)"/g)].map(m=>m[1]);assert.equal(all.length,n);for(const u of all)assert.ok(u.endsWith('?v='+v),u);
+  assert.ok(out.includes(`<meta name="build" content="${v}">`));assert.equal(fs.readFileSync(path.join(tmp,'version.txt'),'utf8').trim(),v);assert.equal(out.replaceAll('?v='+v,'').replace(`content="${v}"`,'content=""'),src,'nothing else changes');assert.throws(()=>stamp(tmp,'"><b>'))}finally{fs.rmSync(tmp,{recursive:true,force:true})}});
 test('realistic pictures: many colors, clean markup, own ids, a valid flat shape',()=>{
  const A=art(),bad=[];assert.equal(A.noDoc,'undefined');assert.ok(A.REAL.length>=50);assert.equal(new Set(A.REAL).size,A.REAL.length);
  for(const k of A.REAL){const P=A.PICART[k],no=m=>bad.push(k+' '+m);if(!P?.n||!A.okHex(P.c)){no('has no name or color');continue}if(!goodPath(P.b)||A.ICONS[k]!==P.b)no('flat shape');
