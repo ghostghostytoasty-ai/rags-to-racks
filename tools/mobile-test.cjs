@@ -42,6 +42,11 @@ test('time away: 3 hours at most, 12 with the night shift, nothing for a clock s
  const g=game().start(2,{hired:true,lv:10});g.RR.save(true);const t=g.env.t,away=h=>{g.env.t=t+h*36e5;return g.RR.offline()};assert.equal(away(.01),null);assert.equal(away(-5),null);
  const a=away(3),b=away(50);assert.equal(b.secs,3*3600);near(a.cash,b.cash);near(b.cash,g.steady()*3*3600*g.OFFRATE);near(away(1).cash,b.cash/3);g.S.gems=g.NIGHTCOST;assert.equal(g.RR.buyNight(),true);assert.equal(g.RR.buyNight(),false);assert.equal(away(50).secs,12*3600);
  g.S.boost.x2=g.env.t+1e10;g.env.t+=1000;g.RR.step(.1);assert.ok(g.S.boost.x2<=g.env.t+864e5+1);const h=game().start(1);h.RR.save(true);h.env.t+=1e8;assert.equal(h.RR.offline(),null,'nobody hired')});
+test('background tab: saving while the player is gone never eats the time away',()=>{
+ const g=game().start(2,{hired:true,lv:10});g.RR.save(true);g.RR.away=g.env.t;g.RR.save(true);for(let i=0;i<120;i++){g.env.t+=5000;g.RR.save(i%7===0)}
+ const o=g.RR.offline();assert.ok(o,'nothing paid');near(o.secs,600);near(plain(o).cash,g.steady()*600*g.offRate());
+ const closed=game(g.env.store);closed.env.t=g.env.t;closed.RR.load();near(closed.RR.offline().secs,600,'closing the tab later keeps it too');
+ g.RR.away=0;g.RR.save(true);assert.equal(g.RR.offline(),null,'paid only once');g.env.t+=3e4;g.RR.save(true);assert.equal(g.RR.offline(),null)});
 test('a new city keeps what it should and resets the rest',()=>{
  const g=game().start(6,{hired:true,lv:30,cash:1e9});assert.equal(g.RR.moveCity(),false);assert.ok(g.bossReady());g.RR.addCrew('mika',3);g.S.designs.tee={garment:'tee'};g.S.owned=['hat'];g.S.buys={double:1};
  g.RR.dropDone({cash:5,sold:3,perfects:1,boss:true,win:false});assert.equal(g.S.won,false);g.RR.dropDone({cash:5,sold:3,perfects:1,boss:true,win:true});assert.ok(g.S.won&&g.S.crew.grub);const k=plain(g.S);assert.equal(g.RR.moveCity(),true);const s=g.S;

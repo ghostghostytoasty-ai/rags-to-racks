@@ -13,8 +13,9 @@ function boot(){
  const how=RR.load();RR.hud?.init?.();RR.world?.init?.();
  if(how==='v3'){SFX.beat.start('home');SFX.beat.level(0);const o=RR.offline();RR.resume?.(o)}
  else RR.startGame?RR.startGame(how):devStart();
+ if(document.hidden)RR.away=now();                                      // opened in a background tab
  requestAnimationFrame(loop);setInterval(()=>RR.save(),5000);
- let left=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden){left=Date.now();RR.save(true);return}if(left&&Date.now()-left>6e4&&!UI.busy()&&await newer())return;const o=RR.offline();if(o&&S.started)RR.resume?.(o);_last=performance.now()});
+ document.addEventListener('visibilitychange',async()=>{if(document.hidden){RR.away=RR.away||now();RR.save(true);return}if(now()-RR.away>6e4&&!UI.busy()&&await newer()||document.hidden)return;const o=RR.offline();RR.away=0;if(o&&S.started)RR.resume?.(o);_last=performance.now()});
  addEventListener('pagehide',()=>RR.save(true))}
 function devStart(){RR.reset();S.started=true;S.brand='Night Shift';const d=newDraft('tee');d.color='#c8262c';d.logo.text=S.brand;S.logo=d.logo;S.floors.push(newFloor(d));S.designs.tee=d}
 // ?dev exposes helpers. ?dev&floors=5&lv=30&cash=1e9&city=1 jumps to a state. Nothing is saved in that case.

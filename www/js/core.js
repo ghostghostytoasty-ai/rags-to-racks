@@ -216,7 +216,9 @@ RR.missions=()=>{if(S.missions.day!==today()){const p=MISSION.map((m,i)=>i).sort
 RR.claimMission=j=>{const m=RR.missions()[j];if(!m||m.done||m.have<m.n)return false;S.missions.list[j].done=true;RR.gems(8);if(S.missions.list.every(x=>x.done)&&!S.missions.bonus){S.missions.bonus=true;RR.addPack(1)}RR.emit('mission',{j});RR.save(true);return true};
 
 /* ---------- saving ---------- */
-RR.save=force=>{if(!S.started||typeof localStorage==='undefined')return;const t=now();if(!force&&t-lastSave<1500)return;lastSave=t;S.savedAt=t;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// RR.away: when the player left (0 while they are here). Saving in the background keeps that moment, so the crew is paid for all of it.
+RR.away=0;
+RR.save=force=>{if(!S.started||typeof localStorage==='undefined')return;const t=now();if(!force&&t-lastSave<1500)return;lastSave=t;S.savedAt=RR.away||t;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 // Repairs anything a broken or edited save could contain, so a bad number never reaches the game.
 const num=(v,d=0,lo=0,hi=1e60)=>typeof v==='number'&&v>=lo&&v<=hi?v:d,obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},arr=v=>Array.isArray(v)?v:[],like=(o,f)=>{for(const k in f)if(typeof f[k]==='number')o[k]=num(o[k],f[k]);return o};
 function repair(o){const f=fresh(),s=like({...f,...o},f);
