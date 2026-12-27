@@ -201,7 +201,18 @@ const SFX = (() => {
     crowd: t => crowd(t, 1),
     thief: t => { run(t, [53, 56, 59, 62], .1, (u, m) => { pluck(u, m, .4, .09); hiss(u, .025, { f: 900, g: .15 }); }); hiss(t + .42, .24, { f: 700, to: 3800, g: .5, a: .12, q: 1.4 }); },
     levelup: t => { duck(t, .5, .6); run(t, [65, 69, 72, 77, 81, 84], .06, (u, m) => pluck(u, m, .3, .2)); brass(t + .36, [65, 72, 77], .5, .3); chime(t + .36, 89, .2, .8, .5); },
-    print: t => { tone(t, .028, { f: rnd(700, 980), g: .11, wave: 'square', lp: 1900 }); hiss(t, .012, { f: 3600, g: .12 }); }
+    print: t => { tone(t, .028, { f: rnd(700, 980), g: .11, wave: 'square', lp: 1900 }); hiss(t, .012, { f: 3600, g: .12 }); },
+    // The date on the roof (date.js)
+    slurp(t, a) {                                    // a wet slide upwards that ends in a tiny lip pop
+      const d = .24 + a * .3, k = rnd(.92, 1.1);
+      hiss(t, d, { f: 430 * k, to: 2500 * k, g: .55, a: d * .3, q: 5 }); tone(t, d, { f: 170 * k, to: 560 * k, g: .1, a: d * .4, wave: 'sawtooth', lp: 900, lpTo: 2200, q: 4, vib: [24, 80] });
+      tone(t + d - .02, .06, { f: 480 * k, to: 1250 * k, g: .3 });
+    },
+    yarn: (t, a) => { const m = 65 + LADDER[Math.round(a * 10)]; [0, .07, .14].forEach((w, i) => { pluck(t + w, m + [0, 4, 7][i], .15, .09); hiss(t + w, .018, { f: 3400, q: 2, g: .12 }); }); },   // stitches running away, higher and higher
+    boop: t => { tone(t, .1, { f: hz(77), to: hz(82), g: .4 }); chime(t + .03, 89, .16, .7, .6); },
+    dome: t => { hiss(t, .16, { f: 900, to: 3200, g: .2, a: .1 }); [0, 7.02, 12.1].forEach((m, i) => tone(t + .06, 1.1 - i * .2, { f: hz(84 + m), g: .13 - i * .03, echo: .5 })); },
+    purr: t => { for (let i = 0; i < 18; i++) { const g = .3 * Math.sin((i + 1) / 19 * Math.PI); thud(t + i * .055, 70 + i % 2 * 7, g, .045); } },
+    boom: (t, a) => { hiss(t, .28, { f: 700, to: 2400, g: .1 + a * .06, a: .2, q: 3 }); thud(t + .3, 70, .25 + a * .25, .22); hiss(t + .3, .22, { f: 900, type: 'lowpass', g: .3 }); for (let i = 0; i < 9; i++) hiss(t + .42 + rnd(0, .5), .016, { f: rnd(3500, 7000), q: 2, g: rnd(.06, .16) }); }
   };
   function crowd(t, k) {                             // breathy roar, a few "woo" sweeps, scattered claps
     hiss(t, 1.3, { f: 750, to: 1050, g: .42 * k, a: .16, hold: .3, q: .9 }); hiss(t, 1.1, { f: 2300, g: .13 * k, a: .2, hold: .2 });
@@ -274,7 +285,8 @@ const SFX = (() => {
   const MOODS = {
     home: { bpm: 86, swing: .18, vol: .4, bars: [[41, [57, 60, 64, 67]], [38, [53, 57, 60, 64]], [46, [53, 57, 62, 65]], [36, [55, 58, 62, 64]]] },
     drop: { bpm: 88, swing: .2, vol: .62, bars: [[43, [58, 62, 65, 69]], [36, [58, 62, 64, 69]], [41, [57, 60, 64, 67]], [38, [57, 60, 64, 65]]] },
-    boss: { bpm: 104, swing: .1, vol: .62, bars: [[38, [57, 60, 64, 65]], [46, [57, 62, 65, 69]], [43, [58, 62, 65, 67]], [45, [55, 61, 64, 67]]] }
+    boss: { bpm: 104, swing: .1, vol: .62, bars: [[38, [57, 60, 64, 65]], [46, [57, 62, 65, 69]], [43, [58, 62, 65, 67]], [45, [55, 61, 64, 67]]] },
+    date: { bpm: 72, swing: .14, vol: .42, bars: [[41, [57, 60, 64, 69]], [38, [53, 57, 64, 69]], [43, [58, 62, 65, 69]], [36, [58, 62, 64, 70]], [45, [55, 60, 64, 67]], [38, [54, 60, 64, 69]], [43, [58, 62, 65, 70]], [36, [58, 62, 65, 67]]] }
   };
   const drum = {
     kick: (t, g) => { tone(t, .2, { beat: 1, f: 165, to: 52, sweep: .35, g }); hiss(t, .012, { beat: 1, f: 1800, g: g * .3 }); },
@@ -304,7 +316,22 @@ const SFX = (() => {
     function chord(t, notes, g, d) { notes.forEach((n, i) => tone(t + i * .011, d, { beat: 1, f: hz(n), g: g * rnd(.9, 1.05), a: .008, wave: keysWave, lp: 2200, lpTo: 800, cents: rnd(-7, 7), echo: .15 })); }
     function bass(t, n, d, g) { tone(t, d, { beat: 1, f: hz(n), g, a: .01, hold: d * .5, wave: bassWave, lp: 900 }); }
 
+    // The date: a slow ballad with a written tune on top. [step, note, length in steps] for each of the eight bars.
+    const SONG = [[[0, 81, 7], [8, 79, 3], [12, 77, 4]], [[0, 76, 9], [10, 74, 2], [12, 77, 4]], [[0, 82, 7], [8, 81, 3], [12, 79, 4]], [[0, 76, 7], [8, 79, 3], [12, 82, 4]],
+      [[0, 84, 7], [8, 81, 3], [12, 79, 4]], [[0, 78, 9], [10, 79, 2], [12, 81, 4]], [[0, 82, 5], [6, 81, 2], [8, 79, 3], [12, 77, 4]], [[0, 79, 12]]];
+    function dateStep(t) {
+      const bar = (step / 16 | 0) % 8, s = step % 16, [root, notes] = m.bars[bar], len = 15 / m.bpm;
+      if (s === 0) { bass(t, root, len * 9, .2); notes.forEach((n, i) => tone(t + i * .03, len * 17, { beat: 1, f: hz(n), g: .026, a: .5, hold: len * 9, wave: 'sawtooth', lp: 900, cents: i % 2 ? 7 : -7, echo: .3 })); }   // strings
+      if (s === 8) bass(t, root + 7, len * 5, .12);
+      if (s % 2 === 0) { const i = [0, 1, 2, 3, 2, 3, 2, 1][s / 2]; tone(t, .7, { beat: 1, f: hz(notes[i] + (s === 6 || s === 10 ? 12 : 0)), g: s % 4 ? .06 : .08, a: .006, wave: keysWave, lp: 2400, lpTo: 900, echo: .35, cents: rnd(-5, 5) }); }   // broken chords
+      const n = SONG[bar].find(x => x[0] === s);
+      if (n) { tone(t, len * n[2] + .25, { beat: 1, f: hz(n[1]), g: .085, a: .09, hold: len * n[2] * .5, wave: 'triangle', vib: [5, 11], lp: 2600, echo: .55 }); tone(t, len * n[2], { beat: 1, f: hz(n[1] - 12), g: .03, a: .12, hold: len * n[2] * .4, wave: 'sawtooth', vib: [5, 11], lp: 1500, echo: .3 }); }
+      if (s === 4 || s === 12) { hiss(t, .2, { beat: 1, f: 2600, q: .6, g: .035, a: .07 }); drum.rim(t, .03); }   // brushes
+      if (s === 14 && bar % 2) [0, 4, 7].forEach((k, i) => tone(t + i * .07, .6, { beat: 1, f: hz(89 + k), g: .035, echo: .7 }));   // a little star
+    }
+
     function playStep(t) {
+      if (mood === 'date') return dateStep(t);
       const bar = step / 16 | 0, s = step % 16, [root, notes] = m.bars[bar % 4], nextRoot = m.bars[(bar + 1) % 4][0], half = 30 / m.bpm;
       let stab = false;
       if (s % 4 === 0 && key !== (hot ? 2 : 0)) { key = hot ? 2 : 0; stab = s % 8 !== 0; } // key change lands on a beat with a fresh chord

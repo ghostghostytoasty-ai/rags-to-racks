@@ -1,0 +1,46 @@
+/* THE DATE: the little story on the roof next door (date.js) */
+.dateS{background:#150d1e;cursor:pointer;animation:none;touch-action:manipulation}
+.dtCam{position:absolute;inset:0;transform-origin:50% 55%}.dtCam>svg{position:absolute;left:var(--ox);top:var(--oy);width:var(--vw);height:auto;aspect-ratio:1/2;display:block}
+.dtNood path{fill:none;stroke-linecap:round;stroke-linejoin:round}.dtT0,.dtN0{stroke:var(--ink)}.dtT0,.dtN0{stroke-width:8}.dtT1,.dtN2{stroke:#f4626f;stroke-width:4.2}.dtN1{stroke:#ffe08a;stroke-width:4.4}
+.dtW0,.dtW1,.dtW2{fill:none;stroke-linecap:round}.dtW0{stroke:var(--ink);stroke-width:23}.dtW1{stroke:#9ba7b9;stroke-width:16}.dtW2{stroke:#75839a;stroke-width:16}
+.dateS.who .dtW0{stroke:#8c74d8;stroke-width:26}.dateS.who .dtW1,.dateS.who .dtW2{stroke:#120a20;stroke-width:21}
+.dtPlate.bare path{display:none}                                                    /* the noodle is on its way */
+.dateS g[transform^="translate(-66 -268)"]:not([transform*=scale]){display:none}   /* no forks: they slurp */
+.dateS.wrap .dtA .dTail{opacity:0}
+
+/* words */
+.dtNote{position:absolute;left:12px;right:84px;top:calc(var(--sat) + 12px);width:max-content;max-width:calc(100% - 100px);padding:9px 14px 10px;background:#fff6dc;border:3px solid var(--ink);border-radius:8px;font:400 18px/1.1 var(--face);opacity:0;transform:translateY(-14px);transition:opacity .2s,transform .2s;pointer-events:none}.dtNote.on{opacity:1;transform:none}
+.dtSay{position:absolute;z-index:2;max-width:min(66%,300px);width:max-content;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:7px 14px 9px;font:900 17px/1.2 Nunito;color:var(--ink);opacity:0;pointer-events:none;margin-bottom:0}
+.dtSay.on{opacity:1;animation:dtSay .26s cubic-bezier(.2,1.6,.5,1)}@keyframes dtSay{from{transform:scale(.6);opacity:0}}
+.dtSay b{display:block;font:400 13px/1.15 var(--face);color:var(--tealD);margin-bottom:1px}.dtSay.g b{color:#5b57b0}.dtSay.c b{color:#c25a10}
+.dtSay.a{left:12px;transform-origin:20% 100%}.dtSay.c{right:12px;transform-origin:80% 100%}.dtSay.g{left:0;right:0;margin-inline:auto;text-align:center;transform-origin:50% 100%}
+.dtSay:after{content:"";position:absolute;left:calc(var(--tip,50%) - 11px);bottom:-13px;width:19px;height:19px;background:#fff;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.dtBoop{position:absolute;left:0;right:0;margin-top:-22px;text-align:center;font:400 44px/1 var(--face);color:#fff3da;-webkit-text-stroke:9px var(--ink);paint-order:stroke;opacity:0;pointer-events:none}.dtBoop.on{opacity:1;animation:dtBoop .3s cubic-bezier(.2,1.8,.5,1)}@keyframes dtBoop{from{transform:scale(.3) rotate(-12deg);opacity:0}}
+.dtSkip{position:absolute;right:10px;top:calc(var(--sat) + 8px);min-width:64px;height:44px;padding:0 14px;border-radius:14px;background:#1b1024b3;border:2px solid #ffffff4d;color:#fff;font:800 15px/1 Nunito}.dtSkip:active{background:#1b1024}
+
+/* things that move by themselves */
+.dtHeart,.dtFw{opacity:0;transform-box:fill-box;transform-origin:50% 50%}.dtSky,.dtH{visibility:hidden}.dateS.sky .dtSky,.dateS.love .dtH{visibility:visible}
+.dateS.love .dtHeart{animation:dtHeart 2.4s infinite ease-out}@keyframes dtHeart{0%{opacity:0;transform:translateY(26px) scale(.3)}18%{opacity:1;transform:translateY(8px) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translateY(-96px) scale(.8) rotate(12deg)}}
+.dtFw{transform-box:view-box;transform-origin:0 0}.dateS.sky .dtFw{animation:dtFw 1.8s infinite cubic-bezier(.1,.7,.3,1)}@keyframes dtFw{0%{opacity:0;transform:scale(.1)}12%{opacity:1}55%{opacity:1;transform:scale(1)}85%,100%{opacity:0;transform:scale(1.08) translateY(8px)}}
+.dateS .dEye{transform-box:fill-box;transform-origin:50% 50%;animation:dEye 3.6s infinite}@keyframes dEye{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+.dateS .dTail{transform-box:fill-box;transform-origin:50% 100%;animation:dTail 2.6s infinite ease-in-out alternate}@keyframes dTail{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+.dateS .dFlame{transform-box:fill-box;transform-origin:50% 100%;animation:dFlame .5s infinite ease-in-out alternate}@keyframes dFlame{from{transform:scale(1,.9) skewX(-4deg)}to{transform:scale(.92,1.1) skewX(5deg)}}
+.dateS .dBulb{animation:dBulb 1.8s infinite ease-in-out alternate}.dateS .dBulb:nth-child(2n){animation-delay:-.9s}@keyframes dBulb{from{opacity:.55}to{opacity:1}}
+
+/* the bill */
+.dtBill{position:absolute;left:0;right:0;top:0;height:100%;overflow:hidden;filter:drop-shadow(0 3px 0 var(--ink));visibility:hidden;pointer-events:none;transition:opacity .3s}.dtBill.on{visibility:visible}.dtBill.off{opacity:0}
+.dtBill>div{position:relative;width:min(78%,310px);margin:0 auto;padding:calc(var(--sat) + 62px) 22px 34px;background:#fffaf0;border:solid var(--ink);border-width:0 3px;text-align:center;color:var(--ink);will-change:transform;-webkit-mask:conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) 50%/20px 100%;mask:conic-gradient(from -45deg at bottom,#000 90deg,#0000 0) 50%/20px 100%}
+.dtBill h3{font-size:25px;margin-bottom:12px}.dtBill p{display:flex;align-items:flex-end;gap:6px;text-align:left;font:800 16px/1.2 Nunito;margin-top:9px}.dtBill p span{max-width:70%}.dtBill p i{flex:1;border-bottom:2px dotted #b9a58c;margin-bottom:5px}.dtBill p b{font:400 18px/1.1 var(--face)}
+.dtBill hr{border:0;border-top:3px dashed var(--ink);margin:15px 0 10px}.dtBill small{font:800 14px/1.2 Nunito;color:var(--mut)}.dtBill h2{font-size:27px;line-height:1.15;white-space:nowrap;color:var(--redD)}
+
+/* the end */
+.dateS.fin .dtSkip,.dateS.fin .dtBoop{display:none}.dateS.fin{cursor:default}
+.dateS.fin .dtCam{transition:clip-path .8s cubic-bezier(.4,0,.2,1),transform .8s cubic-bezier(.4,0,.2,1);transform:translateY(var(--ey,0)) scale(var(--sc,1))}
+.dtEnd{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(var(--sat) + 7vh) 14px calc(var(--sab) + 6vh);pointer-events:none;animation:fade .5s .35s backwards}
+.dtEnd h2{font-size:46px;color:#fff3da;text-shadow:0 4px 0 #0006}.dtEnd>div{display:flex;flex-direction:column;align-items:center;gap:10px}.dtEnd .btn{pointer-events:auto;min-width:170px}.dtPaw{width:32px;height:30px;flex:none}
+.dtGem{display:flex;align-items:center;gap:5px;font:400 24px/1 var(--face);color:#fff}
+
+@media(max-height:620px){.dtSay{font-size:15px}.dtEnd h2{font-size:36px}.dtEnd{padding-top:calc(var(--sat) + 3vh);padding-bottom:calc(var(--sab) + 3vh)}}
+/* calm mode: nothing flies, shakes or bounces, things fade */
+.dateS.calm *{animation:none!important}.dateS.calm .dtCam{transition:opacity .4s}.dateS.calm .dtSay{transition:opacity .3s}.dateS.calm .dtA,.dateS.calm .dtC,.dateS.calm .dtG{transition:opacity .3s}
+.dateS.calm.love .dtHeart,.dateS.calm.sky .dtFw{opacity:1}

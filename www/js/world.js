@@ -25,6 +25,8 @@ const F=[];                                   // what each floor looks like righ
 let roofY=0,build=null,nextIn=1,combo=0,comboT=0,layers=0,skip=0,uiT=0,slowT=0,frac=0,full=false,calm=false,rush=false,incNow=0;
 // The secret cat: a shadow that sneaks past at night. One reused object, st 0 walks in, 1 stands and looks, 2 runs off.
 const cat={on:0,x:0,y:9,dir:1,st:0,t:0,go:0,ph:0,force:0};let catT=120+Math.random()*240,catOn=false;
+// The house behind the roof and who lives at the top. Scroll all the way up; three taps on the window start a story.
+const nb={x:134,y:0,own:false,n:0,at:-9e9,t:9,wig:0,bub:9,kind:0,love:0,hop:9,ex:0,ey:0,tx:0,ty:0,look:0,blink:2,flick:3},SKYUP=320;
 let vip=null,vipT=40,lifeT=7,till=0,tillShow=0,spawnT=.6,hudX=60,hudY=40,shopSq=0,shopFlash=0,shopCheer=0,boxes=0,dropLook=false;
 const hero={at:'shop',x:345,y:SW,tx:345,dir:-1,ride:0,y0:0,pose:'idle',poseT:0,idleT:4,busy:0,mood:'happy'};
 const pool=(n,mk)=>Array.from({length:n},mk);
@@ -98,7 +100,7 @@ function sync(i,quiet){const f=S.floors[i],w=F[i]||(F[i]=newF()),n=stationsAt(f.
  if(f.hired)for(let j=0;j<n;j++)if(!w.wk[j])w.wk[j]={x:quiet?STX[j]:LIFT,y:0,tx:STX[j],wait:quiet?0:j*.35,wave:quiet?0:.8,who:face(i*4+j+S.city*9),ph:R()*9};
  if(w.boss!==f.boss){w.boss=f.boss;w.bossT=quiet?-9:T}
  return w}
-function rebuild(){fitRails();F.length=0;S.floors.forEach((f,i)=>sync(i,true));build=null;nextIn=1;roofY=roofTo();SLOT.fill(-1);for(const c of cust)c.on=0;for(const p of pieces)p.on=0;queue.length=0;boxes=0;tillShow=0;vip=null;cat.on=0;for(const l of [pops,bubbles,coins])for(const p of l)p.on=0;
+function rebuild(){fitRails();F.length=0;S.floors.forEach((f,i)=>sync(i,true));build=null;nextIn=1;roofY=nb.y=roofTo();SLOT.fill(-1);for(const c of cust)c.on=0;for(const p of pieces)p.on=0;queue.length=0;boxes=0;tillShow=0;vip=null;cat.on=0;for(const l of [pops,bubbles,coins])for(const p of l)p.on=0;
  frac=clamp(S.stock/stockMax(),0,1);if(S.floors.some(f=>f.hired))for(let n=rackWant();n-->0;)putRack(stockedFloor());
  hero.at=heroHome();hero.x=hero.tx=hero.at==='shop'?heroX():heroNook();hero.y=walkOf(hero.at);if(ui)makeDom()}
 const slots=()=>S.floors.length+(nextFloor()!=null?1:0);
@@ -182,6 +184,19 @@ function moveCat(dt){if(!cat.on){if(catOn&&!build&&(catT-=dt)<0){catT=0;if(shopV
 function catchCat(){if(!cat.on)return;cat.on=0;const n=calm?6:26;for(let j=0;j<n;j++){const a=R()*TAU,v=20+R()*80;bit(j%2?4:3,cat.x+(R()-.5)*34,cat.y-24+(R()-.5)*24,Math.cos(a)*v,Math.sin(a)*v-20,0,.5+R()*.5,j%2?5+R()*8:4+R()*4,j%2?'#2a1b45':j%3?'#b79cff':'#ffd23c')}
  SFX.play('pop');SFX.buzz(20);RR.catchCat(!!cat.force)}
 
+/* ---------- the window at the very top ---------- */
+const nbSeen=()=>!demo&&nb.y-430<topY+uH&&(build?nb.y+316:nextFloor()!=null?nb.y+152:nb.y-20)>topY;   // the scaffolding is open, so the house shows through it
+function moveNb(dt){nb.y=mix(nb.y,roofTo(),1-Math.exp(-dt*3));nb.t+=dt;nb.bub+=dt;nb.hop+=dt;nb.love-=dt;nb.wig*=Math.exp(-dt*3.4);
+ if((nb.look-=dt)<0){nb.look=2.5+R()*3;nb.tx=(R()-.5)*1.6;nb.ty=(R()-.4)*.9}                                    // nobody tapped for a while: she looks around
+ const q=1-Math.exp(-dt*9);nb.ex=mix(nb.ex,nb.tx,q);nb.ey=mix(nb.ey,nb.ty,q);
+ if((nb.blink-=dt)<-.16)nb.blink=1.8+R()*3.4;if((nb.flick-=dt)<-.7)nb.flick=2.5+R()*4}
+function tapWindow(x,y){if(demo||build)return false;const dx=x-nb.x,dy=y-(nb.y-345),d=Math.hypot(dx,dy)||1;nb.tx=dx/d*Math.min(1,d/60);nb.ty=dy/d*Math.min(1,d/60);nb.look=2.6;
+ if(Math.abs(dx)>54||dy<-50||dy>62)return false;
+ const at=performance.now();nb.n=at-nb.at<2500?nb.n+1:1;nb.at=at;nb.t=nb.hop=0;nb.wig=1;nb.blink=1.5;SFX.play('pop');SFX.buzz(10);
+ if(nb.n<3){nb.kind=nb.n;nb.bub=0;if(nb.n===2){nb.love=2.6;sparks(nb.x+(dx>0?20:-20),nb.y-350,5,nb.own?'#ff8aa0':'#b79cff')}}
+ else{nb.n=0;nb.bub=9;nb.love=1.5;sparks(nb.x,nb.y-345,14,'#ffe27a');RR.aidaDate?.()}
+ return true}
+
 /* ---------- taps ---------- */
 let rootX=0;
 function tapFloor(i,x,y){const f=S.floors[i],w=F[i];if(!f||!w||(build&&build.i===i))return;combo=T-comboT<.9?combo+1:1;comboT=T;
@@ -197,6 +212,7 @@ function tapFloor(i,x,y){const f=S.floors[i],w=F[i];if(!f||!w||(build&&build.i==
  else if(f.hired&&w.wk[j]&&Math.abs(x-sx)<20&&y<wy-34&&combo<3&&R()<.6&&!talking(w.wk[j])){w.wk[j].y=wy;say(w.wk[j],pick(SAY.worker),118)}}
 const near=(o,x,y,w,h)=>Math.abs(x-o.x)<w&&y<(o.wy??o.y)+10&&y>(o.wy??o.y)-h;
 function tapAt(px,py){const x=px/k,y=py/k+topY;
+ if(tapWindow(x,y))return;
  if(cat.on&&Math.abs(x-cat.x)<48&&y>cat.y-80&&y<cat.y+28){catchCat();return}
  if(vip&&!vip.got&&near(vip,x,y,40,130)){catchVip();return}
  if(life.k&&near(life,x,y,life.k==='taxi'?60:28,life.k==='bird'?44:100)){SFX.play(life.k==='taxi'?'phone':'pop');if(life.k==='bird'&&!life.got){life.t=Math.max(life.t,3);life.got=0}else if(life.k==='taxi')say(life,pick(SAY.taxi),60);else say(life,pick(life.k==='skate'?SAY.skate:SAY.cust),98);sparks(x,y,6);return}
@@ -275,14 +291,14 @@ function hands(){let id=null,x0=0,y0=0,yl=0,tl=0,t0=0,btn=null,hold=0,moved=fals
  root.addEventListener('contextmenu',e=>e.preventDefault())}
 
 /* ---------- camera ---------- */
-const camMin=()=>Math.min(STREET,roofTo()-ROOF_H-padT-padB+uH);
+const camUp=up=>Math.min(STREET,roofTo()-ROOF_H-padT-padB+uH-up),camMin=()=>camUp(demo?0:SKYUP);   // how far a finger can go. focus() still stops at the roof
 function moveCam(dt){const lo=camMin();
  if(cam.to!=null){cam.y=mix(cam.y,cam.to,1-Math.exp(-dt*6.5));if(Math.abs(cam.y-cam.to)<.4){cam.y=cam.to;cam.to=null}}
  else if(!cam.drag){cam.y+=cam.v*dt;cam.v*=Math.exp(-dt*(cam.y>STREET||cam.y<lo?14:3));if(Math.abs(cam.v)<3)cam.v=0;const e=clamp(cam.y,lo,STREET);if(e!==cam.y)cam.y=Math.abs(e-cam.y)<.3?e:mix(cam.y,e,1-Math.exp(-dt*11))}
  topY=cam.y+padB-uH;if(cam.sh>.1){topY+=Math.sin(T*61)*cam.sh*.6;cam.sx=Math.sin(T*47)*cam.sh*.5;cam.sh*=Math.exp(-dt*7)}else cam.sx=0}
 // focus('floor:2' | 'hire:1' | 'design:1' | 'unlock' | 'shop' | 'boss' | 'city' | 'roof')
 function focus(at,snap){const[a,v]=String(at).split(':');let y;if(a==='shop'||a==='street'||a==='drop'||a==='packs'||a==='crew')y=null;else if(a==='unlock')y=-(SHOP_H+FLOOR_H*(slots()-.5));else if(a==='boss'||a==='city'||a==='roof')y=roofTo()-ROOF_H/2;else if(v!=null)y=floorTop(+v)+FLOOR_H/2;else return;
- const c=y==null?STREET:clamp(y+(uH-padT-padB)/2,camMin(),STREET);cam.v=0;if(snap||calm){cam.y=c;cam.to=null}else cam.to=c}
+ const c=y==null?STREET:clamp(y+(uH-padT-padB)/2,camUp(0),STREET);cam.v=0;if(snap||calm){cam.y=c;cam.to=null}else cam.to=c}
 
 /* ---------- drawing ---------- */
 // z = size. Busy floors get small rings, so the wall art stays visible.
@@ -355,8 +371,8 @@ function catShape(o){const run=cat.st===2,p=cat.ph,A=run?1.35:.75,w=calm?0:Math.
   cx.beginPath();cx.moveTo(-17,-22);if(run)cx.bezierCurveTo(-30,-27,-38,-30+w*2,-50,-25+w*3);else cx.bezierCurveTo(-31,-18,-41,-26,-37+w*2,-40+w);cx.lineWidth=4.6+o;cx.stroke();
   cx.beginPath();cx.moveTo(-15,-19);cx.quadraticCurveTo(-2,run?-25:-21,14,-22);cx.lineWidth=13+o;cx.stroke()}
  // head: wide cheeks, two small ears folded forward
- const x=cat.st===1?0:23,y=cat.st===1?-39:-31;
- cx.beginPath();cx.moveTo(x-11,y-7);cx.quadraticCurveTo(x-12,y-16,x-5,y-14);cx.quadraticCurveTo(x,y-12,x+5,y-14);cx.quadraticCurveTo(x+12,y-16,x+11,y-7);cx.quadraticCurveTo(x+17,y,x+13,y+5);cx.quadraticCurveTo(x+7,y+11,x,y+11);cx.quadraticCurveTo(x-7,y+11,x-13,y+5);cx.quadraticCurveTo(x-17,y,x-11,y-7);cx.closePath();cx.fill();if(o){cx.lineWidth=o;cx.stroke()}}
+ catFace(cat.st===1?0:23,cat.st===1?-39:-31);cx.fill();if(o){cx.lineWidth=o;cx.stroke()}}
+function catFace(x,y){cx.beginPath();cx.moveTo(x-11,y-7);cx.quadraticCurveTo(x-12,y-16,x-5,y-14);cx.quadraticCurveTo(x,y-12,x+5,y-14);cx.quadraticCurveTo(x+12,y-16,x+11,y-7);cx.quadraticCurveTo(x+17,y,x+13,y+5);cx.quadraticCurveTo(x+7,y+11,x,y+11);cx.quadraticCurveTo(x-7,y+11,x-13,y+5);cx.quadraticCurveTo(x-17,y,x-11,y-7);cx.closePath()}
 function drawCat(){if(!cat.on)return;const sit=cat.st===1,x=sit?0:23,y=sit?-39:-31;cx.save();cx.translate(cat.x,cat.y);if(cat.dir<0)cx.scale(-1,1);cx.lineCap=cx.lineJoin='round';
  cx.globalAlpha=.28;cx.fillStyle=INK;cx.beginPath();cx.ellipse(0,1,sit?22:30,4.5,0,0,TAU);cx.fill();cx.globalAlpha=1;
  if(!sit&&!calm)cx.translate(0,-Math.abs(Math.sin(cat.ph))*(cat.st?2.6:.9));
@@ -367,6 +383,41 @@ function drawCat(){if(!cat.on)return;const sit=cat.st===1,x=sit?0:23,y=sit?-39:-
  cx.fillStyle='#ffc928';cx.globalAlpha=sit?.06:.05;cx.beginPath();cx.ellipse(e,y,14,8,0,0,TAU);cx.fill();cx.globalAlpha=1;
  cx.beginPath();cx.ellipse(e-6,y,W,h,.22,0,TAU);cx.moveTo(e+6+W,y);cx.ellipse(e+6,y,W,h,-.22,0,TAU);cx.fill();
  if(h>1){cx.fillStyle='#120a20';cx.beginPath();cx.ellipse(e-5.6,y,sit?1.7:1.1,h*.82,0,0,TAU);cx.moveTo(e+8,y);cx.ellipse(e+5.6,y,sit?1.7:1.1,h*.82,0,0,TAU);cx.fill()}
+ unsave()}
+// Aida at home. If you have her you see her. If not: a dark shape behind the curtain, and two golden eyes.
+const PUPIL=/<ellipse cx="1" cy="0"[^>]*\/><circle cx="-6"[^>]*\/>/g,HS=.25,BS=.264;let headCut=null;
+const nbHead=m=>sprite('w~nb:'+m,()=>{const s=personHead('aida',{mood:m});if(m!=='happy')return s;const o=s.replace(PUPIL,'');headCut=o!==s;return o},88,88);
+const nbBust=()=>sprite('w~nb:b',()=>`<svg viewBox="-110 -60 220 130"><g stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">${LOOKS.aida.torso({})}</g></svg>`,60,36);
+function drape(s,own,w){const a=s*42,sw=calm?0:Math.sin(T*1.1+s)*.6,v=calm?0:Math.sin(nb.t*24)*7*w,top=own?17:19,mid=(own?7:12)+sw+v*.7,bot=(own?12:17)-sw-v;   // one curtain, tied back when you are welcome
+ const path=()=>{cx.beginPath();cx.moveTo(a+s*3,-84);cx.lineTo(a-s*top,-84);cx.bezierCurveTo(a-s*top,-56,a-s*mid,-50,a-s*mid,-34);cx.quadraticCurveTo(a-s*(mid+1),-14,a-s*bot,3);cx.lineTo(a+s*3,3);cx.closePath()};
+ path();ink('#f95348',2);cx.strokeStyle='#c8323c';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(a-s*top*.62,-78);cx.quadraticCurveTo(a-s*top*.5,-50,a-s*mid*.55,-34);cx.lineTo(a-s*bot*.6,1);cx.moveTo(a-s*top*.3,-78);cx.lineTo(a-s*mid*.25,-34);cx.stroke();
+ cx.strokeStyle='#ff9a8a';cx.beginPath();cx.moveTo(a-s*(top-3),-72);cx.quadraticCurveTo(a-s*(top-5),-56,a-s*(mid-2.4),-38);cx.stroke();
+ if(own){rr(Math.min(a-s*(mid+2),a+s*2),-37,mid+4,6,2);ink('#ffc531',1.6)}}
+function drawNb(){room('neighbour',nb.x,nb.y,build?3:2);const wy=nb.y-304;if(wy-86>topY+uH||wy+30<topY)return;
+ const own=nb.own,w=nb.wig<.02?0:nb.wig,hop=nb.hop<.36&&!calm?Math.sin(nb.hop/.36*3.14)*5:0,ex=calm?0:nb.ex,ey=calm?0:nb.ey,shut=nb.blink<0&&nb.love<=0,fl=calm?0:nb.flick<0?Math.sin(nb.flick*18)*5:Math.sin(T*1.5)*1.6;
+ cx.save();cx.translate(nb.x,wy);cx.lineCap=cx.lineJoin='round';cx.save();rr(-42,-82,84,86,[24,24,0,0]);cx.clip();
+ const hx=ex*2.4,hy=(own?-42:-36)-hop+ey*1.2;
+ if(own){const b=nbBust(),h=nbHead('happy'),z=nbHead('sleep'),l=nbHead('love');if(b)cx.drawImage(b,-110*BS,hy+118*HS*.98-60*BS,220*BS,130*BS);
+  cx.save();cx.translate(hx,hy);cx.rotate(ex*.05);const p=nb.love>0&&l?l:shut&&z?z:h;if(p)cx.drawImage(p,-100*HS/.6,-112*HS/.6,200*HS/.6,200*HS/.6);
+  if(p&&p===h&&headCut)for(const s of[-1,1]){const x=s*43*HS+ex*1.7+.2,y=.5+ey*1.1;cx.fillStyle=INK;cx.beginPath();cx.ellipse(x,y,2.6,4.7,0,0,TAU);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x-1.7,y-2,1.4,0,TAU);cx.fill()}
+  cx.restore()}
+ else{const z=1.72;cx.save();cx.translate(hx,hy);cx.scale(z,z);
+  for(const o of[1.6,0]){cx.fillStyle=cx.strokeStyle=o?CATR:CATC;cx.beginPath();cx.moveTo(-5,7);cx.bezierCurveTo(-6,13,-12,15,-12,26);cx.lineTo(12,26);cx.bezierCurveTo(12,15,6,13,5,7);cx.closePath();cx.fill();if(o){cx.lineWidth=o;cx.stroke()}catFace(0,0);cx.fill();if(o)cx.stroke()}
+  cx.restore();
+  cx.fillStyle='#ffdca0';cx.globalAlpha=.14;cx.fillRect(-42,-84,84,90);cx.globalAlpha=.1;for(let j=-3;j<4;j++){cx.fillRect(j*11-2+(calm?0:Math.sin(T*.9+j)*.8+w*Math.sin(nb.t*24+j)*2),-84,3.2,90)}cx.globalAlpha=1;
+  const h=shut?.7:nb.love>0?9.4:8,W=7.8;cx.translate(hx,hy);cx.fillStyle='#ffc928';cx.beginPath();cx.ellipse(-10.3,0,W,h,.22,0,TAU);cx.moveTo(10.3+W,0);cx.ellipse(10.3,0,W,h,-.22,0,TAU);cx.fill();
+  if(!shut){const pw=nb.love>0?5:2.8;cx.fillStyle='#120a20';cx.beginPath();cx.ellipse(-9.8+ex*2.6,ey*1.2,pw,h*.8,0,0,TAU);cx.moveTo(9.8+ex*2.6+pw,ey*1.2);cx.ellipse(9.8+ex*2.6,ey*1.2,pw,h*.8,0,0,TAU);cx.fill();cx.fillStyle='#fff6d0';cx.beginPath();cx.arc(-11.8+ex*2.6,-3,1.4,0,TAU);cx.arc(7.8+ex*2.6,-3,1.4,0,TAU);cx.fill()}
+  cx.translate(-hx,-hy)}
+ drape(-1,own,w);drape(1,own,w);unsave();unsave();
+ room('neighbourFront',nb.x,nb.y);
+ // paws on the sill, and a tail that hangs out and never quite keeps still
+ cx.save();cx.translate(nb.x,wy);cx.lineCap=cx.lineJoin='round';const c1=own?'#9ba7b9':CATC,c0=own?INK:CATR,tip=own?'#75839a':CATC;
+ const tail=()=>{cx.beginPath();cx.moveTo(19,0);cx.bezierCurveTo(26,1,27,12,24+fl*.3,20);cx.bezierCurveTo(22+fl*.6,28,28+fl,34,34+fl*1.6,29+Math.abs(fl)*.3)};
+ tail();cx.lineWidth=own?10.5:9.5;cx.strokeStyle=c0;cx.stroke();tail();cx.lineWidth=own?6.6:7.4;cx.strokeStyle=c1;cx.stroke();if(own){cx.beginPath();cx.moveTo(29+fl*1.1,31.4);cx.lineTo(34+fl*1.6,29+Math.abs(fl)*.3);cx.strokeStyle=tip;cx.stroke()}
+ for(const s of[-1,1]){rr(s*10-6,-7,12,10,5);cx.fillStyle=c1;cx.fill();cx.lineWidth=2;cx.strokeStyle=c0;cx.stroke();if(own){cx.lineWidth=1.2;cx.beginPath();cx.moveTo(s*10-2,3);cx.lineTo(s*10-2,-.5);cx.moveTo(s*10+2,3);cx.lineTo(s*10+2,-.5);cx.stroke()}}
+ // what she thinks about being tapped
+ if(nb.bub<1.7){const z=calm?1:nb.bub<.25?back(nb.bub/.25):nb.bub>1.5?(1.7-nb.bub)/.2:1;cx.translate(52,-78);cx.scale(z,z);cx.beginPath();cx.moveTo(-10,6);cx.lineTo(-19,17);cx.lineTo(-2,13);cx.closePath();ink('#fffaf0',2.6);cx.beginPath();cx.arc(0,0,15,0,TAU);ink('#fffaf0',2.6);cx.beginPath();cx.moveTo(-9,7);cx.lineTo(-3,12);cx.lineTo(-2,6);cx.fillStyle='#fffaf0';cx.fill();
+  if(nb.kind===1)inkText('?',0,1,20,'#ffc531',4);else{cx.beginPath();cx.moveTo(0,9);cx.bezierCurveTo(-16,-2,-9,-12,0,-4.500);cx.bezierCurveTo(9,-12,16,-2,0,9);cx.closePath();ink(own?'#f95348':'#a06bff',2.4)}}
  unsave()}
 function drawFx(dt){const bot=topY+uH;
  for(const p of pieces)if(p.on&&p.y>topY-40&&p.y<bot+10){const sp=F[p.i]?.sp;if(!sp)continue;const z=p.st===0?Math.min(1,.5+p.t*2.5):1;cx.drawImage(sp,p.x-15*z,p.y-16*z,30*z,33*z)}
@@ -395,7 +446,7 @@ function drawRoof(bot){if(roofY>topY-10&&roofY-ROOF_H-60<bot&&!room('roof',0,roo
 /* ---------- one frame ---------- */
 function sim(dt){
  calm=calmNow;rush=S.boost.rush>now();
- if((slowT-=dt)<0){slowT=.25;const m=stockMax();frac=clamp(S.stock/m,0,1);full=!demo&&shopFull();catOn=!demo&&!!RR.catNight?.();calmNow=calmMode();let b=-1,bi=-1;if(S.trend)for(let i=0;i<S.floors.length;i++)if(trendParts(S.floors[i].design)===0){const v=S.floors[i].hired?floorInc(i):0;if(v>b){b=v;bi=i}}bestLook=bi;
+ if((slowT-=dt)<0){slowT=.25;const m=stockMax();frac=clamp(S.stock/m,0,1);full=!demo&&shopFull();catOn=!demo&&!!RR.catNight?.();nb.own=crewLv('aida')>0;calmNow=calmMode();let b=-1,bi=-1;if(S.trend)for(let i=0;i<S.floors.length;i++)if(trendParts(S.floors[i].design)===0){const v=S.floors[i].hired?floorInc(i):0;if(v>b){b=v;bi=i}}bestLook=bi;
   if(rackN<rackWant()&&S.floors.some(f=>f.hired)&&R()<.5)putRack(stockedFloor())}
  boxes=full?Math.min(9,boxes+dt*1.6):Math.max(0,boxes-dt*6);
  if(F.length>S.floors.length)rebuild();
@@ -404,7 +455,7 @@ function sim(dt){
    if(f.hired&&g){if(g.wait>0)g.wait-=dt;else if(g.wave>0&&g.x>LIFT+16){g.wave-=dt}else if(g.x<g.tx)g.x=Math.min(g.tx,g.x+95*dt);
     if(g.x===g.tx){w.p[j]+=dt*(rush?2:1)/FLOORS[i].cyc;if(w.p[j]>=1){w.p[j]-=1;w.show[j]=0;makePiece(i,STX[j])}}w.show[j]=w.p[j]}
    else if(j===0){const p=f.p;w.show[0]=p<w.show[0]-.02?p:mix(w.show[0],p,1-Math.exp(-dt*16))}}}
- movePieces(dt);moveCust(dt);moveHero(dt);moveLife(dt);moveVip(dt);moveCat(dt);
+ movePieces(dt);moveCust(dt);moveHero(dt);moveLife(dt);moveVip(dt);moveCat(dt);moveNb(dt);
  if(tillShow>0&&(tillT-=dt)<0)showSale(tillShow);
  shopSq=Math.max(0,shopSq-dt*7);shopFlash=Math.max(0,shopFlash-dt*1.6);shopCheer-=dt;
  roofY=mix(roofY,roofTo()-(build&&build.t<.8?230:0),1-Math.exp(-dt*(build?8:6)));if(nextIn<1)nextIn=Math.min(1,nextIn+dt*2);
@@ -418,6 +469,7 @@ function frame(dt){if(!ready)return;const fs=document.body.dataset.full;if(fs===
  const s=k*DPR,bot=topY+uH;cx.setTransform(s,0,0,s,0,0);_font='';drawSky();
  cx.setTransform(s,0,0,s,(cam.sx||0)*s,-topY*s);
  const n=S.floors.length;
+ if(nbSeen())drawNb();
  if(roofY-ROOF_H-140<bot&&roofY>topY-60)room('rival',330,roofY+30,clamp(n/cityNeed(),.15,1),T);
  if(!build)drawRoof(bot);
  const nf=nextFloor();if(nf!=null&&!(build&&build.t<1)){const y=floorTop(nf);if(y<bot&&y+FLOOR_H>topY){const a=build?0:nextIn;if(a>0){cx.globalAlpha=a;if(!room('next',nf,0,y,T)){cx.fillStyle='#00000055';cx.fillRect(0,y,400,FLOOR_H);cx.strokeStyle='#ffc531';cx.lineWidth=4;cx.setLineDash([12,9]);cx.strokeRect(6,y+6,388,FLOOR_H-12);cx.setLineDash([])}cx.globalAlpha=1}}}
@@ -469,7 +521,7 @@ const punch=(e,c)=>{if(!e)return;e.classList.remove(c);void e.offsetWidth;e.clas
 Object.assign(RR.anchor,{
  floor:v=>D.f[+v]?.buy||null,tap:v=>D.f[+v]?.spot||null,   // tap:i is the machine itself
  hire:v=>D.f[+v]?.hire.firstChild||null,unlock:()=>D.nb||null,shop:()=>D.shop?.buy||null,boss:()=>D.roof?.firstChild||null,city:()=>D.roof?.firstChild||null});
-return{init,frame,focus,shake,say:(at,txt)=>{const o=at==='hero'||at==null?hero:F[+String(at).split(':')[1]]?.bo;if(o)say(o,txt,100,3)},cost,vip:()=>{vipT=0},cat:peek=>{if(!peek)catIn(1);return cat},street:k=>{life.k='';lifeT=0;lifeNext=k||''},rebuild,get cam(){return cam},
+return{init,frame,focus,shake,say:(at,txt)=>{const o=at==='hero'||at==null?hero:F[+String(at).split(':')[1]]?.bo;if(o)say(o,txt,100,3)},cost,vip:()=>{vipT=0},cat:peek=>{if(!peek)catIn(1);return cat},aidaWindow:()=>{const y=(nb.y-345-topY)*k;return ready&&!demo&&y>0&&y<H?{x:rootX+nb.x*k,y,w:100*k,h:100*k,own:nb.own}:null},street:k=>{life.k='';lifeT=0;lifeNext=k||''},rebuild,get cam(){return cam},
  // Is this storey on screen, clear of the bars? The HUD can hide a reminder when the thing itself is in view.
  sees:at=>{const[a,v]=String(at).split(':'),y=a==='shop'?-SHOP_H/2:v!=null?floorTop(+v)+FLOOR_H/2:roofTo();return y>topY+padT&&y<topY+uH-padB}}
 })();

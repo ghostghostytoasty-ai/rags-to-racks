@@ -130,6 +130,12 @@ test('index.html: every script and style exists, once, and the drawing files loa
  const www=path.join(dir,'..'),html=fs.readFileSync(path.join(www,'index.html'),'utf8'),js=[...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(m=>m[1]),css=[...html.matchAll(/<link[^>]*\shref="([^"]+)"/g)].map(m=>m[1]);
  assert.ok(js.length>10);for(const f of[...js,...css])assert.ok(fs.existsSync(path.join(www,f)),f+' is missing');assert.equal(new Set(js).size,js.length,'a script loads twice');
  const at=f=>{const i=js.indexOf(`js/${f}.js`);assert.ok(i>=0,f+'.js has no script tag');return i};assert.ok(at('garment')<at('logos')&&at('logos')<at('ideas'));for(const f of fs.readdirSync(dir).filter(f=>/^ideas-.*\.js$/.test(f)))assert.ok(at('ideas')<at(f.slice(0,-3)),f+' before ideas.js');for(const f of['garment','data','core'])assert.ok(at(f)<at('main'))});
+test('the secret date: nothing gives the secret away, every sound exists, every line can be read',()=>{
+ const c=vm.createContext({RR:{},INK:'#000',DATE:{prop:()=>''}});vm.runInContext(read('date.js'),c);const B=c.RR.dateLab.BEATS,snd=read('sound.js');assert.equal(B.length,6);let total=0;
+ for(const b of B){total+=b.d;b.lines.forEach(([at,who,text],i)=>{const until=b.lines[i+1]?.[0]??b.d;assert.ok('acg'.includes(who));assert.ok(!/aida|\bcats?\b|kitty|secret/i.test(text),text);assert.ok(until-at>=1.2,`"${text}" is gone after ${until-at} s`)});
+  for(const[at,name]of b.sfx){assert.ok(at>=0&&at<=b.d,name+' never plays');assert.ok(new RegExp(`^ {4}${name}(?:\\(|:)`,'m').test(snd),`no sound called ${name}`)}
+  for(let t=0;t<=b.d;t+=.1){const x={sweater:1,calm:false};b.draw(t,x);for(const k in x)if(typeof x[k]==='number')assert.ok(Number.isFinite(x[k]),k)}}
+ assert.ok(total>25&&total<40,total+' s')});
 test('publishing: every file gets the version in its address, the phone app version gets none',()=>{
  const {stamp}=require('./stamp.cjs'),src=fs.readFileSync(path.join(dir,'../index.html'),'utf8'),tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'rr-stamp-')),v='a1b2c3d4e5f6';
  try{assert.ok(src.includes('<meta name="build" content="">')&&!src.includes('?v='),'index.html in the project must stay unstamped');fs.writeFileSync(path.join(tmp,'index.html'),src);const n=stamp(tmp,v),out=fs.readFileSync(path.join(tmp,'index.html'),'utf8');
