@@ -161,6 +161,7 @@ const SFX = (() => {
       choir(t + .98, [65, 72, 77, 81], 1.5, .3); run(t + 1.05, [77, 81, 84, 89, 93], .08, (u, m) => chime(u, m, .12, .6, .6));
     },
     choir: t => { duck(t, .5, 1); choir(t, [65, 69, 72, 77], 1.5, .32); run(t + .1, [84, 89, 93], .12, (u, m) => chime(u, m, .1, .7, .6)); },
+    rain: t => { hiss(t, 1.5, { f: 2600, q: .4, g: .075, a: .45, hold: .5 }); hiss(t, 1.4, { f: 6500, type: 'highpass', g: .02, a: .4, hold: .5 }); for (let i = 0; i < 4; i++) tone(t + rnd(.1, 1.2), .05, { f: rnd(900, 1700), to: rnd(500, 800), g: .035 }); },   // soft, for one second: play it again and again
     nope: t => { tone(t, .08, { f: hz(57), g: .3, wave: 'triangle' }); tone(t + .09, .13, { f: hz(54), g: .28, wave: 'triangle' }); },
     bubble: t => { tone(t, .05, { f: hz(72), to: hz(77), g: .22 }); tone(t + .07, .09, { f: hz(79), to: hz(84), g: .24 }); },
     trend: t => { [[0, 81], [.11, 81], [.22, 88]].forEach(([w, m], i) => { pluck(t + w, m, .3, i < 2 ? .1 : .4); pluck(t + w, m - 12, .16, .12); }); chime(t + .22, 93, .12, .6, .6); hiss(t, .24, { f: 900, to: 5200, g: .16, a: .18 }); },

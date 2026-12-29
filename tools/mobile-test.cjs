@@ -136,6 +136,17 @@ test('the secret date: nothing gives the secret away, every sound exists, every 
   for(const[at,name]of b.sfx){assert.ok(at>=0&&at<=b.d,name+' never plays');assert.ok(new RegExp(`^ {4}${name}(?:\\(|:)`,'m').test(snd),`no sound called ${name}`)}
   for(let t=0;t<=b.d;t+=.1){const x={sweater:1,calm:false};b.draw(t,x);for(const k in x)if(typeof x[k]==='number')assert.ok(Number.isFinite(x[k]),k)}}
  assert.ok(total>25&&total<40,total+' s')});
+test('the intro story: every place, thing and sound exists, every line can be read, every number is a number',()=>{
+ const c=vm.createContext({RR:{},INK:'#000'});vm.runInContext(read('intro-art.js')+';this.INTRO=INTRO',c);vm.runInContext(read('intro.js'),c);const B=c.RR.introLab.BEATS,snd=read('sound.js'),names=c.INTRO.names;assert.equal(B.length,8);let total=0;
+ for(const k of names){const[svg,w,h]=c.INTRO.prop(k);assert.ok(w>0&&h>0&&!/NaN|undefined/.test(svg),k)}for(const svg of[c.INTRO.room(),c.INTRO.city(false),c.INTRO.city(true),c.INTRO.street(),c.INTRO.broken()])assert.ok(svg.length>2000&&!/NaN|undefined/.test(svg));
+ for(const[i,b]of B.entries()){total+=b.d;assert.ok(['room','day','eve','rain','broken'].includes(b.place));if(!i||B[i-1].place!==b.place&&b.place!=='eve')assert.ok(b.note,'a new place says when it is');
+  b.lines.forEach(([at,who,text],j)=>{const until=b.lines[j+1]?.[0]??b.d;assert.ok(['hero','dex','nana','grub'].includes(who));assert.ok(until-at>=Math.max(1.2,text.length*.055),`"${text}" is gone after ${until-at} s`)});
+  for(const[at,name]of b.sfx||[]){assert.ok(at>=0&&at<=b.d,name+' never plays');assert.ok(new RegExp(`^ {4}${name}(?:\\(|:)`,'m').test(snd),`no sound called ${name}`)}
+  if(b.music)assert.ok(new RegExp(`^ {4}${b.music}: \\{ bpm`,'m').test(snd),`no music called ${b.music}`);
+  for(const calm of[false,true])for(const h of[430,711,800,980]){const v={w:400,h,y:400,top:170,end:160,calm};for(let t=0;t<=b.d;t+=.1){const seen=new Set(),num=(x,w)=>{if(typeof x==='number')assert.ok(Number.isFinite(x),`${b.place} ${w} at ${t}`);else if(x&&typeof x==='object')for(const k in x)num(x[k],w+'.'+k)};
+   for(const x of b.cam(t,v))assert.ok(Number.isFinite(x));const g=new Proxy({calm,wave:calm?0:1,T:t,v,shake:()=>0},{get:(o,k)=>k in o?o[k]:(...a)=>{a.forEach((x,n)=>num(x,k+n));if(k==='prop')assert.ok(names.includes(a[0])||a[0]==='tee','no picture of '+a[0]);if(k==='person')seen.add(a[0])}});b.draw(t,g);
+   const l=b.lines.filter(l=>t>=l[0]).pop();if(l)assert.ok(seen.has(l[1]),l[1]+' talks but is not there')}}}
+ assert.ok(total>30&&total<52,total+' s')});
 test('publishing: every file gets the version in its address, the phone app version gets none',()=>{
  const {stamp}=require('./stamp.cjs'),src=fs.readFileSync(path.join(dir,'../index.html'),'utf8'),tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'rr-stamp-')),v='a1b2c3d4e5f6';
  try{assert.ok(src.includes('<meta name="build" content="">')&&!src.includes('?v='),'index.html in the project must stay unstamped');fs.writeFileSync(path.join(tmp,'index.html'),src);const n=stamp(tmp,v),out=fs.readFileSync(path.join(tmp,'index.html'),'utf8');

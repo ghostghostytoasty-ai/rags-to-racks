@@ -192,26 +192,16 @@ function title(){return new Promise(ok=>{
  const done=()=>{if(!run)return;run=false;removeEventListener('keydown',done);SFX.unlock();S=real;demo=false;document.body.classList.remove('titleOn');RR.emit('city',{demo:0});ok(w)};
  w.addEventListener('pointerup',done,{once:true});addEventListener('keydown',done)})}
 
-/* ---------- the comic beat, four seconds ---------- */
-const CAR=`<svg viewBox="0 0 320 150" class="cCar"><g stroke="${INK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M18 108Q8 70 44 64L96 58 118 26Q122 20 130 20H150L138 60H250Q300 64 306 92V112H18Z" fill="#f95348"/><path d="M18 92H306" stroke="#b52d33" stroke-width="5"/><path d="M286 74h16v14h-18Z" fill="#ffe27a"/><path d="M150 82h26" stroke-width="5"/><circle cx="78" cy="114" r="27" fill="#3a2a48"/><circle cx="78" cy="114" r="11" fill="#fff3da"/><circle cx="244" cy="114" r="27" fill="#3a2a48"/><circle cx="244" cy="114" r="11" fill="#fff3da"/></g><text x="196" y="103" font-family="Lilita" font-size="22" fill="#fff3da" text-anchor="middle" stroke="${INK}" stroke-width="5" paint-order="stroke">VANTA</text></svg>`;
-const KEYS=`<svg viewBox="0 0 90 60" class="cKeys"><g stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="26" r="17" fill="none" stroke-width="13"/><circle cx="24" cy="26" r="17" fill="none" stroke="#ffc531" stroke-width="5"/><path d="M38 28L80 18l3 9-8 3 2 7-8 2-3-6-24 6Z" fill="#ffc531"/><path d="M34 36L62 52l-5 7-22-10Z" fill="#dfe6f2"/></g></svg>`;
-function comic(sketch){
- const paper=`<div class="cSketch"><i>MY<br>DESIGN</i>${sketch||''}</div>`;
- const w=stage('comicS',`<div class="cP p1"><div class="cNight"></div><div class="cRide"><div class="cDex">${personSVG('dex',{mood:'love'})}</div>${paper}${CAR}</div><p class="cSay s1">Your design? MY design now!</p><h3>Dex stole your design.</h3></div>
- <div class="cP p2"><div class="cDoor"></div><div class="cGrub">${personSVG('grub',{mood:'meh'})}</div>${KEYS}<p class="cSay s2">Here, kid. Nobody lasts past floor 5!</p><h3>You got one broken room.</h3></div>`);
- SFX.play('whoosh');setTimeout(()=>!w._e&&SFX.play('honk'),350);setTimeout(()=>!w._e&&SFX.play('coin'),1750);
- return orTap(w,4000).then(()=>w.end())}
-
 /* ---------- start ---------- */
 const defaultTee=()=>{const d=newDraft('tee');d.color='#c8262c';return d};
 RR.startGame=async how=>{
  const w=await title();SFX.beat.start('home');SFX.beat.level(0);
  if(how==='v2'){w.end();await wait(220);await greetV2();if(S.designs.tee)return enter(S.designs.tee)}
- else{const c=comic();w.end();await c}
+ else{w.end();await RR.intro?.()}                        // the opening story, intro.js
  const go=d=>enter(d||S.designs.tee||defaultTee());
  if(!RR.openDesign)return go();
  let ok=false;const once=d=>{if(!ok){ok=true;go(d)}};
- // The studio waits for a free screen like everyone else, so give the comic a beat to leave.
+ // The studio waits for a free screen like everyone else, so give the story a beat to leave.
  await wait(60);try{RR.openDesign(0,{first:true,done:once})}catch(e){console.error('design',e);once()}};
 function greetV2(){return new Promise(ok=>{const n=Object.keys(S.designs).length;let m;
  RR.act.stV2=()=>{UI.close(m);ok()};
